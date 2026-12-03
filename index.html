@@ -1161,6 +1161,8 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&sb&&backe
 async function init(){
   backend=localBackend();render();
   $('note').textContent='Datos guardados solo en este navegador.';
+  // Vista previa (p. ej. dentro de claude.ai): no puede conectarse a Supabase, usa datos locales
+  if(!/(^|\.)github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname)){$('note').textContent='Vista previa · datos solo en este navegador · '+APP_V;return}
   if(!window.supabase){return}
   sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true}});
   $('lform').onsubmit=async ev=>{
