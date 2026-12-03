@@ -1153,7 +1153,7 @@ async function start(){
     setNote('Sincronizado en tu cuenta.',true);
     if(!rt){rt=sb.channel('cambios').on('postgres_changes',{event:'*',schema:'public'},()=>{clearTimeout(rtT);rtT=setTimeout(()=>{loadRemote().catch(()=>{})},400)}).subscribe()}
   }catch(e){
-    setNote('Sin conexión: se muestra la última copia guardada.',true);
+    console.error('Supabase',e);setNote('Sin conexión: se muestra la última copia guardada. ('+((e&&(e.message||e.code))||e)+')',true);
   }
 }
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&sb&&backend&&backend.kind==='db')loadRemote().catch(()=>{})});
