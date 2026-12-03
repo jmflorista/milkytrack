@@ -416,14 +416,21 @@ html{overscroll-behavior-y:contain}
 </div>
 
 <div class="card" data-view="avisos" id="avcard">
-  <h2 class="ch">Avisos por Telegram</h2>
-  <p class="sub">Un mensaje al móvil antes de la próxima toma estimada. Los envía Supabase, aunque la app esté cerrada.</p>
+  <h2 class="ch">Avisos</h2>
+  <p class="sub">Una notificación de Milky Track en el móvil antes de la próxima toma estimada. Se envía desde Supabase, aunque la app esté cerrada.</p>
   <div class="chips"><button type="button" id="avon">Avisos desactivados</button></div>
   <div class="note" style="text-align:left;margin:12px 0 4px">Avisar con antelación</div>
   <div class="chips" id="avmin"><button type="button" data-m="5">5 min</button><button type="button" data-m="10">10 min</button><button type="button" data-m="15">15 min</button><button type="button" data-m="20">20 min</button><button type="button" data-m="30">30 min</button></div>
   <div class="chips" style="margin-top:10px"><button type="button" id="avlate">Avisar también si pasa la hora sin toma</button></div>
-  <button class="add" type="button" id="avtest" style="margin-top:14px">Enviar aviso de prueba</button>
   <div class="note" id="avst" role="status" style="text-align:left;margin-top:10px"></div>
+</div>
+
+<div class="card" data-view="avisos" id="pcard">
+  <h2 class="ch">Este móvil</h2>
+  <p class="sub">Cada móvil tiene que activar las notificaciones una vez.</p>
+  <div class="note" id="pst" role="status" style="text-align:left;margin:0 0 10px"></div>
+  <button class="add" type="button" id="pbtn">Activar avisos en este móvil</button>
+  <button class="add" type="button" id="ptest" style="margin-top:10px;background:var(--bg);color:var(--ink);border:1px solid var(--line)">Enviar aviso de prueba</button>
 </div>
 
 <div class="card" data-view="historial">
@@ -1134,7 +1141,7 @@ function localBackend(){
 }
 
 const SB_URL='https://sprugeomabcgzipewmun.supabase.co',SB_KEY='sb_publishable_h3ydo1wcBZm3TQs2mPDkrQ_Ela-Rv6e',LSM2='tomas-leche-meds-v1';
-const APP_V='v9';let sb=null,rt=null,rtT=null,lastSync=null;
+const APP_V='v10';let sb=null,rt=null,rtT=null,lastSync=null;
 let AJ={activo:false,minutos:10,avisar_pasada:false,next_at:null,next_label:null,last_ml:null},AJok=false,NEXT=null,lastPushed='';
 function syncNote(){const t=lastSync?lastSync.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit',second:'2-digit'}):'—';setNote('Sincronizado a las '+t+' · '+items.length+' tomas, '+meds.length+' dosis · '+APP_V,true)}
 function saveCache(){try{localStorage.setItem(LS,JSON.stringify(items));localStorage.setItem(LSM2,JSON.stringify(meds))}catch(e){}}
@@ -1185,6 +1192,7 @@ async function init(){
   // Vista previa (p. ej. dentro de claude.ai): no puede conectarse a Supabase, usa datos locales
   if(!/(^|\.)github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname)){$('note').textContent='Vista previa · datos solo en este navegador · '+APP_V;return}
   if(!window.supabase){return}
+  if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
   sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true}});
   $('lform').onsubmit=async ev=>{
     ev.preventDefault();const g=$('lgo');g.disabled=true;$('lmsg').textContent='';
@@ -1482,7 +1490,7 @@ $('rgo').addEventListener('click',async()=>{
   }finally{b0.textContent='Generar PDF';repSync()}
 });
 
-// ---------- Avisos por Telegram ----------
+// ---------- Avisos ----------
 function hhmm(d){return new Date(d).toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'})}
 function pushNext(){
   if(!sb||!backend||backend.kind!=='db'||!AJok)return;
@@ -1494,7 +1502,7 @@ function pushNext(){
 }
 function renderAvisos(){
   const st=$('avst'),okdb=!!(sb&&backend&&backend.kind==='db');
-  ['avon','avlate','avtest'].forEach(i=>{$(i).disabled=!okdb});
+  ['avon','avlate'].forEach(i=>{$(i).disabled=!okdb});try{renderPush()}catch(e){}
   document.querySelectorAll('#avmin button').forEach(b=>{b.disabled=!okdb});
   if(!okdb){st.textContent='Los avisos solo funcionan en la app de GitHub Pages, con la sesión iniciada. Aquí es una vista previa.';return}
   const on=$('avon');on.classList.toggle('on',!!AJ.activo);on.textContent=AJ.activo?'Avisos activados':'Avisos desactivados';
@@ -1513,12 +1521,69 @@ async function saveAj(patch){
 $('avon').onclick=()=>saveAj({activo:!AJ.activo});
 $('avlate').onclick=()=>saveAj({avisar_pasada:!AJ.avisar_pasada});
 $('avmin').onclick=e=>{const b=e.target.closest('button');if(b)saveAj({minutos:Number(b.dataset.m)})};
-$('avtest').onclick=async()=>{
-  const b=$('avtest'),st=$('avst');b.disabled=true;st.textContent='Enviando…';
+
+// ---- Notificaciones web (Web Push) ----
+const PUSH_FN='enviar-push';
+const pushOk=()=>('serviceWorker' in navigator)&&('PushManager' in window)&&('Notification' in window);
+const standalone=()=>window.navigator.standalone===true||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches);
+function b64u8(b){const p='='.repeat((4-b.length%4)%4),r=atob((b+p).replace(/-/g,'+').replace(/_/g,'/')),o=new Uint8Array(r.length);for(let i=0;i<r.length;i++)o[i]=r.charCodeAt(i);return o}
+async function swReg(){await navigator.serviceWorker.register('sw.js');return navigator.serviceWorker.ready}
+async function fnCall(body){
+  const r=await sb.functions.invoke(PUSH_FN,{body});
+  if(r.error){let m=r.error.message||'error';try{const j=await r.error.context.json();if(j&&j.error)m=j.error}catch(e){}throw new Error(m)}
+  return r.data;
+}
+async function pushInfo(){
+  const o={ok:pushOk(),standalone:standalone(),perm:('Notification' in window)?Notification.permission:'denied',sub:false,n:null};
+  if(o.ok){try{const reg=await navigator.serviceWorker.getRegistration();o.sub=!!(reg&&await reg.pushManager.getSubscription())}catch(e){}}
+  try{const r=await sb.from('push_subs').select('endpoint',{count:'exact',head:true});if(!r.error)o.n=r.count}catch(e){}
+  return o;
+}
+async function renderPush(){
+  const st=$('pst'),b=$('pbtn'),t=$('ptest');
+  const okdb=!!(sb&&backend&&backend.kind==='db');
+  if(!okdb){st.textContent='Disponible solo en la app de GitHub Pages con la sesión iniciada.';b.disabled=true;t.disabled=true;return}
+  const i=await pushInfo();
+  const dev=i.n==null?'':' Móviles con avisos activados: '+i.n+'.';
+  if(!i.ok){
+    st.textContent=(/iPhone|iPad/.test(navigator.userAgent)&&!i.standalone)?'En iPhone hay que abrir Milky Track desde el icono de la pantalla de inicio (Compartir → Añadir a pantalla de inicio). Desde Safari no se pueden activar.'+dev:'Este navegador no admite notificaciones web.'+dev;
+    b.disabled=true;t.disabled=false;b.textContent='Activar avisos en este móvil';return;
+  }
+  if(i.perm==='denied'){st.textContent='Las notificaciones están bloqueadas para Milky Track. Actívalas en Ajustes del móvil → Notificaciones → Milky Track.'+dev;b.disabled=true;t.disabled=false;return}
+  b.disabled=false;t.disabled=false;
+  if(i.sub&&i.perm==='granted'){st.textContent='✓ Avisos activados en este móvil.'+dev;b.textContent='Desactivar en este móvil'}
+  else{st.textContent='Los avisos no están activados en este móvil.'+dev;b.textContent='Activar avisos en este móvil'}
+}
+async function pushOn(){
+  const perm=await Notification.requestPermission();
+  if(perm!=='granted')throw new Error('Sin permiso para notificar.');
+  const reg=await swReg();
+  const key=(await fnCall({action:'clave'})).publicKey;
+  if(!key)throw new Error('No hay clave de avisos. Revisa la función de Supabase.');
+  const old=await reg.pushManager.getSubscription();if(old)await old.unsubscribe();
+  const sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u8(key)});
+  const j=sub.toJSON();
+  const r=await sb.from('push_subs').upsert({endpoint:j.endpoint,p256dh:j.keys.p256dh,auth:j.keys.auth,ua:navigator.userAgent.slice(0,120)});
+  if(r.error)throw r.error;
+}
+async function pushOff(){
+  const reg=await navigator.serviceWorker.getRegistration();const sub=reg&&await reg.pushManager.getSubscription();
+  if(sub){const ep=sub.endpoint;await sub.unsubscribe();await sb.from('push_subs').delete().eq('endpoint',ep)}
+}
+$('pbtn').onclick=async()=>{
+  const b=$('pbtn'),st=$('pst');b.disabled=true;
   try{
-    const r=await sb.rpc('aviso_prueba');
-    st.textContent=r.error?'No se pudo enviar: '+r.error.message:'Enviado. Debería llegarte a Telegram en unos segundos.';
-  }catch(e){st.textContent='No se pudo enviar.'}
+    const reg=await navigator.serviceWorker.getRegistration();const has=reg&&await reg.pushManager.getSubscription();
+    if(has&&Notification.permission==='granted')await pushOff();else await pushOn();
+  }catch(e){st.textContent='No se pudo: '+(e&&e.message||e);b.disabled=false;return}
+  renderPush();
+};
+$('ptest').onclick=async()=>{
+  const b=$('ptest'),st=$('pst');b.disabled=true;const prev=st.textContent;st.textContent='Enviando…';
+  try{
+    const r=await fnCall({action:'prueba'});
+    st.textContent=r.sent>0?'Enviado a '+r.sent+' móvil'+(r.sent>1?'es':'')+'. Debería aparecer en unos segundos.':(r.devices?'No se pudo entregar el aviso (reintenta o vuelve a activar los avisos).':'Ningún móvil tiene los avisos activados todavía.');
+  }catch(e){st.textContent='No se pudo enviar: '+(e&&e.message||e)}
   b.disabled=false;
 };
 
