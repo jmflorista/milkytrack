@@ -1,0 +1,1424 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Milky Track</title>
+<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<meta name="apple-mobile-web-app-title" content="Milky Track">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#f6f4ee">
+<meta name="color-scheme" content="light only">
+<style>
+:root{--bg:#f6f4ee;--card:#fff;--ink:#2e3a33;--mut:#667068;--acc:#6f9a7b;--acct:#4b7358;--onacc:#1d2a22;--line:#e3dfd3;--day:#f2b84b;--night:#3b4a8c;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:520px;margin:0 auto;padding:20px max(16px,env(safe-area-inset-right,0px)) 40px max(16px,env(safe-area-inset-left,0px))}
+h1{font-size:1.4rem;margin:0 0 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:16px}
+.row{display:flex;gap:10px}
+.row>div{flex:1;min-width:0}
+label{display:block;font-size:.8rem;color:var(--mut);margin-bottom:4px}
+input{width:100%;min-width:0;min-height:44px;-webkit-appearance:none;appearance:none;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px}
+.quick{display:flex;gap:8px;margin:10px 0;flex-wrap:wrap}
+.quick button{flex:1 1 48px;min-width:48px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:8px;font:inherit;cursor:pointer}
+.add{width:100%;background:var(--acc);color:var(--onacc);border:0;border-radius:10px;padding:12px;font:inherit;font-weight:600;cursor:pointer}
+.day{display:flex;flex-wrap:wrap;gap:2px 12px;justify-content:space-between;align-items:baseline;margin:18px 0 6px;font-weight:600}
+.day span{color:var(--mut);font-weight:400;font-size:.9rem}
+.item{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.item .t{flex-shrink:0;width:52px;color:var(--mut)}
+.item .q{flex:1;min-width:0;overflow-wrap:anywhere;font-weight:600}
+.item button{flex-shrink:0;white-space:nowrap;background:none;border:0;color:var(--mut);font-size:1.1rem;cursor:pointer;padding:8px 10px}
+.empty{color:var(--mut);text-align:center;padding:16px 0}
+.note{color:var(--mut);font-size:.8rem;text-align:center}
+[hidden]{display:none!important}
+h2{font-size:1.1rem;margin:0 0 12px}
+h3{font-size:.9rem;color:var(--mut);font-weight:500;margin:16px 0 4px}
+.kpis{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr);gap:8px}
+.kpi{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}
+.kpi b{display:block;font-size:1.4rem}
+.kpi.main b{color:var(--acc);font-size:2rem}
+.kpi span{display:block;margin-top:2px;line-height:1.25;font-size:.7rem;color:var(--mut)}
+svg{width:100%;height:auto;display:block}
+svg text{fill:var(--mut);font-size:10px;font-family:inherit}
+#stats .note{margin-top:12px;text-align:left}
+.ok{margin-top:10px;padding:10px;border-radius:10px;background:var(--bg);border:1px solid #3a9d5d;color:var(--ink);text-align:center;font-weight:600}
+.next{background:var(--bg);border:1px solid var(--acc);border-radius:12px;padding:12px;margin-bottom:12px}
+.next b{display:block;font-size:1.1rem}
+.next span{display:block;margin-top:2px;font-weight:600;color:var(--acct)}
+.next small{display:block;margin-top:4px;color:var(--mut);font-size:.75rem}
+.gridwrap{overflow-x:auto}
+table.g{width:100%;min-width:320px;border-collapse:collapse;font-size:.72rem;text-align:center}
+table.g th{font-weight:500;color:var(--mut);padding:4px 1px;font-size:.62rem}
+table.g td{padding:6px 1px;border-top:1px solid var(--line)}
+table.g td.d{text-align:left;white-space:nowrap;font-weight:600;padding-left:2px}
+table.g td.d small{display:block;font-weight:400;color:var(--mut);font-size:.62rem}
+table.g td.m{background:rgba(242,184,75,.35);font-weight:600}
+table.g td.e{background:rgba(217,83,79,.18);color:var(--mut)}
+table.g td.n{color:var(--mut);opacity:.5}
+.legend{font-size:.75rem;color:var(--mut)}
+.meds{display:grid;gap:8px;margin:12px 0 8px}
+.chk{display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);cursor:pointer}
+.chk input{flex:none;display:grid;place-items:center;width:26px;min-width:26px;height:26px;min-height:0;padding:0;margin:0;-webkit-appearance:none;appearance:none;background:var(--card);border:2px solid var(--acc);border-radius:8px;transition:background .15s}
+.chk input:checked{background:var(--acc)}
+.chk input:checked::after{content:"";width:7px;height:13px;border:solid var(--onacc);border-width:0 3px 3px 0;transform:translateY(-1px) rotate(45deg)}
+.chk input:focus-visible{outline:3px solid var(--acct);outline-offset:2px}
+.chk small{color:var(--mut)}
+table.g td.dg{background:rgba(58,157,93,.28);font-weight:600}
+table.g td.fl{background:rgba(217,83,79,.18);color:var(--mut)}
+table.g td.ex{background:rgba(217,162,58,.3);font-weight:600}
+@media (max-width:420px){
+  main{padding:16px max(12px,env(safe-area-inset-right,0px)) 32px max(12px,env(safe-area-inset-left,0px))}
+  h1{font-size:1.25rem}
+  .card{padding:14px;margin-bottom:12px}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .kpi.main{grid-column:1/-1}
+  h3{margin-top:18px}
+}
+html{-webkit-text-size-adjust:100%}
+body{-webkit-tap-highlight-color:transparent;overscroll-behavior-y:none}
+button,.chk,.tabs a{touch-action:manipulation;-webkit-user-select:none;user-select:none}
+button:active,.tabs a:active{transform:scale(.97)}
+.card{border-radius:18px}
+.add{min-height:52px;border-radius:14px;font-size:1.05rem}
+.quick button{min-height:44px;font-size:1rem}
+.card[data-view]{display:none}
+body[data-view="registro"] .card[data-view="registro"],body[data-view="estadisticas"] .card[data-view="estadisticas"],body[data-view="medicacion"] .card[data-view="medicacion"],body[data-view="historial"] .card[data-view="historial"],body[data-view="informe"] .card[data-view="informe"]{display:block}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;background:var(--card);border-top:1px solid var(--line);padding:6px max(4px,env(safe-area-inset-right,0px)) calc(8px + max(env(safe-area-inset-bottom,0px),16px)) max(4px,env(safe-area-inset-left,0px))}
+.tabs a{flex:1;min-width:0;text-align:center;text-decoration:none;color:var(--mut);font-size:.68rem;line-height:1.2;padding:4px 2px;border-radius:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tabs a span{display:block;font-size:1.35rem;line-height:1.15}
+.tabs a.on{color:var(--acct);font-weight:600}
+@media (max-width:350px){.tabs a{font-size:.54rem;padding:4px 0;letter-spacing:-.01em}}
+main{padding-bottom:calc(var(--tabsh,86px) + 28px)}
+.page{display:none}
+body[data-view="estadisticas"] .page[data-view="estadisticas"],body[data-view="medicacion"] .page[data-view="medicacion"]{display:block}
+.ch{font-size:1.05rem;font-weight:700;line-height:1.25;margin:0 0 2px;color:var(--ink)}
+.sub{font-size:.8rem;line-height:1.35;color:var(--mut);margin:0 0 14px}
+.hero{background:var(--bg);border:1px solid var(--acc);border-radius:14px;padding:16px}
+.hero b{display:block;font-size:2.2rem;line-height:1.1;color:var(--acct);font-variant-numeric:tabular-nums}
+.hero span{display:block;margin-top:6px;font-size:.8rem;line-height:1.3;color:var(--mut)}
+.kpi{border-radius:14px}
+.kpi.main b{color:var(--acct)}
+h3.mini{font-size:.8rem;font-weight:500;color:var(--mut);margin:16px 0 4px}
+.next{border-radius:14px}
+.tabs a i{display:grid;place-items:center;width:min(56px,100%);height:30px;margin:0 auto 2px;border-radius:15px;font-style:normal}
+.tabs a svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tabs a.on i{background:rgba(111,154,123,.24)}
+body:not([data-view="registro"]):not([data-view="historial"]) #note{display:none}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chips button{min-height:38px;padding:6px 16px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:.85rem;cursor:pointer}
+.chips button.on{background:var(--acc);border-color:var(--acc);color:var(--onacc);font-weight:600}
+table.dt{width:100%;border-collapse:collapse;font-size:.85rem}
+table.dt th{position:sticky;top:env(safe-area-inset-top,0px);z-index:2;background:var(--card);text-align:left;font-weight:500;color:var(--mut);font-size:.7rem;padding:8px 4px;border-bottom:1px solid var(--line)}
+table.dt td{padding:9px 4px;border-top:1px solid var(--line);vertical-align:middle}
+table.dt tr.nd td{border-top:2px solid var(--line)}
+table.dt .n{text-align:right;font-variant-numeric:tabular-nums}
+table.dt td.r{overflow-wrap:anywhere}
+table.dt small{display:block;color:var(--mut);font-size:.68rem;line-height:1.2}
+table.dt button{background:none;border:0;color:var(--mut);font-size:1.1rem;padding:6px 8px;cursor:pointer;white-space:nowrap}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
+.ok{position:fixed;left:50%;transform:translateX(-50%);width:calc(100% - 24px);max-width:496px;bottom:calc(78px + env(safe-area-inset-bottom,0px));z-index:30;margin:0;background:var(--card);box-shadow:0 6px 20px rgba(0,0,0,.18)}
+
+.rghero{display:flex;align-items:center;gap:16px;margin:4px 0 8px}
+.rghero svg{width:96px!important;height:96px!important;flex:none}
+.rghero b{display:block;font-size:1.1rem}
+.rghero span{display:block;font-size:.82rem;color:var(--mut)}
+.mgt{width:100%;border-collapse:collapse}
+.mgt th{font-size:.7rem;letter-spacing:.04em;text-transform:uppercase;color:var(--mut);font-weight:600;text-align:left;padding:0 0 8px}
+.mgt th.r,.mgt td.r{text-align:right}
+.mgt th:last-child,.mgt td:last-child{padding-left:16px}
+.mgt td{padding:11px 0;border-top:1px solid var(--line);font-size:.92rem;font-variant-numeric:tabular-nums;vertical-align:middle}
+.mgt td.ml{font-weight:700;width:88px;white-space:nowrap}
+.mgt td.n{color:var(--mut);width:52px}
+.mgt tr.low td.ml{color:var(--mut)}
+.mgt .tm{font-weight:700}.mgt .rg{font-size:.72rem;color:var(--mut);white-space:nowrap}
+.mgt .bar{height:8px;border-radius:4px;background:#b9d3c1;position:relative;margin-top:6px}
+.mgt .bar i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:var(--acc)}
+.mgins{margin-top:14px;padding:12px 14px;border-radius:14px;background:var(--bg);border:1px solid var(--line);font-size:.85rem;line-height:1.4}
+.mgins b{color:var(--acct)}
+.bkrow{display:flex;gap:10px;flex-wrap:wrap}
+.bk{flex:1;min-width:140px;min-height:48px;border-radius:14px;border:1.5px solid var(--acc);background:#fff;color:var(--acct);font:inherit;font-weight:700;cursor:pointer;padding:0 14px}
+.bk:disabled{opacity:.5}
+/* ---- KPIs iguales ---- */
+#kpi3{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px}
+.kpi.main{grid-column:auto!important}
+.kpi.main b,.kpi b{font-size:1.4rem!important;color:var(--ink)!important}
+.kpi{padding:12px 6px!important}
+/* ---- Desviación ---- */
+.dvleg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.72rem;color:var(--mut);margin-top:8px}
+.dvleg span{display:inline-flex;align-items:center;gap:6px}
+.dvleg i{display:inline-block;width:12px;height:12px;border-radius:50%;box-sizing:border-box}
+#dvgrid table.g{font-size:.74rem;min-width:300px}
+#dvgrid table.g td{padding:10px 1px;white-space:nowrap;font-variant-numeric:tabular-nums}
+#dvgrid table.g tr.hoy td{border-top:2px solid var(--acc);border-bottom:2px solid var(--acc)}
+#dvgrid table.g tr.avg td{border-top:2px solid var(--line);background:var(--bg)}
+#dvgrid table.g td.d{position:sticky;left:0;background:var(--card);z-index:1}
+#dvgrid table.g tr.avg td.d{background:var(--bg)}
+#dvgrid table.g td.d{font-size:.68rem;padding-right:4px}
+#dvgrid table.g th{font-size:.58rem}
+#dvgrid table.g td{font-size:.7rem}
+/* ---- Rediseño Registro ---- */
+.top{display:flex;align-items:baseline;justify-content:space-between;margin:0 2px 14px}
+.top h1{margin:0;font-size:1.3rem}
+.top span{font-size:.8rem;color:var(--mut)}
+.lab{font-size:.75rem;letter-spacing:.04em;text-transform:uppercase;color:var(--mut);font-weight:600}
+.nbig{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 12px;margin:2px 0 12px}
+.nbig b{font-size:2.6rem;line-height:1;color:var(--acct);font-variant-numeric:tabular-nums}
+.nbig span{font-weight:600;color:var(--acct)}
+.pbar{position:relative;height:8px;border-radius:4px;background:var(--line);margin:0 8px}
+.pbar i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:var(--acc)}
+.pbar u{position:absolute;top:-4px;width:16px;height:16px;border-radius:50%;background:#fff;border:3px solid var(--acc);margin-left:-8px;box-sizing:border-box}
+.pbl{display:flex;justify-content:space-between;gap:8px;font-size:.78rem;color:var(--mut);margin:8px 0 14px}
+.sum{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;padding-top:12px;margin-bottom:10px;border-top:1px solid var(--line)}
+.sum b{font-size:.95rem}.sum span{font-size:.8rem;color:var(--mut)}
+.strip{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:8px 2px}
+.sl{text-align:center;font-size:.54rem;color:var(--mut);white-space:nowrap}
+.sg{margin-top:2px;font-size:.54rem;font-weight:700;color:var(--acct);white-space:nowrap;min-height:1em;letter-spacing:-.01em}
+.snote{margin:8px 0 0;font-size:.72rem;color:var(--mut);text-align:center}
+.sd{margin:0 auto 5px;width:min(30px,100%);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font-size:.66rem;font-weight:700;box-sizing:border-box}
+.sd.f{background:var(--acc);color:var(--onacc)}
+.sd.n{border:2px dashed var(--acc);color:var(--acct);background:#fff;font-size:.5rem;letter-spacing:-.02em}
+.sd.p{border:2px solid var(--line);color:var(--line)}
+.when{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:11px 14px;margin-bottom:14px}
+.when b{display:block;font-size:1rem}.when small{color:var(--mut);font-size:.8rem}
+.when button{background:none;border:0;font:inherit;font-size:.85rem;font-weight:600;color:var(--acct);padding:8px 0 8px 8px;cursor:pointer}
+.whenin{margin-bottom:14px}
+.step{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.step button{width:52px;height:52px;border-radius:16px;border:1px solid var(--line);background:var(--bg);color:var(--acct);font:inherit;font-size:1.6rem;cursor:pointer}
+.step .v{font-size:2.3rem;font-weight:700;font-variant-numeric:tabular-nums}
+.step .v small{font-size:1rem;font-weight:500;color:var(--mut);margin-left:4px}
+.qchips{display:flex;gap:8px;margin-bottom:14px}
+.qchips button{flex:1;min-width:0;min-height:44px;padding:8px 0;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:.95rem;cursor:pointer}
+.qchips button.on{background:var(--acc);border-color:var(--acc);color:var(--onacc);font-weight:700}
+.hint{font-size:.75rem;color:var(--mut);text-align:center;margin:-6px 0 14px}
+.med{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0;border-top:1px solid var(--line)}
+.med:first-of-type{border-top:0;padding-top:0}
+.med b{font-size:.98rem}.med small{display:block;font-size:.75rem;color:var(--mut);margin-top:2px}
+.med .go{flex:none;padding:10px 14px;min-height:44px;border-radius:12px;border:1.5px solid var(--acc);color:var(--acct);font:inherit;font-weight:700;font-size:.85rem;background:#fff;cursor:pointer}
+.med .go.ok2{border-color:var(--line);color:var(--mut);background:var(--bg)}
+.pend{display:inline-block;margin-left:6px;padding:2px 8px;border-radius:999px;background:rgba(242,184,75,.3);color:#8a5d10;font-size:.68rem;font-weight:700;vertical-align:1px}
+.pend.done{background:rgba(111,154,123,.24);color:var(--acct)}
+.ok{display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;border-radius:14px;padding:12px 14px}
+.ok button{flex:none;background:none;border:0;font:inherit;font-weight:700;font-size:.9rem;color:var(--acct);padding:6px 0 6px 8px;cursor:pointer}
+</style><script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+</head>
+<body data-view="registro"><main>
+<div class="top"><h1>🍼 Milky Track</h1><span id="tdate"></span></div>
+
+<div class="card" id="homecard" data-view="registro">
+  <div id="next" hidden>
+    <div class="lab">Próxima toma estimada</div>
+    <div class="nbig"><b id="nx1">--:--</b><span id="nx2"></span></div>
+    <div class="pbar"><i id="nxi"></i><u id="nxu"></u></div>
+    <div class="pbl"><span id="nx3"></span><span id="nx4"></span></div>
+  </div>
+  <div class="sum"><b id="sum1">Hoy</b><span id="sum2"></span></div>
+  <div class="strip" id="strip"></div>
+  <p class="snote" id="stripnote" hidden>Cada bola es una toma, con su hora. En verde, el tiempo desde la toma anterior (horas:minutos)</p>
+  <div class="note" id="today" hidden></div>
+</div>
+
+<div class="card" data-view="registro">
+  <h2>Nuevo biberón</h2>
+  <div class="when"><div><b id="when1">Ahora</b><small id="when2"></small></div><button type="button" id="whenb">Cambiar</button></div>
+  <div class="row whenin" id="whenin" hidden>
+    <div><label for="d">Día</label><input id="d" type="date"></div>
+    <div><label for="h">Hora</label><input id="h" type="time"></div>
+  </div>
+  <div class="step"><button type="button" id="qm" aria-label="Menos">−</button><div class="v"><span id="qv">70</span><small>ml</small></div><button type="button" id="qp" aria-label="Más">+</button></div>
+  <input id="q" type="hidden" value="70">
+  <div class="qchips" id="quick"></div>
+  <div class="qchips" id="quick2" style="margin-top:-6px"></div>
+  <div class="hint" id="qhint"></div>
+  <div class="lab" style="margin-bottom:8px">Medicación</div>
+  <div class="meds" style="margin-top:0">
+    <label class="chk"><input type="checkbox" id="m_del"><span>Deltius <small id="ms_deltius"></small></span></label>
+    <label class="chk"><input type="checkbox" id="m_aero"><span>AERO Net <small id="ms_aeronet"></small></span></label>
+  </div>
+  <button class="add" id="add">Guardar biberón</button>
+</div>
+<div class="ok" id="ok" role="status" hidden></div>
+
+<div class="page" id="stats" data-view="estadisticas" hidden>
+
+  <div class="card">
+    <h2 class="ch">Resumen</h2>
+    <p class="sub">Medias de los días completos (sin el primer día registrado ni el día en curso)</p>
+    <div class="hero"><b id="trk">–</b><span id="trks">Tendencia diaria de la ingesta</span></div>
+    <div class="kpis" id="kpi3" style="margin-top:10px">
+      <div class="kpi main"><b id="k1">–</b><span>biberones al día</span></div>
+      <div class="kpi"><b id="k2">–</b><span>ml al día</span></div>
+      <div class="kpi"><b id="k3">–</b><span>ml por toma</span></div>
+    </div>
+    <div class="kpis" style="grid-template-columns:minmax(0,1fr);margin-top:10px">
+      <div class="kpi"><b id="wk1">–</b><span id="wk1s">Variación semanal</span></div>
+    </div>
+    <div class="note" id="wknote"></div>
+  </div>
+
+  <div class="card">
+    <h2 class="ch">Hoy frente a un día normal</h2>
+    <p class="sub">ml acumulados desde las 23:00</p>
+    <div class="next" id="cmp" style="margin-bottom:8px"></div>
+    <svg id="c5" viewBox="0 0 360 250" role="img" aria-label="Ingesta acumulada de hoy frente a un día normal"></svg>
+    <div class="legend" style="margin-top:2px"><span style="color:var(--acc)">■</span> Hoy &nbsp; <span style="color:var(--ink)">┄</span> Día normal (media acumulada)</div>
+  </div>
+
+  <div class="card">
+    <h2 class="ch">Evolución de la cantidad diaria</h2>
+    <p class="sub" id="avgline"></p>
+    <svg id="c1" viewBox="0 0 360 290" role="img" aria-label="Evolución de la cantidad diaria"></svg>
+  </div>
+
+  <div class="card">
+    <h2 class="ch">Ingesta por franja horaria</h2>
+    <p class="sub">ml medios al día en cada franja horaria</p>
+    <svg id="c2" viewBox="0 0 360 240" role="img" aria-label="ml medios al día por franja horaria"></svg>
+  </div>
+
+  <div class="card">
+    <h2 class="ch">Tiempo entre tomas</h2>
+    <p class="sub">Con 8 tomas al día, lo esperado son unas 3 h</p>
+    <div class="hero"><b id="gapk">–</b><span>de media entre una toma y la siguiente</span></div>
+    <h3 class="mini">Hasta la siguiente toma, según la franja</h3>
+    <svg id="c3" viewBox="0 0 360 250" role="img" aria-label="Tiempo medio entre tomas por franja horaria"></svg>
+  </div>
+
+  <div class="card" id="mgcard">
+    <h2 class="ch">Tiempo hasta la siguiente toma</h2>
+    <p class="sub">Según los ml del biberón · todos los días registrados</p>
+    <table class="mgt"><thead><tr><th>Biberón</th><th class="r">Tomas</th><th>Tiempo medio</th></tr></thead><tbody id="mgb"></tbody></table>
+    <div class="mgins" id="mgins"></div>
+    <p class="note" id="mgnt" style="text-align:left;margin-top:10px"></p>
+  </div>
+
+<div class="card">
+    <h2 class="ch">Desviación respecto a la hora habitual</h2>
+    <p class="sub">Cuánto se adelanta o se atrasa cada toma frente a la media de su franja</p>
+    <div class="hero"><b id="dvk">–</b><span>desviación media (en minutos) respecto a la hora habitual de cada franja</span></div>
+    <div class="note" id="dvins" style="margin:12px 0 0"></div>
+    <h3 class="mini">Hora media de cada toma y cuánto se mueve (minutos)</h3>
+    <svg id="dvsvg" viewBox="0 0 360 392" role="img" aria-label="Hora media de cada toma con su adelanto y retraso medio en minutos"></svg>
+    <div class="dvleg"><span><i style="background:#4b7358"></i>Adelanto medio (min)</span><span><i style="background:#b9d3c1"></i>Retraso medio (min)</span></div>
+    <div id="dvgrid" hidden></div>
+  </div>
+
+  <div class="card" id="rgcard">
+    <h2 class="ch">Regularidad del horario</h2>
+    <p class="sub">Cuánto se parece cada día a su horario habitual · días completos</p>
+    <div class="rghero"><svg id="rgring" viewBox="0 0 100 100" width="96" height="96" role="img" aria-label="Nota global de regularidad"></svg><div><b id="rgl">–</b><span id="rgt"></span></div></div>
+    <h3 class="mini">Nota por día <small style="font-weight:500">· línea discontinua = media</small></h3>
+    <svg id="rgbars" viewBox="0 0 360 140" role="img" aria-label="Nota de regularidad de cada día"></svg>
+    <p class="note" style="margin-top:10px">100 = tomas siempre a la misma hora. Se calcula con el adelanto o retraso medio de las tomas de cada día respecto a la hora habitual de su franja (120 min o más = 0).</p>
+  </div>
+
+  <div class="card">
+    <h2 class="ch">Día y noche</h2>
+    <p class="sub">Medias diarias · día 08–21 h, noche 21–08 h</p>
+    <div class="kpis" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+      <div class="kpi"><b id="dk1">–</b><span id="dk1s"></span></div>
+      <div class="kpi"><b id="nk1">–</b><span id="nk1s"></span></div>
+    </div>
+    <div class="legend" style="margin:12px 0 2px"><span style="color:#b9d3c1">■</span> Día (08–21 h) &nbsp; <span style="color:var(--acct)">■</span> Noche (21–08 h)</div>
+    <svg id="c4" viewBox="0 0 360 250" role="img" aria-label="Reparto diario entre día y noche"></svg>
+  </div>
+
+  <div class="card">
+    <h2 class="ch">Noche más larga sin comer</h2>
+    <p class="sub">Intervalo más largo que empieza entre las 21:00 y las 08:00</p>
+    <div class="kpis" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+      <div class="kpi"><b id="nl1">–</b><span>de media (intervalo más largo de cada noche)</span></div>
+      <div class="kpi"><b id="nl2">–</b><span id="nl2s"></span></div>
+    </div>
+    <svg id="c6" viewBox="0 0 360 250" role="img" aria-label="Noche más larga sin comer" style="margin-top:8px"></svg>
+    <div class="note">Cada barra es la noche que empieza esa tarde; solo cuentan noches ya terminadas.</div>
+  </div>
+
+  <div class="card">
+    <h2 class="ch">Mapa de calor por horas</h2>
+    <p class="sub">Una fila por día y una columna por hora, desde las 23:00</p>
+    <svg id="c7" viewBox="0 0 360 250" role="img" aria-label="Mapa de calor de tomas por hora"></svg>
+    <div class="note">Verde salvia = hay toma esa hora (más oscuro, más ml). Fila inferior: % de días completos con toma a esa hora.</div>
+  </div>
+
+  <div id="grid" hidden></div>
+
+  
+  <div class="card">
+    <h2 class="ch">Cómo se calcula</h2>
+    <div class="note" id="cut" style="margin-top:6px"></div>
+  </div>
+
+</div>
+
+<div class="page" id="medcard" data-view="medicacion">
+
+  <div class="card">
+    <h2 class="ch">Deltius</h2>
+    <p class="sub">1 toma diaria</p>
+    <div class="next" id="mdel"></div>
+    <div class="gridwrap" id="cm1"></div>
+  </div>
+
+  <div class="card">
+    <h2 class="ch">AERO Net</h2>
+    <p class="sub">2 tomas diarias</p>
+    <div class="next" id="maero"></div>
+    <div class="gridwrap" id="cm2"></div>
+    <div class="note" style="text-align:left">Cada fila es un día (el más reciente arriba). Verde = dosis dada, con su hora; rojo = dosis que faltó; amarillo = dosis de más; «·» = pendiente de hoy. Se cuenta por día natural.</div>
+  </div>
+
+  <div class="card">
+    <h2 class="ch">Últimos registros</h2>
+    <p class="sub">Las 10 dosis más recientes</p>
+    <div id="medlist"></div>
+  </div>
+
+</div>
+
+<div class="card" data-view="informe">
+  <h2 class="ch">Generar informe</h2>
+  <p class="sub">Elige el periodo y descarga un PDF con todas las tomas, las estadísticas y la medicación.</p>
+  <div class="chips" id="rpre">
+    <button type="button" data-n="7">7 días</button>
+    <button type="button" data-n="14">14 días</button>
+    <button type="button" data-n="30">30 días</button>
+    <button type="button" data-n="0">Todo</button>
+  </div>
+  <div class="row" style="margin-top:14px">
+    <div><label for="rfrom">Desde</label><input id="rfrom" type="date"></div>
+    <div><label for="rto">Hasta</label><input id="rto" type="date"></div>
+  </div>
+  <div class="note" id="rsum" style="text-align:left;margin:12px 0 14px"></div>
+  <button class="add" id="rgo" type="button">Generar PDF</button>
+  <div class="note" id="rmsg" role="status" style="text-align:left;margin-top:10px"></div>
+</div>
+
+<div class="card" data-view="informe">
+  <h2 class="ch">Qué incluye el PDF</h2>
+  <p class="sub" style="margin:0">Resumen con medias, gráficos de leche por día y por franja, detalle día a día (biberones, ml, intervalos y regularidad), medicación con su cumplimiento y el listado completo de tomas del periodo.</p>
+</div>
+
+<div class="card" data-view="historial">
+  <h2 class="ch">Todos los datos</h2>
+  <p class="sub">Tomas de leche y medicación, de más reciente a más antigua</p>
+  <div class="chips" id="dfilter">
+    <button type="button" data-f="todo" class="on">Todo</button>
+    <button type="button" data-f="leche">Leche</button>
+    <button type="button" data-f="med">Medicación</button>
+  </div>
+  <div class="note" id="dcount" style="text-align:left;margin:10px 0 4px"></div>
+  <div id="list"></div>
+</div>
+<div class="card" data-view="historial" id="bkcard">
+  <h2 class="ch">Copia de seguridad</h2>
+  <p class="sub">Guarda todas las tomas y la medicación en un archivo, o recupéralas desde una copia anterior. Al importar no se duplica nada.</p>
+  <div class="bkrow">
+    <button type="button" class="bk" id="bkexp">Exportar copia</button>
+    <button type="button" class="bk" id="bkimp">Importar copia</button>
+    <input type="file" id="bkfile" accept=".json,application/json" hidden>
+  </div>
+  <div class="note" id="bkmsg" role="status" style="text-align:left;margin-top:10px"></div>
+</div>
+<div class="note" id="note"></div>
+</main>
+<nav class="tabs" id="tabs">
+  <a href="#registro" data-t="registro"><i><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg></i>Registro</a>
+  <a href="#estadisticas" data-t="estadisticas"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V10M12 20V4M19 20v-7"/></svg></i>Tomas</a>
+  <a href="#medicacion" data-t="medicacion"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 20.5a4.95 4.95 0 0 1-7-7l10-10a4.95 4.95 0 0 1 7 7z"/><path d="M8.5 8.5l7 7"/></svg></i>Medicación</a>
+  <a href="#historial" data-t="historial"><i><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16"/></svg></i>Datos</a>
+  <a href="#informe" data-t="informe"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></svg></i>Informe</a>
+</nav>
+<script>
+const $=id=>document.getElementById(id);
+let items=[], meds=[], backend=null;
+const LS='tomas-leche-v1';
+
+const pad=n=>String(n).padStart(2,'0');
+function nowParts(){const n=new Date();return{d:n.getFullYear()+'-'+pad(n.getMonth()+1)+'-'+pad(n.getDate()),h:pad(n.getHours())+':'+pad(n.getMinutes())}}
+function resetForm(){const p=nowParts();$('d').value=p.d;$('h').value=p.h;}
+resetForm();
+let whenManual=false;
+function setQ(v){v=Math.max(0,Math.min(500,Math.round(v)));$('q').value=v;$('qv').textContent=v||'—';renderBtn();document.querySelectorAll('#quick button,#quick2 button').forEach(b=>b.classList.toggle('on',Number(b.textContent)===v))}
+[[60,90,120,150,180],[210,240,270,300,330]].forEach((arr,i)=>arr.forEach(v=>{const b=document.createElement('button');b.type='button';b.textContent=v;b.onclick=()=>setQ(v);$(i?'quick2':'quick').appendChild(b)}));
+$('qm').onclick=()=>setQ(Number($('q').value)-10);
+$('qp').onclick=()=>setQ(Number($('q').value)+10);
+$('whenb').onclick=()=>{whenManual=!whenManual;$('whenin').hidden=!whenManual;$('whenb').textContent=whenManual?'Ahora':'Cambiar';if(!whenManual)resetForm();renderWhen()};
+function renderWhen(){
+  const d=new Date(),dn=d.toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'});
+  $('tdate').textContent=d.toLocaleDateString('es-ES',{weekday:'short',day:'numeric',month:'short'}).replace(/\./g,'');
+  if(!whenManual){resetForm();$('when1').textContent='Ahora · '+$('h').value;$('when2').textContent='hoy, '+dn}
+  else{const x=$('d').value;$('when1').textContent=$('h').value||'--:--';$('when2').textContent=x?fmtDay(x):''}
+}
+function lastQ(){let b=null;for(const i of items)if(!b||(i.d+i.h)>(b.d+b.h))b=i;return b}
+function renderBtn(){
+  const q=Number($('q').value)||0,sel=MEDS.filter(m=>$(m.cb).checked),b=$('add');
+  b.textContent=q>0&&sel.length?'Guardar biberón y medicación':q>0?'Guardar biberón':sel.length?'Guardar medicación':'Guardar';
+}
+let qInit=false;
+function renderHome(){
+  renderWhen();
+  const l=lastQ();
+  if(l&&!qInit){setQ(l.q);qInit=true}
+  if(!qInit)setQ(Number($('q').value)||70);
+  $('qhint').textContent=l?'Empieza en tu última cantidad ('+l.q+' ml)':'';
+  const td=nowParts().d;
+  for(const m of MEDS){
+    const n=meds.filter(r=>r.med===m.k&&r.d===td).length;
+    $('ms_'+m.k).textContent=(m.t===1?'(1 toma diaria)':'(2 tomas diarias)')+' · hoy '+n+'/'+m.t;
+  }
+  renderBtn();
+}
+
+function fmtDay(s){const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'})}
+
+function render(){
+  try{renderStats()}catch(e){}
+  try{renderMeds()}catch(e){}
+  try{renderHome()}catch(e){}
+  try{repSync()}catch(e){}
+  try{renderMlGap()}catch(e){}
+  renderData();
+}
+
+// ---------- Tabla de todos los datos ----------
+let hfilter='todo';
+function renderData(){
+  const box=$('list');box.textContent='';
+  const comp=bottles().comp;
+  document.querySelectorAll('#dfilter button').forEach(b=>b.classList.toggle('on',b.dataset.f===hfilter));
+  const rows=[...items.map(i=>({...i,kind:comp.has(i.id)?'comp':'toma'})),...meds.map(m=>({...m,kind:'med'}))]
+    .filter(r=>hfilter==='todo'||(hfilter==='leche'?r.kind!=='med':r.kind==='med'))
+    .sort((a,b)=>(b.d+b.h).localeCompare(a.d+a.h));
+  $('dcount').textContent=rows.length+(rows.length===1?' registro':' registros');
+  if(!rows.length){const e=document.createElement('div');e.className='empty';e.textContent='Todavía no hay registros.';box.appendChild(e);return}
+  const tb=document.createElement('table'),hd=document.createElement('tr');tb.className='dt';
+  [['Día',''],['Hora',''],['Registro',''],['ml','n'],['','']].forEach(c=>{const th=document.createElement('th');th.textContent=c[0];if(c[1])th.className=c[1];hd.appendChild(th)});
+  tb.appendChild(hd);
+  let prevD=null;
+  for(const r of rows){
+    const tr=document.createElement('tr');
+    if(prevD!==null&&r.d!==prevD)tr.className='nd';
+    prevD=r.d;
+    const p=r.d.split('-').map(Number),wd=new Date(p[0],p[1]-1,p[2]).toLocaleDateString('es-ES',{weekday:'short'});
+    const c1=document.createElement('td'),s1=document.createElement('small');
+    c1.textContent=pad(p[2])+'/'+pad(p[1]);s1.textContent=wd;c1.appendChild(s1);
+    const c2=document.createElement('td');c2.textContent=r.h;
+    const c3=document.createElement('td');c3.className='r';
+    const dot=document.createElement('span');dot.className='dot';
+    dot.style.background=r.kind==='med'?'var(--night)':r.kind==='comp'?'var(--day)':'var(--acc)';
+    const nm=r.kind==='med'?(MEDS.find(z=>z.k===r.med)||{n:r.med}).n:r.kind==='comp'?'Complemento':'Biberón';
+    c3.append(dot,document.createTextNode(nm));
+    if(r.kind!=='med'&&eff(r)!==r.d){const e=eff(r).split('-'),s=document.createElement('small');s.textContent='cuenta el '+e[2]+'/'+e[1];c3.appendChild(s)}
+    const c4=document.createElement('td');c4.className='n';c4.textContent=r.kind==='med'?'–':r.q;
+    const c5=document.createElement('td'),x=document.createElement('button');
+    x.type='button';x.textContent='✕';x.title='Eliminar';x.setAttribute('aria-label','Eliminar registro');
+    x.onclick=async()=>{
+      if(x.dataset.arm!=='1'){
+        x.dataset.arm='1';x.textContent='¿Eliminar?';x.style.color='var(--acct)';x.style.fontWeight='600';
+        setTimeout(()=>{if(x.isConnected){x.dataset.arm='';x.textContent='✕';x.style.color='';x.style.fontWeight=''}},3000);
+        return;
+      }
+      x.disabled=true;
+      try{await (r.kind==='med'?backend.delMed(r.id):backend.del(r.id))}catch(e){x.disabled=false;x.textContent='Error'}
+    };
+    c5.appendChild(x);
+    tr.append(c1,c2,c3,c4,c5);tb.appendChild(tr);
+  }
+  box.appendChild(tb);
+}
+
+// ---------- Estadísticas ----------
+const SVGNS='http://www.w3.org/2000/svg';
+function el(n,a,t){const e=document.createElementNS(SVGNS,n);for(const k in a)e.setAttribute(k,a[k]);if(t!=null)e.textContent=t;return e}
+const mins=h=>{const p=h.split(':').map(Number);return p[0]*60+p[1]};
+const dnum=d=>{const p=d.split('-').map(Number);return Date.UTC(p[0],p[1]-1,p[2])/864e5};
+// Regla del día: desde las 23:00 una toma cuenta para el día siguiente
+function eff(it){
+  if(mins(it.h)<1380)return it.d;
+  const t=new Date(dnum(it.d)*864e5+864e5);
+  return t.getUTCFullYear()+'-'+pad(t.getUTCMonth()+1)+'-'+pad(t.getUTCDate());
+}
+// Franja de 3 h de una toma
+function fr(it){return Math.floor(((mins(it.h)-1380+1440)%1440)/180)}
+// Convierte las tomas en biberones: una toma pequeña (40 ml o menos) pegada a otra (en las 2 h siguientes) es un complemento y se suma al biberón anterior
+function bottles(){
+  const s=[...items].sort((a,b)=>(a.d+a.h).localeCompare(b.d+b.h)),out=[],comp=new Set();
+  for(const it of s){
+    const t=dnum(it.d)*1440+mins(it.h),prev=out[out.length-1];
+    if(prev&&it.q<=40&&t-prev.t<=120){
+      comp.add(it.id);
+      if(eff(prev)===eff(it))prev.q+=it.q;
+      else out.push({d:it.d,h:it.h,q:it.q,t:t,comp:true});
+    }
+    else out.push({d:it.d,h:it.h,q:it.q,t:t});
+  }
+  return{list:out,comp:comp};
+}
+const sd=a=>{const m=a.reduce((s,x)=>s+x,0)/a.length;return Math.sqrt(a.reduce((s,x)=>s+(x-m)*(x-m),0)/a.length)};
+// Agrupa tomas por «día de toma»: el día empieza en el minuto c respecto a las 00:00 (negativo = la noche anterior)
+function group(c){const g={};for(const it of bottles().list){const k=Math.floor((dnum(it.d)*1440+mins(it.h)-c)/1440);(g[k]=g[k]||[]).push(it)}return g}
+// Elige el corte (entre las 21:00 y las 04:00) que menos desvía los totales diarios; si hay empate, el más cercano a 00:00
+function bestCut(){
+  if(new Set(items.map(i=>i.d)).size<4)return 0;
+  const cands=[];for(let c=-180;c<=240;c+=30)cands.push(c);
+  cands.sort((a,b)=>Math.abs(a)-Math.abs(b));
+  let best=0,bn=Infinity,bm=Infinity;
+  for(const c of cands){
+    const g=group(c),ks=Object.keys(g).map(Number).sort((a,b)=>a-b),mid=ks.slice(1,-1);
+    if(mid.length<2)continue;
+    // Prioriza que todos los días tengan un número de biberones parecido; a igualdad, que los ml varíen menos
+    const n=sd(mid.map(k=>g[k].length)),m=sd(mid.map(k=>g[k].reduce((t,x)=>t+x.q,0)));
+    if(n<bn-0.05||(Math.abs(n-bn)<=0.05&&m<bm-0.5)){bn=n;bm=m;best=c}
+  }
+  return best;
+}
+function niceMax(v){if(v<=0)return 1;const p=Math.pow(10,Math.floor(Math.log10(v)));for(const s of [1,2,2.5,5,10]){if(s*p>=v)return s*p}return 10*p}
+function axes(svg,ymax,W,H,L,R,T,B){
+  svg.textContent='';
+  for(let i=0;i<=4;i++){
+    const v=ymax*i/4,y=H-B-(H-B-T)*i/4;
+    svg.appendChild(el('line',{x1:L,x2:W-R,y1:y,y2:y,style:'stroke:var(--line);stroke-width:1'}));
+    svg.appendChild(el('text',{x:L-6,y:y+3,'text-anchor':'end'},Number(v.toFixed(2))));
+  }
+}
+function renderStrip(tk,ml,ty){
+  const bx=(tk||[]).filter(x=>!x.comp).sort((a,b)=>a.t-b.t);
+  const all=bottles().list.filter(x=>!x.comp).sort((a,b)=>a.t-b.t),gp={};
+  for(let k=1;k<all.length;k++)gp[all[k].t]=all[k].t-all[k-1].t;
+  $('sum1').textContent='Hoy: '+bx.length+(bx.length===1?' toma':' tomas');
+  $('sum2').textContent=ml+' ml'+(ty!=null&&ty>0?' · normal a esta hora: '+Math.round(ty):'');
+  const st=$('strip');st.textContent='';
+  const n=Math.max(10,bx.length);
+  for(let i=0;i<n;i++){
+    const w=document.createElement('div'),d=document.createElement('div'),lb=document.createElement('div'),g=document.createElement('div');
+    w.className='sl';g.className='sg';
+    if(i<bx.length){
+      d.className='sd f';d.textContent=bx[i].q;lb.textContent=bx[i].h;
+      const m=gp[bx[i].t];if(m!=null){const r=Math.round(m);g.textContent=Math.floor(r/60)+':'+pad(r%60)}
+    }else if(i===bx.length){d.className='sd n';d.textContent='próx.'}
+    else{d.className='sd p';d.textContent='·'}
+    w.append(d,lb,g);st.appendChild(w);
+  }
+  $('stripnote').hidden=!bx.length;
+}
+function hhmm(c){const m=((c%1440)+1440)%1440;return pad(Math.floor(m/60))+':'+pad(m%60)}
+function renderStats(){
+  const box=$('stats');
+  if(!items.length){box.hidden=true;return}
+  box.hidden=false;
+  const c=-60,g=group(c),ks=Object.keys(g).map(Number).sort((a,b)=>a-b);
+  const n=new Date(),nowD=n.getFullYear()+'-'+pad(n.getMonth()+1)+'-'+pad(n.getDate());
+  const curK=Math.floor((dnum(nowD)*1440+n.getHours()*60+n.getMinutes()-c)/1440);
+  let full=ks.filter(k=>k!==curK&&k!==ks[0]);
+  if(full.length<2)full=ks.filter(k=>k!==curK);
+  if(!full.length)full=ks;
+  const excl=full.length<ks.length;
+  const tot=k=>g[k].reduce((s,x)=>s+x.q,0);
+  const nBot=full.reduce((s,k)=>s+g[k].filter(x=>!x.comp).length,0),nMl=full.reduce((s,k)=>s+tot(k),0);
+  $('k1').textContent=(nBot/full.length).toFixed(1).replace('.',',');
+  $('k2').textContent=Math.round(nMl/full.length);
+  $('k3').textContent=Math.round(nMl/nBot);
+
+  const tk=g[curK];
+  renderStrip(tk,tk?tot(curK):0,null);
+  // Gráfico 1: evolución de la cantidad diaria (últimos 30 días)
+  const W=360,H=220,L=36,R=12,T=14,B=26;
+  const s1=$('c1'),H1=290,B1=44,fk=full.slice().sort((a,b)=>a-b),kmax=fk[fk.length-1],kmin=Math.max(fk[0],kmax-29),vis=fk.filter(k=>k>=kmin);
+  const vals=vis.map(tot);
+  let tm=null,tb0=0;
+  if(vis.length>=3){
+    const mx=vis.reduce((s,k)=>s+k,0)/vis.length,my=vals.reduce((s,v)=>s+v,0)/vis.length;
+    let sxy=0,sxx=0;vis.forEach((k,i)=>{sxy+=(k-mx)*(vals[i]-my);sxx+=(k-mx)*(k-mx)});
+    tm=sxy/sxx;tb0=my-tm*mx;
+    vals.push(tb0+tm*vis[0],tb0+tm*vis[vis.length-1]);
+  }
+  // Eje Y ajustado al rango real de los datos, con una línea cada 20 ml
+  let st=20,y0=Math.max(0,Math.floor(Math.min(...vals)/20)*20-20),y1=Math.ceil(Math.max(...vals)/20)*20+20;
+  while((y1-y0)/st>16){st=st===20?50:st*2;y0=Math.max(0,Math.floor(y0/st)*st);y1=Math.ceil(y1/st)*st}
+  s1.textContent='';
+  for(let v=y0;v<=y1;v+=st){
+    const y=H1-B1-(H1-B1-T)*(v-y0)/(y1-y0);
+    s1.appendChild(el('line',{x1:L,x2:W-R,y1:y,y2:y,style:v%100===0?'stroke:var(--mut);stroke-width:1;opacity:.4':'stroke:var(--line);stroke-width:1'}));
+    s1.appendChild(el('text',{x:L-6,y:y+3,'text-anchor':'end'},v));
+  }
+  const kx=g[curK]&&!fk.includes(curK)?Math.max(kmax,curK):kmax;
+  const X=k=>kx===kmin?(L+W-R)/2:L+(W-L-R)*(k-kmin)/(kx-kmin),Y=v=>H1-B1-(H1-B1-T)*(v-y0)/(y1-y0);
+  const avg=nMl/full.length;
+  $('avgline').textContent='Media: '+Math.round(avg)+' ml/día · Fecha del día y, debajo en negrita, nº de tomas del día';
+  $('trk').textContent=tm!=null?(tm>=0?'+':'−')+Math.abs(Math.round(tm))+' ml/día':'–';
+  $('trks').textContent=tm!=null?'Tendencia diaria de la ingesta · sobre '+vis.length+' días completos':'Tendencia diaria (hacen falta 3 días completos)';
+  if(vis.length>1)s1.appendChild(el('polyline',{points:vis.map(k=>X(k)+','+Y(tot(k))).join(' '),style:'fill:none;stroke:var(--acc);stroke-width:2'}));
+  for(const k of vis){
+    s1.appendChild(el('circle',{cx:X(k),cy:Y(tot(k)),r:3.5,style:'fill:var(--acc)'}));
+    if(vis.length<=12)s1.appendChild(el('text',{x:X(k),y:Y(tot(k))-8,'text-anchor':'middle',style:'fill:var(--ink);font-weight:600'},tot(k)));
+  }
+  const ip=g[curK]&&!fk.includes(curK)?tot(curK):null;
+  if(ip!=null){
+    const py=Y(Math.min(Math.max(ip,y0),y1)),px=X(curK);
+    if(vis.length){const lk=vis[vis.length-1];s1.appendChild(el('line',{x1:X(lk),y1:Y(tot(lk)),x2:px,y2:py,style:'stroke:var(--acc);stroke-width:2;stroke-dasharray:3 4;opacity:.6'}))}
+    s1.appendChild(el('circle',{cx:px,cy:py,r:4,style:'fill:var(--card);stroke:var(--acc);stroke-width:2'}));
+    s1.appendChild(el('text',{x:px,y:py-9,'text-anchor':'middle',style:'fill:var(--ink);font-weight:600'},ip));
+  }
+  const ndays=kx-kmin+1,gapx=ndays>1?(W-L-R)/(ndays-1):99;
+  for(let k=kmin;k<=kx;k++){
+    const dt=new Date(k*864e5);
+    s1.appendChild(el('text',{x:X(k),y:H1-24,'text-anchor':'middle',style:'font-size:8px'},(k===curK?'hoy':pad(dt.getUTCDate())+(gapx>=26?'/'+pad(dt.getUTCMonth()+1):''))));
+    if(g[k])s1.appendChild(el('text',{x:X(k),y:H1-10,'text-anchor':'middle',style:'fill:var(--ink);font-weight:600;font-size:8px'},g[k].filter(x=>!x.comp).length+(gapx>=46?' tomas':'')));
+  }
+
+  // Gráfico 2: tomas medias por franja de 3 h
+  const s2=$('c2'),H2=240,B2=26,R2=14,cnt=Array(8).fill(0);
+  for(const k of full)for(const it of g[k]){cnt[fr(it)]+=it.q}
+  const avgs=cnt.map(x=>x/full.length),ym2=niceMax(Math.max(...avgs,0.1));
+  s2.textContent='';
+  axes(s2,ym2,W,H2,L,R2,T,B2);
+  const bw=(W-L-R2)/8;
+  avgs.forEach((v,i)=>{
+    const h=(H2-B2-T)*v/ym2,x=L+i*bw+bw*0.15,mx=x+bw*0.35;
+    s2.appendChild(el('rect',{x:x,y:H2-B2-h,width:bw*0.7,height:Math.max(h,0),rx:3,style:'fill:var(--acc)'}));
+    if(v>0){
+      const t=String(Math.round(v));
+      s2.appendChild(el('text',{x:mx,y:H2-B2-h-5,'text-anchor':'middle',style:'fill:var(--ink);font-weight:600'},t));
+    }
+    s2.appendChild(el('text',{x:mx,y:H2-8,'text-anchor':'middle'},pad((23+i*3)%24)+'–'+pad((26+i*3)%24)));
+  });
+
+  // Gráfico 3: tiempo medio hasta la siguiente toma, según la franja de la toma
+  const bl=bottles().list.filter(x=>!x.comp),gs=Array(8).fill(0),gn=Array(8).fill(0);let allS=0,allN=0;
+  for(let i=0;i<bl.length-1;i++){
+    const gap=bl[i+1].t-bl[i].t;
+    if(gap>480)continue;
+    const b=fr(bl[i]);
+    gs[b]+=gap;gn[b]++;allS+=gap;allN++;
+  }
+  const hm=m=>{m=Math.round(m);return Math.floor(m/60)+'h'+pad(m%60)};
+  $('gapk').textContent=allN?(Math.floor(Math.round(allS/allN)/60)+' h '+pad(Math.round(allS/allN)%60)+' min'):'–';
+  const s3=$('c3'),H3=250,B3=26,gm=gs.map((s,i)=>gn[i]?s/gn[i]:null),hv=gm.filter(v=>v!=null);
+  s3.textContent='';
+  if(hv.length){
+    const top=Math.ceil(Math.max(...hv,180)/30)*30+30,Y3=v=>H3-B3-(H3-B3-T)*v/top,bw3=(W-L-R)/8;
+    for(let v=0;v<=top;v+=30){
+      const y=Y3(v);
+      s3.appendChild(el('line',{x1:L,x2:W-R,y1:y,y2:y,style:v%60===0?'stroke:var(--mut);stroke-width:1;opacity:.4':'stroke:var(--line);stroke-width:1'}));
+      s3.appendChild(el('text',{x:L-6,y:y+3,'text-anchor':'end'},v===0?'0':v<60?v+'m':Math.floor(v/60)+'h'+(v%60?'30':'')));
+    }
+    gm.forEach((v,i)=>{
+      const x=L+i*bw3+bw3*0.15,mx=x+bw3*0.35;
+      if(v!=null){
+        s3.appendChild(el('rect',{x:x,y:Y3(v),width:bw3*0.7,height:Y3(0)-Y3(v),rx:3,style:'fill:var(--acc)'}));
+        s3.appendChild(el('text',{x:mx,y:Y3(v)-4,'text-anchor':'middle',style:'fill:var(--ink);font-weight:600'},hm(v)));
+      }
+      s3.appendChild(el('text',{x:mx,y:H3-8,'text-anchor':'middle'},pad((23+i*3)%24)+'–'+pad((26+i*3)%24)));
+    });
+  }
+
+  // Próxima toma estimada
+  const nx=$('next');
+  if(bl.length&&allN){
+    const last=bl[bl.length-1],lb=fr(last),useF=gn[lb]>=3&&gm[lb]!=null,gp=useF?gm[lb]:allS/allN;
+    const td=dnum(nowParts().d),nw=new Date(),nowT=td*1440+nw.getHours()*60+nw.getMinutes();
+    const est=last.t+Math.round(gp),rem=est-nowT,ck=((est%1440)+1440)%1440,dOff=Math.floor(est/1440)-td;
+    const dur=m=>{m=Math.round(Math.abs(m));return m>=60?Math.floor(m/60)+' h '+pad(m%60)+' min':m+' min'};
+    const ofs=est-last.t,pr=Math.max(0,Math.min(100,100*(nowT-last.t)/Math.max(1,ofs)));
+    $('nx1').textContent=pad(Math.floor(ck/60))+':'+pad(ck%60);
+    $('nx2').textContent=(dOff===1?'mañana · ':'')+(rem>=0?'en '+dur(rem):'hace '+dur(rem)+' que pasó la hora');
+    $('nxi').style.width=pr+'%';$('nxu').style.left=pr+'%';
+    $('nx3').textContent='Última: '+last.h+' · '+last.q+' ml';$('nx4').textContent='hace '+dur(nowT-last.t);
+    nx.hidden=false;
+  }else nx.hidden=true;
+
+  // Variación semanal (7 días frente a los 7 anteriores) y tomas en hora
+  {
+    $('wk1').textContent='–';
+    $('wk1s').textContent='Variación semanal';$('wknote').textContent='';
+    const f1=v=>v.toFixed(1).replace('.',','),sg=v=>v>0?'+':v<0?'−':'',lastK=full.length?Math.max(...full):null;
+    if(lastK!=null){
+      const w1=full.filter(k=>k>=lastK-6),w0=full.filter(k=>k>=lastK-13&&k<=lastK-7),av=(ws,f)=>ws.reduce((s,k)=>s+f(k),0)/ws.length,nb=k=>g[k].filter(x=>!x.comp).length;
+      if(w1.length>=2&&w0.length>=2){
+        const m1=av(w1,tot),m0=av(w0,tot),dm=Math.round(m1-m0),pc=Math.round(100*(m1-m0)/m0);
+        $('wk1').textContent=sg(dm)+Math.abs(dm)+' ml/día';
+        $('wk1s').textContent='Variación semanal ('+sg(pc)+Math.abs(pc)+' %)';
+        $('wknote').textContent='Últimos 7 días: '+Math.round(m1)+' ml/día · '+f1(av(w1,nb))+' biberones'+(w1.length<7?' ('+w1.length+' días)':'')+'. 7 días anteriores: '+Math.round(m0)+' ml/día · '+f1(av(w0,nb))+' biberones'+(w0.length<7?' (solo '+w0.length+' días)':'')+'.';
+      }else $('wknote').textContent='Para comparar hacen falta al menos 2 días completos en cada periodo de 7 días.';
+    }
+  }
+
+  // Hoy frente a un día normal (ml acumulados desde el inicio del día, 23:00)
+  const cmp=$('cmp'),s5=$('c5');cmp.textContent='';s5.textContent='';
+  if(full.length){
+    const nw2=new Date(),nowAbs=dnum(nowParts().d)*1440+nw2.getHours()*60+nw2.getMinutes();
+    const e0=Math.max(0,Math.min(1440,nowAbs-(curK*1440+c)));
+    const cum=(k,e)=>{let s=0,q=0;for(const it of (g[k]||[]))if(it.t-(k*1440+c)<=e){s+=it.q;q+=it.comp?0:1}return[s,q]};
+    const typ=e=>{let s=0,q=0;for(const k of full){const r=cum(k,e);s+=r[0];q+=r[1]}return[s/full.length,q/full.length]};
+    const [ty,tn]=typ(e0),[xt,xn]=cum(curK,e0);renderStrip(tk,tk?tot(curK):0,ty);
+    const fmt1=v=>v.toFixed(1).replace('.',','),dayTot=full.reduce((s,k)=>s+tot(k),0)/full.length,dayN=full.reduce((s,k)=>s+g[k].filter(x=>!x.comp).length,0)/full.length;
+    const diff=Math.round(xt-ty),pct=ty>0?Math.round(100*(xt-ty)/ty):null,sg=v=>v>0?'+':'−';
+    const c1=document.createElement('b'),c2=document.createElement('span'),c3=document.createElement('small');
+    c1.textContent='Hoy llevas '+Math.round(xt)+' ml · '+xn+' tomas';
+    c2.textContent=diff===0?'Igual que un día normal a esta hora':sg(diff)+Math.abs(diff)+' ml'+(pct!=null?' ('+sg(pct)+Math.abs(pct)+' %)':'')+' frente a un día normal a esta hora';
+    c3.textContent='A esta hora un día normal lleva '+Math.round(ty)+' ml · '+fmt1(tn)+' tomas. Cierre habitual: '+Math.round(dayTot)+' ml · '+fmt1(dayN)+' tomas.';
+    cmp.append(c1,c2,c3);
+    const H5=250,B5=26,ts=[];
+    for(let e=0;e<=1440;e+=30)ts.push([e,typ(e)[0]]);
+    const top5=Math.max(100,Math.ceil(Math.max(xt,...ts.map(p=>p[1]))/100)*100),X5=e=>L+(W-L-R)*e/1440,Y5=v=>H5-B5-(H5-B5-T)*v/top5;
+    for(let v=0;v<=top5;v+=100){
+      s5.appendChild(el('line',{x1:L,x2:W-R,y1:Y5(v),y2:Y5(v),style:'stroke:var(--line);stroke-width:1'}));
+      s5.appendChild(el('text',{x:L-6,y:Y5(v)+3,'text-anchor':'end'},v));
+    }
+    for(let j=0;j<8;j++)s5.appendChild(el('text',{x:X5(j*180),y:H5-8,'text-anchor':'middle'},pad((23+3*j)%24)+'h'));
+    s5.appendChild(el('polyline',{points:ts.map(p=>X5(p[0])+','+Y5(p[1])).join(' '),style:'fill:none;stroke:var(--ink);stroke-width:2;stroke-dasharray:5 4;opacity:.8'}));
+    let acc=0,d5='M'+X5(0)+','+Y5(0);
+    for(const it of (g[curK]||[])){const e=it.t-(curK*1440+c);if(e>e0)break;acc+=it.q;d5+=' L'+X5(e)+','+Y5(acc-it.q)+' L'+X5(e)+','+Y5(acc)}
+    d5+=' L'+X5(e0)+','+Y5(acc);
+    s5.appendChild(el('path',{d:d5,style:'fill:none;stroke:var(--acc);stroke-width:2.5'}));
+    s5.appendChild(el('circle',{cx:X5(e0),cy:Y5(acc),r:4,style:'fill:var(--acc)'}));
+  }
+
+  // Día y noche (día 08:00–21:00, noche 21:00–08:00)
+  const isNight=it=>{const m=mins(it.h);return m>=1260||m<480};
+  const dn=full.slice().sort((a,b)=>a-b).map(k=>{let dm=0,nm=0,dc=0,nc=0;for(const it of g[k]){if(isNight(it)){nm+=it.q;nc+=it.comp?0:1}else{dm+=it.q;dc+=it.comp?0:1}}return{k:k,dm:dm,nm:nm,dc:dc,nc:nc}});
+  const s4=$('c4');s4.textContent='';
+  if(dn.length){
+    const sm=f=>dn.reduce((s,x)=>s+f(x),0),nd=dn.length,sd2=sm(x=>x.dm),sn2=sm(x=>x.nm),pd=Math.round(100*sd2/(sd2+sn2)),f1=v=>(v/nd).toFixed(1).replace('.',',');
+    $('dk1').textContent=Math.round(sd2/nd)+' ml';
+    $('dk1s').textContent='Día · '+f1(sm(x=>x.dc))+' tomas · '+pd+'%';
+    $('nk1').textContent=Math.round(sn2/nd)+' ml';
+    $('nk1s').textContent='Noche · '+f1(sm(x=>x.nc))+' tomas · '+(100-pd)+'%';
+    const H4=250,B4=26,vd=dn.slice(-14),mx=Math.ceil(Math.max(...vd.map(x=>x.dm+x.nm))/100)*100,Y4=v=>H4-B4-(H4-B4-T)*v/mx,bw4=(W-L-R)/vd.length;
+    for(let v=0;v<=mx;v+=100){
+      const y=Y4(v);
+      s4.appendChild(el('line',{x1:L,x2:W-R,y1:y,y2:y,style:'stroke:var(--line);stroke-width:1'}));
+      s4.appendChild(el('text',{x:L-6,y:y+3,'text-anchor':'end'},v));
+    }
+    vd.forEach((x,i)=>{
+      const bx=L+i*bw4+bw4*0.15,bwd=bw4*0.7,cx=bx+bwd/2,t2=x.dm+x.nm,hn=Y4(0)-Y4(x.nm),hd=Y4(x.nm)-Y4(t2);
+      s4.appendChild(el('rect',{x:bx,y:Y4(x.nm),width:bwd,height:hn,style:'fill:var(--acct)'}));
+      s4.appendChild(el('rect',{x:bx,y:Y4(t2),width:bwd,height:hd,rx:3,style:'fill:#b9d3c1'}));
+      if(hn>=12)s4.appendChild(el('text',{x:cx,y:(Y4(0)+Y4(x.nm))/2+3,'text-anchor':'middle',style:'fill:#fff;font-weight:600;font-size:'+(vd.length>10?8:10)+'px'},x.nm));
+      if(hd>=12)s4.appendChild(el('text',{x:cx,y:(Y4(x.nm)+Y4(t2))/2+3,'text-anchor':'middle',style:'fill:var(--ink);font-weight:600;font-size:'+(vd.length>10?8:10)+'px'},x.dm));
+      const dt2=new Date(x.k*864e5);
+      s4.appendChild(el('text',{x:cx,y:H4-8,'text-anchor':'middle'},pad(dt2.getUTCDate())+'/'+pad(dt2.getUTCMonth()+1)));
+    });
+  }
+
+  // Noche más larga sin comer (intervalo más largo que empieza entre las 21:00 y las 08:00)
+  {
+    const s6=$('c6');s6.textContent='';
+    const nw3=new Date(),nowN=dnum(nowParts().d)*1440+nw3.getHours()*60+nw3.getMinutes(),nights={};
+    for(let i=0;i<bl.length-1;i++){
+      const gp2=bl[i+1].t-bl[i].t,m=mins(bl[i].h);
+      if(gp2>480||!(m>=1260||m<480))continue;
+      const key=dnum(bl[i].d)-(m<480?1:0);
+      nights[key]=Math.max(nights[key]||0,gp2);
+    }
+    const nk=bl.length?Object.keys(nights).map(Number).sort((a,b)=>a-b).filter(k=>k*1440+1260>=bl[0].t&&(k+1)*1440+480<=nowN).slice(-14):[];
+    if(nk.length){
+      const vs=nk.map(k=>nights[k]),av=vs.reduce((s,v)=>s+v,0)/vs.length,mxn=Math.max(...vs),mi=vs.indexOf(mxn),dm2=new Date(nk[mi]*864e5);
+      $('nl1').textContent=Math.floor(Math.round(av)/60)+' h '+pad(Math.round(av)%60)+' min';
+      $('nl2').textContent=Math.floor(mxn/60)+' h '+pad(mxn%60)+' min';
+      $('nl2s').textContent='la más larga (noche del '+pad(dm2.getUTCDate())+'/'+pad(dm2.getUTCMonth()+1)+')';
+      const H6=250,B6=26,top6=Math.max(120,Math.ceil(mxn/60)*60),Y6=v=>H6-B6-(H6-B6-T)*v/top6,bw6=(W-L-R)/nk.length;
+      for(let v=0;v<=top6;v+=60){
+        s6.appendChild(el('line',{x1:L,x2:W-R,y1:Y6(v),y2:Y6(v),style:'stroke:var(--line);stroke-width:1'}));
+        s6.appendChild(el('text',{x:L-6,y:Y6(v)+3,'text-anchor':'end'},v===0?'0':(v/60)+'h'));
+      }
+      nk.forEach((k,i)=>{
+        const v=nights[k],x=L+i*bw6+bw6*0.15,cx=x+bw6*0.35,dd=new Date(k*864e5);
+        s6.appendChild(el('rect',{x:x,y:Y6(v),width:bw6*0.7,height:Y6(0)-Y6(v),rx:3,style:'fill:var(--acc)'}));
+        s6.appendChild(el('text',{x:cx,y:Y6(v)-4,'text-anchor':'middle',style:'fill:var(--ink);font-weight:600'},hm(v)));
+        s6.appendChild(el('text',{x:cx,y:H6-8,'text-anchor':'middle'},pad(dd.getUTCDate())+'/'+pad(dd.getUTCMonth()+1)));
+      });
+    }else{$('nl1').textContent='–';$('nl2').textContent='–';$('nl2s').textContent=''}
+  }
+
+  // Mapa de calor por horas (columnas desde las 23:00, como el día)
+  {
+    const s7=$('c7');s7.textContent='';
+    const hrs=ks.slice().sort((a,b)=>a-b).slice(-14),cw=(W-L-R)/24,ch=15,top7=20;
+    const hcol=it=>Math.floor(((mins(it.h)-1380+1440)%1440)/60);
+    s7.setAttribute('viewBox','0 0 '+W+' '+(top7+(hrs.length+1)*ch+14));
+    for(let i=0;i<24;i+=3)s7.appendChild(el('text',{x:L+i*cw+cw/2,y:12,'text-anchor':'middle'},pad((23+i)%24)));
+    hrs.forEach((k,r)=>{
+      const y=top7+r*ch,dd=new Date(k*864e5),byH=Array(24).fill(0);
+      s7.appendChild(el('text',{x:L-6,y:y+ch-4,'text-anchor':'end'},k===curK?'hoy':pad(dd.getUTCDate())+'/'+pad(dd.getUTCMonth()+1)));
+      for(const it of g[k])byH[hcol(it)]+=it.q;
+      for(let h=0;h<24;h++)s7.appendChild(el('rect',{x:L+h*cw+1,y:y+1,width:cw-2,height:ch-2,rx:2,style:byH[h]?'fill:var(--acc);opacity:'+(0.25+0.75*Math.min(1,Math.max(0,(byH[h]-30)/70))):'fill:var(--line);opacity:.6'}));
+    });
+    const fy=top7+hrs.length*ch+6;
+    s7.appendChild(el('text',{x:L-6,y:fy+ch-4,'text-anchor':'end'},'% días'));
+    for(let h=0;h<24;h++){
+      let n7=0;for(const k of full)if(g[k].some(it=>!it.comp&&hcol(it)===h))n7++;
+      const sh=full.length?n7/full.length:0;
+      s7.appendChild(el('rect',{x:L+h*cw+1,y:fy+1,width:cw-2,height:ch-2,rx:2,style:sh?'fill:var(--ink);opacity:'+(0.15+0.75*sh):'fill:var(--line);opacity:.6'}));
+    }
+  }
+
+  // Desviación de cada toma respecto a su hora habitual (minutos)
+  {
+    const oF=it=>(mins(it.h)-1380+1440)%1440,mo=Array(8).fill(0),mn=Array(8).fill(0);
+    for(const k of full)for(const it of g[k])if(!it.comp){const b=fr(it);mo[b]+=oF(it);mn[b]++}
+    const hab=mo.map((s,i)=>mn[i]?s/mn[i]:null),dg=$('dvgrid');dg.textContent='';
+    const clk=o=>{const m=Math.round(1380+o)%1440;return pad(Math.floor(m/60))+':'+pad(m%60)};
+    const sg=v=>v>0?'+':v<0?'−':'',col=d=>{const a=.12+Math.min(Math.abs(d)/60,1)*.4;return d>0?'rgba(185,211,193,'+Math.min(.45+a,1)+')':d<0?'rgba(75,115,88,'+a+')':'transparent'};
+    let sA=0,nA=0;const sF=Array(8).fill(0),nF=Array(8).fill(0);
+    for(const k of full)for(const it of g[k])if(!it.comp){const b=fr(it),d=Math.abs(oF(it)-hab[b]);sA+=d;nA++;sF[b]+=d;nF[b]++}
+    $('dvk').textContent=nA?'±'+Math.round(sA/nA)+' min':'–';
+    const dvs=Array.from({length:8},()=>[]);
+    for(const k of full)for(const it of g[k])if(!it.comp){const b=fr(it);if(hab[b]!=null)dvs[b].push({k,d:oF(it)-hab[b]})}
+    for(const it of (g[curK]||[]))if(!it.comp){const b=fr(it);if(hab[b]!=null&&!full.includes(curK))dvs[b].push({k:curK,d:oF(it)-hab[b]})}
+    // Regularidad del horario: nota 0-100 por día (100 = tomas a su hora habitual)
+    {
+      const rb=$('rgbars'),rr=$('rgring');rb.textContent='';rr.textContent='';
+      const sc=[];
+      for(const k of full.slice().sort((a,b)=>a-b)){
+        const ds=g[k].filter(it=>!it.comp&&hab[fr(it)]!=null).map(it=>Math.abs(oF(it)-hab[fr(it)]));
+        if(ds.length)sc.push({k:k,v:Math.max(0,Math.round(100-ds.reduce((x,y)=>x+y,0)/ds.length*100/120))});
+      }
+      $('rgcard').hidden=sc.length<3;
+      if(sc.length>=3){
+        const avg=Math.round(sc.reduce((x,y)=>x+y.v,0)/sc.length),shown=sc.slice(-14);
+        rr.appendChild(el('circle',{cx:50,cy:50,r:42,fill:'none',stroke:'#e3dfd3','stroke-width':10}));
+        rr.appendChild(el('circle',{cx:50,cy:50,r:42,fill:'none',stroke:'#6f9a7b','stroke-width':10,'stroke-linecap':'round',transform:'rotate(-90 50 50)','stroke-dasharray':(2*Math.PI*42*avg/100)+' 999'}));
+        rr.appendChild(el('text',{x:50,y:60,'text-anchor':'middle',style:'font-size:30px;font-weight:700;fill:var(--acct)'},avg));
+        $('rgl').textContent=avg>=75?'Muy regular':avg>=55?'Bastante regular':avg>=35?'Regularidad media':'Poco regular';
+        const n=sc.length,h=Math.min(7,Math.floor(n/2)),a1=sc.slice(0,h),a2=sc.slice(-h),m=a=>a.reduce((x,y)=>x+y.v,0)/a.length,df=Math.round(m(a2)-m(a1));
+        $('rgt').textContent=df===0?'Sin cambios frente a los primeros días':(df>0?'▲ ':'▼ ')+Math.abs(df)+' pts frente a los primeros días';
+        const W=360,B=120,SC=.9,w=W/shown.length,bw=Math.min(w*.62,26);
+        [0,50,100].forEach(v=>rb.appendChild(el('line',{x1:0,x2:W,y1:B-v*SC,y2:B-v*SC,style:'stroke:var(--line)'})));
+        shown.forEach((o,i)=>{
+          const x=i*w+(w-bw)/2,hh=Math.max(2,o.v*SC),dd=new Date(o.k*864e5);
+          rb.appendChild(el('rect',{x:x,y:B-hh,width:bw,height:hh,rx:4,style:'fill:'+(o.v>=avg?'#4b7358':'#b9d3c1')}));
+          rb.appendChild(el('text',{x:x+bw/2,y:B-hh-4,'text-anchor':'middle',style:'fill:var(--ink);font-weight:700;font-size:10px'},o.v));
+          rb.appendChild(el('text',{x:x+bw/2,y:134,'text-anchor':'middle',style:'font-size:9px'},pad(dd.getUTCDate())));
+        });
+        rb.appendChild(el('line',{x1:0,x2:W,y1:B-avg*SC,y2:B-avg*SC,style:'stroke:#6f9a7b;stroke-dasharray:4 4;stroke-width:1.2'}));
+      }
+    }
+    {
+      const sv=$('dvsvg'),ins=$('dvins');sv.textContent='';ins.textContent='';
+      if(nA){
+        const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
+        const rows=dvs.map((a,b)=>({b,n:a.length,neg:avg(a.filter(o=>o.d<0).map(o=>o.d)),pos:avg(a.filter(o=>o.d>0).map(o=>o.d)),td:(a.find(o=>o.k===curK)||{}).d}));
+        const mx=Math.max(60,...rows.map(r=>Math.max(Math.abs(r.neg||0),r.pos||0))),RNG=Math.ceil(mx/30)*30;
+        const W=360,CX=214,SC=100/RNG,X=v=>CX+Math.max(-RNG*1.15,Math.min(RNG*1.15,v))*SC,T0=34,RH=44;
+        sv.setAttribute('viewBox','0 0 360 '+(T0+RH*8+6));
+        sv.appendChild(el('text',{x:CX-52,y:12,'text-anchor':'middle',style:'font-weight:600'},'← se adelanta'));
+        sv.appendChild(el('text',{x:CX+52,y:12,'text-anchor':'middle',style:'font-weight:600'},'se atrasa →'));
+        sv.appendChild(el('text',{x:4,y:12,style:'font-weight:600'},'Hora media'));
+        for(const v of [-RNG,-RNG/2,RNG/2,RNG])sv.appendChild(el('text',{x:X(v),y:27,'text-anchor':'middle',style:'font-size:9px'},(v>0?'+':'−')+Math.abs(v)+' min'));
+        rows.forEach(r=>{
+          const y=T0+r.b*RH;
+          if(r.b%2===0)sv.appendChild(el('rect',{x:0,y:y,width:W,height:RH,style:'fill:var(--bg)'}));
+          sv.appendChild(el('text',{x:6,y:y+25,style:'fill:var(--acct);font-weight:700;font-size:19px'},hab[r.b]!=null?clk(hab[r.b]):'–'));
+          sv.appendChild(el('text',{x:6,y:y+38,style:'font-size:9.5px'},pad((23+r.b*3)%24)+'–'+pad((26+r.b*3)%24)+' h'));
+          sv.appendChild(el('line',{x1:CX,x2:CX,y1:y+3,y2:y+RH-3,style:'stroke:var(--ink);stroke-width:1.5'}));
+          const cy=y+RH/2;
+          if(r.neg!=null){
+            sv.appendChild(el('rect',{x:X(r.neg),y:cy-8,width:CX-X(r.neg),height:16,rx:8,style:'fill:#4b7358'}));
+            sv.appendChild(el('text',{x:X(r.neg)-4,y:cy+4,'text-anchor':'end',style:'fill:var(--ink);font-weight:700;font-size:9.5px'},'−'+Math.round(-r.neg)+' min'));
+          }
+          if(r.pos!=null){
+            sv.appendChild(el('rect',{x:CX,y:cy-8,width:X(r.pos)-CX,height:16,rx:8,style:'fill:#b9d3c1'}));
+            sv.appendChild(el('text',{x:X(r.pos)+4,y:cy+4,style:'fill:var(--ink);font-weight:700;font-size:9.5px'},'+'+Math.round(r.pos)+' min'));
+          }
+        });
+        const st=rows.filter(r=>r.n&&nF[r.b]).map(r=>({b:r.b,mad:sF[r.b]/nF[r.b]}));
+        if(st.length>1){
+          const lo=st.reduce((m,x)=>x.mad<m.mad?x:m),hi=st.reduce((m,x)=>x.mad>m.mad?x:m),nm=b=>pad((23+b*3)%24)+'–'+pad((26+b*3)%24)+' h';
+          ins.textContent='La toma más regular es la de '+nm(lo.b)+' (±'+Math.round(lo.mad)+' min) y la más variable, la de '+nm(hi.b)+' (±'+Math.round(hi.mad)+' min).';
+        }
+      }
+    }
+    if(nA){
+      const tb2=document.createElement('table'),h1=document.createElement('tr'),t0=document.createElement('th');
+      tb2.className='g';t0.textContent='Día';h1.appendChild(t0);
+      for(let b=0;b<8;b++){
+        const th=document.createElement('th'),sm=document.createElement('small');
+        th.textContent=pad((23+b*3)%24)+'–'+pad((26+b*3)%24);
+        sm.style.cssText='display:block;font-weight:600;color:var(--ink)';sm.textContent=hab[b]!=null?clk(hab[b]):'';
+        th.appendChild(sm);h1.appendChild(th);
+      }
+      tb2.appendChild(h1);
+      for(const k of ks.slice().sort((a,b)=>b-a).slice(0,14)){
+        const tr=document.createElement('tr'),td0=document.createElement('td'),dt4=new Date(k*864e5),cell=Array.from({length:8},()=>[]);
+        if(k===curK)tr.className='hoy';td0.className='d';td0.textContent=(k===curK?'hoy ':'')+pad(dt4.getUTCDate())+'/'+pad(dt4.getUTCMonth()+1);
+        let sd1=0,nd1=0;
+        for(const it of g[k])if(!it.comp){const b=fr(it);if(hab[b]==null)continue;const d=Math.round(oF(it)-hab[b]);cell[b].push(d);sd1+=Math.abs(d);nd1++}
+        if(nd1){const sm=document.createElement('small');sm.textContent='±'+Math.round(sd1/nd1)+' min';td0.appendChild(sm)}
+        tr.appendChild(td0);
+        for(let b=0;b<8;b++){
+          const td=document.createElement('td'),a=cell[b];
+          if(a.length){const mv=Math.round(a.reduce((s,d)=>s+d,0)/a.length);td.textContent=mv===0?'0':sg(mv)+Math.abs(mv);if(a.length>1){const x=document.createElement('sup');x.textContent='×'+a.length;x.style.cssText='font-size:.55rem;color:var(--mut);font-weight:400;margin-left:1px';td.appendChild(x)}td.style.background=col(mv)}
+          else{td.className='n';td.textContent='·'}
+          tr.appendChild(td);
+        }
+        tb2.appendChild(tr);
+      }
+      const fr2=document.createElement('tr');fr2.className='avg';const f0=document.createElement('td'),fs=document.createElement('small');
+      f0.className='d';f0.textContent='Media';fs.textContent='desv.';f0.appendChild(fs);fr2.appendChild(f0);
+      for(let b=0;b<8;b++){const td=document.createElement('td');td.style.fontWeight='600';td.textContent=nF[b]?'±'+Math.round(sF[b]/nF[b]):'·';fr2.appendChild(td)}
+      tb2.appendChild(fr2);dg.appendChild(tb2);
+    }
+  }
+
+  // Tabla de días por franjas
+  const gr=$('grid');gr.textContent='';
+  const nowB=fr({h:nowParts().h}),tb=document.createElement('table'),hr=document.createElement('tr'),th0=document.createElement('th');
+  tb.className='g';th0.textContent='Día';hr.appendChild(th0);
+  for(let b=0;b<8;b++){const th=document.createElement('th');th.textContent=pad((23+b*3)%24)+'–'+pad((26+b*3)%24);hr.appendChild(th)}
+  tb.appendChild(hr);
+  for(const k of ks.slice().sort((a,b)=>b-a).slice(0,14)){
+    const tr=document.createElement('tr'),td0=document.createElement('td'),sm2=document.createElement('small'),dt3=new Date(k*864e5);
+    td0.className='d';td0.textContent=(k===curK?'hoy ':'')+pad(dt3.getUTCDate())+'/'+pad(dt3.getUTCMonth()+1);
+    sm2.textContent=tot(k)+' ml';td0.appendChild(sm2);tr.appendChild(td0);
+    const cells=Array.from({length:8},()=>[]),cc=Array.from({length:8},()=>[]);
+    for(const it of g[k])(it.comp?cc:cells)[fr(it)].push(it.q);
+    for(let b=0;b<8;b++){
+      const td=document.createElement('td'),arr=cells[b],skip=!arr.length&&((k===curK&&b>=nowB)||(k===ks[0]&&b<fr(g[k][0])));
+      if(arr.length>1){td.className='m';td.textContent=arr.join('+')}
+      else if(arr.length===1)td.textContent=arr[0];
+      else if(skip){td.className='n';td.textContent='·'}
+      else{td.className='e';td.textContent='–'}
+      if(cc[b].length)td.textContent+=(arr.length?' ':'')+'+'+cc[b].join('+');
+      tr.appendChild(td);
+    }
+    tb.appendChild(tr);
+  }
+  gr.appendChild(tb);
+
+  let msg='Las tomas desde las 23:00 cuentan para el día siguiente; las de después de medianoche cuentan para su propio día. ';
+  if(excl)msg+='Las medias y la gráfica de franjas dejan fuera los días incompletos (el primero registrado y el día en curso). En la gráfica de evolución, el día en curso aparece con un punto hueco.';
+  if(bottles().comp.size)msg+=' Las tomas de 40 ml o menos pegadas a otra (en las 2 h siguientes) se cuentan como complemento: suman ml, pero no cuentan como biberón.';
+  msg+=' Los tiempos entre tomas no cuentan huecos de más de 8 h (probables registros que faltan).';
+  $('cut').textContent=msg;
+}
+
+// ---------- Medicación ----------
+const MEDS=[{k:'deltius',n:'Deltius',t:1,cb:'m_del',box:'mdel',svg:'cm1'},{k:'aeronet',n:'AERO Net',t:2,cb:'m_aero',box:'maero',svg:'cm2'}];
+const durTxt=m=>{m=Math.round(Math.abs(m));return m>=60?Math.floor(m/60)+' h '+pad(m%60)+' min':m+' min'};
+const hhmmTxt=m=>{m=Math.round(m);return pad(Math.floor(m/60))+':'+pad(m%60)};
+function renderMeds(){
+  const nw=new Date(),today=dnum(nowParts().d),nowAbs=today*1440+nw.getHours()*60+nw.getMinutes();
+  const list=$('medlist');list.textContent='';
+  const recent=[...meds].sort((a,b)=>(b.d+b.h).localeCompare(a.d+a.h)).slice(0,10);
+  if(!recent.length){const e=document.createElement('div');e.className='empty';e.textContent='Todavía no hay medicación registrada.';list.appendChild(e)}
+  for(const r of recent){
+    const row=document.createElement('div'),t1=document.createElement('div'),q1=document.createElement('div'),x=document.createElement('button'),mm=MEDS.find(z=>z.k===r.med);
+    row.className='item';t1.className='t';q1.className='q';
+    t1.textContent=r.h;q1.textContent=(mm?mm.n:r.med)+' · '+r.d.split('-').reverse().slice(0,2).join('/');
+    x.textContent='✕';x.title='Eliminar';x.setAttribute('aria-label','Eliminar medicación');
+    x.onclick=async()=>{
+      if(x.dataset.arm!=='1'){
+        x.dataset.arm='1';x.textContent='¿Eliminar?';x.style.color='var(--acc)';x.style.fontWeight='600';
+        setTimeout(()=>{if(x.isConnected){x.dataset.arm='';x.textContent='✕';x.style.color='';x.style.fontWeight=''}},3000);
+        return;
+      }
+      x.disabled=true;
+      try{await backend.delMed(r.id)}catch(e){x.disabled=false;x.textContent='Error'}
+    };
+    row.append(t1,q1,x);list.appendChild(row);
+  }
+  for(const M of MEDS){
+    const rec=meds.filter(r=>r.med===M.k),box=$(M.box),sv=$(M.svg);
+    box.textContent='';sv.textContent='';
+    const by={};for(const r of rec){const k=dnum(r.d);(by[k]=by[k]||[]).push(mins(r.h))}
+    for(const k in by)by[k].sort((a,b)=>a-b);
+    const nToday=(by[today]||[]).length,b1=document.createElement('b'),s1=document.createElement('span'),m1=document.createElement('small');
+    b1.textContent='Hoy: '+nToday+'/'+M.t+(nToday>=M.t?' ✓ completa':' · faltan '+(M.t-nToday));
+    if(rec.length){
+      const lr=rec.reduce((a,b)=>(a.d+a.h)>(b.d+b.h)?a:b),lt=dnum(lr.d)*1440+mins(lr.h);
+      s1.textContent='Última dosis: '+(dnum(lr.d)===today?'hoy':lr.d.split('-').reverse().slice(0,2).join('/'))+' a las '+lr.h+' (hace '+durTxt(nowAbs-lt)+')';
+    }else s1.textContent='Sin dosis registradas todavía';
+    const first=rec.length?Math.min(...rec.map(r=>dnum(r.d))):today,from=Math.max(first,today-7),nd0=today-from,parts=[];
+    let got=0;for(let k=from;k<today;k++)got+=Math.min((by[k]||[]).length,M.t);
+    if(nd0>0)parts.push('Cumplimiento de los últimos '+nd0+' días: '+got+'/'+(M.t*nd0)+' dosis ('+Math.round(100*got/(M.t*nd0))+' %)');
+    const avgs=[];
+    for(let s=0;s<M.t;s++){const v=Object.values(by).map(a=>a[s]).filter(z=>z!=null);if(v.length)avgs.push((M.t>1?(s+1)+'.ª ':'')+hhmmTxt(v.reduce((a,b)=>a+b,0)/v.length))}
+    if(avgs.length)parts.push('hora habitual: '+avgs.join(' · '));
+    m1.textContent=parts.join(' · ');
+    box.append(b1,s1,m1);
+    sv.textContent='';
+    if(rec.length){
+      const start=Math.max(first,today-13),tb=document.createElement('table'),hr=document.createElement('tr'),h0=document.createElement('th');
+      tb.className='g';h0.textContent='Día';hr.appendChild(h0);
+      for(let s=0;s<M.t;s++){const th=document.createElement('th');th.textContent=M.t>1?(s+1)+'.ª dosis':'Dosis';hr.appendChild(th)}
+      tb.appendChild(hr);
+      for(let k=today;k>=start;k--){
+        const arr=by[k]||[],tr=document.createElement('tr'),td0=document.createElement('td'),sm=document.createElement('small'),dd=new Date(k*864e5);
+        td0.className='d';td0.textContent=(k===today?'hoy ':'')+pad(dd.getUTCDate())+'/'+pad(dd.getUTCMonth()+1);
+        sm.textContent=arr.length+'/'+M.t;td0.appendChild(sm);tr.appendChild(td0);
+        for(let s=0;s<M.t;s++){
+          const td=document.createElement('td');
+          if(arr[s]!=null){
+            td.className='dg';td.textContent='✓ '+hhmmTxt(arr[s]);
+            if(s===M.t-1&&arr.length>M.t){td.className='ex';td.textContent+=' +'+arr.slice(M.t).map(z=>hhmmTxt(z)).join(' +')}
+          }else if(k<today){td.className='fl';td.textContent='✗ falta'}
+          else{td.className='n';td.textContent='·'}
+          tr.appendChild(td);
+        }
+        tb.appendChild(tr);
+      }
+      sv.appendChild(tb);
+    }
+    continue;
+    const W=360,H=230,L=36,R=12,T=14,B=44,start=Math.max(first,today-13),nd=today-start+1,bw=(W-L-R)/nd,Y=h=>H-B-(H-B-T)*h/24;
+    for(let h=0;h<=24;h+=3){
+      sv.appendChild(el('line',{x1:L,x2:W-R,y1:Y(h),y2:Y(h),style:'stroke:var(--line);stroke-width:1'}));
+      sv.appendChild(el('text',{x:L-6,y:Y(h)+3,'text-anchor':'end'},pad(h)));
+    }
+    for(let s=0;s<M.t;s++){
+      const v=Object.values(by).map(a=>a[s]).filter(z=>z!=null);
+      if(v.length>1){const a=v.reduce((p,q)=>p+q,0)/v.length/60;sv.appendChild(el('line',{x1:L,x2:W-R,y1:Y(a),y2:Y(a),style:'stroke:'+(s?'var(--ink)':'var(--acc)')+';stroke-width:1;stroke-dasharray:4 4;opacity:.5'}))}
+    }
+    for(let i=0;i<nd;i++){
+      const k=start+i,cx=L+i*bw+bw/2,arr=by[k]||[];
+      arr.forEach((mn,s)=>{
+        sv.appendChild(el('circle',{cx:cx,cy:Y(mn/60),r:4.5,style:'fill:'+(s<M.t?(s?'var(--ink)':'var(--acc)'):'#d9534f')}));
+        if(nd<=7)sv.appendChild(el('text',{x:cx,y:Y(mn/60)-8,'text-anchor':'middle',style:'fill:var(--ink)'},hhmmTxt(mn)));
+      });
+      const dd=new Date(k*864e5),late=k<today&&arr.length<M.t,extra=arr.length>M.t;
+      sv.appendChild(el('text',{x:cx,y:H-24,'text-anchor':'middle'},(k===today?'hoy':pad(dd.getUTCDate())+'/'+pad(dd.getUTCMonth()+1))));
+      sv.appendChild(el('text',{x:cx,y:H-10,'text-anchor':'middle',style:'font-weight:600;fill:'+(late?'#d9534f':extra?'#d9a23a':'var(--ink)')},arr.length+'/'+M.t));
+    }
+  }
+}
+
+// Almacenamiento local (respaldo si no hay base de datos)
+function localBackend(){
+  const load=()=>{try{return JSON.parse(localStorage.getItem(LS)||'[]')}catch(e){return[]}};
+  const save=()=>{try{localStorage.setItem(LS,JSON.stringify(items))}catch(e){}};
+  items=load();
+  const LSM='tomas-leche-meds-v1',saveM=()=>{try{localStorage.setItem(LSM,JSON.stringify(meds))}catch(e){}};
+  try{meds=JSON.parse(localStorage.getItem(LSM)||'[]')}catch(e){meds=[]}
+  return{
+    kind:'local',
+    async add(o){const id='t'+Date.now();items.push({id,...o});save();render();return id},
+    async del(id){items=items.filter(i=>i.id!==id);save();render()},
+    async addMed(o){const id='m'+Date.now()+o.med;meds.push({id,type:'med',...o});saveM();render();return id},
+    async delMed(id){meds=meds.filter(i=>i.id!==id);saveM();render()},
+    async put(id,o){items.push({id,...o});save()},
+    async putMed(id,o){meds.push({id,type:'med',...o});saveM()}
+  };
+}
+
+async function init(){
+  backend=localBackend();render();
+  $('note').textContent='Datos guardados solo en este navegador.';
+  try{
+    if(typeof claude==='undefined'||!claude.use)return;
+    const user=await claude.use('user'), db=await claude.use('db');
+    if(!user||!db)return;
+    const uid=await user.id();
+    const col=db.collection('data/users/'+uid);
+    let done=false;
+    const timer=setTimeout(()=>{},10000);
+    col.onSnapshot(snap=>{
+      clearTimeout(timer);done=true;
+      const all=snap.docs.map(d=>({id:d.id,...d.data()}));
+      items=all.filter(x=>x.q&&x.type!=='med');meds=all.filter(x=>x.type==='med');
+      render();
+    },()=>{});
+    backend={
+      kind:'db',
+      async add(o){const id='t'+Date.now();await col.doc(id).set(o);if(!items.some(i=>i.id===id)){items.push({id:id,...o});render()}return id},
+      async del(id){await col.doc(id).delete();items=items.filter(i=>i.id!==id);render()},
+      async addMed(o){const id='m'+Date.now()+o.med;await col.doc(id).set({type:'med',...o});if(!meds.some(i=>i.id===id)){meds.push({id:id,type:'med',...o});render()}return id},
+      async delMed(id){await col.doc(id).delete();meds=meds.filter(i=>i.id!==id);render()},
+      async put(id,o){await col.doc(id).set(o);if(!items.some(i=>i.id===id))items.push({id:id,...o})},
+      async putMed(id,o){await col.doc(id).set({type:'med',...o});if(!meds.some(i=>i.id===id))meds.push({id:id,type:'med',...o})}
+    };
+    $('note').textContent='Datos guardados en tu cuenta (privados).';
+  }catch(e){}
+}
+
+let okT=null;
+function showMsg(t,ok){const e=$('ok');e.textContent=t;e.style.borderColor=ok===true?'var(--acc)':ok==='warn'?'#d9a23a':'#d9534f';e.hidden=false;clearTimeout(okT);okT=setTimeout(()=>{e.hidden=true},4000)}
+function toast(t,undo,warn){
+  const e=$('ok'),sp=document.createElement('span'),bt=document.createElement('button');
+  e.textContent='';sp.textContent=t;e.style.borderColor=warn?'#d9a23a':'var(--line)';e.appendChild(sp);
+  if(undo){bt.type='button';bt.textContent='Deshacer';bt.onclick=async()=>{bt.disabled=true;try{await undo();showMsg('Registro deshecho',true)}catch(x){showMsg('No se pudo deshacer.',false)}};e.appendChild(bt)}
+  e.hidden=false;clearTimeout(okT);okT=setTimeout(()=>{e.hidden=true},8000);
+}
+$('add').onclick=async()=>{
+  if(!whenManual)resetForm();
+  const q=Number($('q').value),d=$('d').value,h=$('h').value,sel=MEDS.filter(m=>$(m.cb).checked);
+  if(!d||!h||(!(q>0)&&!sel.length)){showMsg('Indica una cantidad o marca una medicación.',false);return}
+  const btn=$('add');btn.disabled=true;
+  try{
+    const warn=[],parts=[],undo=[];
+    if(q>0){const id=await backend.add({d,h,q});undo.push(()=>backend.del(id));parts.push('Biberón de '+q+' ml')}
+    for(const m of sel){
+      const n0=meds.filter(x=>x.med===m.k&&x.d===d).length;
+      if(n0>=m.t)warn.push(m.n+' ya figuraba '+n0+'/'+m.t+' ese día');
+      const id=await backend.addMed({med:m.k,d,h});undo.push(()=>backend.delMed(id));
+    }
+    if(sel.length)parts.push(sel.map(m=>m.n).join(' y '));
+    toast('✓ '+parts.join(' + ')+' · '+h+(warn.length?' — ojo: '+warn.join('; '):''),async()=>{for(const u of undo)await u()},warn.length>0);
+    MEDS.forEach(m=>{$(m.cb).checked=false});
+    whenManual=false;$('whenin').hidden=true;$('whenb').textContent='Cambiar';renderWhen();renderBtn();
+  }
+  catch(e){showMsg('No se pudo guardar. Inténtalo de nuevo.',false)}
+  btn.disabled=false;
+};
+$('dfilter').onclick=e=>{const b=e.target.closest('button');if(!b)return;hfilter=b.dataset.f;renderData()};
+const VIEWS=['registro','estadisticas','medicacion','historial','informe'];
+function setView(){
+  const h=(location.hash||'').replace('#',''),v=VIEWS.includes(h)?h:'registro';
+  document.body.dataset.view=v;
+  document.querySelectorAll('#tabs a').forEach(a=>a.classList.toggle('on',a.dataset.t===v));
+  window.scrollTo(0,0);
+}
+window.addEventListener('hashchange',setView);
+setInterval(()=>{try{renderStats()}catch(e){}try{renderMeds()}catch(e){}try{renderHome()}catch(e){}},60000);
+MEDS.forEach(m=>$(m.cb).addEventListener('change',renderBtn));
+
+// Tiempo hasta la siguiente toma según los ml
+function renderMlGap(){
+  const card=$('mgcard');if(!card)return;
+  const bl=bottles().list.filter(x=>!x.comp).sort((a,b)=>a.t-b.t),pts=[];
+  for(let i=0;i<bl.length-1;i++){const gap=bl[i+1].t-bl[i].t;if(gap>0&&gap<=720)pts.push({q:bl[i].q,gap})}
+  const key=q=>q<55?50:q>=145?150:Math.round(q/10)*10,label=k=>k===50?'≤ 50 ml':k===150?'≥ 145 ml':k+' ml';
+  const gr={};for(const p of pts)(gr[key(p.q)]=gr[key(p.q)]||[]).push(p.gap);
+  const rows=Object.keys(gr).map(Number).sort((a,b)=>a-b).map(k=>{const v=gr[k];return{k,n:v.length,avg:v.reduce((x,y)=>x+y,0)/v.length,min:Math.min(...v),max:Math.max(...v)}});
+  card.hidden=rows.length<2;if(rows.length<2)return;
+  const H=m=>{m=Math.round(m);return Math.floor(m/60)+' h '+pad(m%60)+' min'},R=m=>{m=Math.round(m);return Math.floor(m/60)+':'+pad(m%60)};
+  const mx=Math.max(...rows.map(r=>r.avg)),solid=rows.filter(r=>r.n>=5),best=solid.length?solid.reduce((a,b)=>b.avg>a.avg?b:a):null,tb=$('mgb');
+  tb.textContent='';
+  for(const r of rows){
+    const tr=document.createElement('tr');if(r.n<5)tr.className='low';
+    const c1=document.createElement('td');c1.className='ml';c1.textContent=label(r.k);
+    const c2=document.createElement('td');c2.className='r n';c2.textContent=r.n;
+    const c3=document.createElement('td'),tm=document.createElement('span');tm.className='tm';tm.textContent=H(r.avg);if(r===best)tm.style.color='var(--acct)';
+    const rg=document.createElement('span');rg.className='rg';rg.textContent=' · '+R(r.min)+'–'+R(r.max)+' h';
+    const bar=document.createElement('div');bar.className='bar';const bi=document.createElement('i');bi.style.width=(r.avg/mx*100)+'%';bi.style.background=r===best?'#4b7358':r.n<5?'#b9d3c1':'#6f9a7b';bar.appendChild(bi);
+    c3.append(tm,rg,bar);tr.append(c1,c2,c3);tb.appendChild(tr);
+  }
+  // Lectura en una frase (pendiente de la recta, min por cada 10 ml)
+  const n=pts.length,mq=pts.reduce((s,p)=>s+p.q,0)/n,mg=pts.reduce((s,p)=>s+p.gap,0)/n,sxx=pts.reduce((s,p)=>s+(p.q-mq)**2,0),
+    sl=sxx?pts.reduce((s,p)=>s+(p.q-mq)*(p.gap-mg),0)/sxx*10:0,ins=$('mgins'),f=Math.abs(sl).toFixed(1).replace('.',','),sg=(sl>=0?'+':'-')+f+' min';
+  ins.textContent='';
+  const b=document.createElement('b');b.textContent='En resumen: ';ins.appendChild(b);
+  const sp=document.createElement('span');
+  if(n<15||!sxx)sp.textContent='todavía hay pocos datos para sacar una conclusión.';
+  else if(Math.abs(sl)<3)sp.textContent='con tus datos, dar más ml casi no cambia el tiempo hasta la siguiente toma (unos '+sg+' por cada 10 ml).';
+  else if(sl>0)sp.textContent='cuantos más ml, más tiempo hasta la siguiente toma (unos '+sg+' por cada 10 ml).';
+  else sp.textContent='cuantos más ml, menos tiempo hasta la siguiente toma (unos '+sg+' por cada 10 ml).';
+  ins.appendChild(sp);
+  $('mgnt').textContent='En gris: menos de 5 tomas, poco fiable. Cantidades agrupadas de 10 en 10 ml (65–74 ml = 70). Los complementos de 40 ml o menos se suman al biberón anterior. Se ignoran intervalos de más de 12 h. Rango mínimo–máximo en horas:minutos. Interviene la cantidad y también la hora del día, así que es solo orientativo.';
+}
+// ---- Guardar archivos (descarga) y copia de seguridad ----
+async function saveFile(name,blob){
+  let dl=null;try{dl=(window.claude&&claude.use)?await claude.use('downloads'):null}catch(e){}
+  if(dl){await dl.save({filename:name,data:blob});return}
+  const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);
+}
+function bkMsg(t,warn){const m=$('bkmsg');m.textContent=t;m.style.color=warn?'#a8741a':'var(--acct)'}
+function backupData(){
+  return{app:'milky-track',version:1,exported:new Date().toISOString(),
+    items:items.map(x=>({id:x.id,d:x.d,h:x.h,q:x.q})),
+    meds:meds.map(x=>({id:x.id,d:x.d,h:x.h,med:x.med}))};
+}
+$('bkexp').addEventListener('click',async()=>{
+  const b=$('bkexp');b.disabled=true;
+  try{
+    const data=backupData();
+    if(!data.items.length&&!data.meds.length){bkMsg('Todavía no hay datos que guardar.',true);return}
+    const n=nowParts(),blob=new Blob([JSON.stringify(data,null,1)],{type:'application/json'});
+    await saveFile('milky-track-copia-'+n.d+'.json',blob);
+    bkMsg('Copia lista: '+data.items.length+' tomas y '+data.meds.length+' dosis de medicación ✓');
+  }catch(e){bkMsg(e&&e.code==='declined'?'Descarga cancelada.':'No se ha podido guardar la copia.',true)}
+  finally{b.disabled=false}
+});
+$('bkimp').addEventListener('click',()=>{$('bkfile').value='';$('bkfile').click()});
+$('bkfile').addEventListener('change',async()=>{
+  const f=$('bkfile').files&&$('bkfile').files[0];if(!f)return;
+  const b=$('bkimp');b.disabled=true;
+  try{
+    if(f.size>5e6)throw new Error('big');
+    const j=JSON.parse(await f.text());
+    if(!j||j.app!=='milky-track'||!Array.isArray(j.items)||!Array.isArray(j.meds))throw new Error('fmt');
+    const okD=/^\d{4}-\d\d-\d\d$/,okH=/^\d\d:\d\d$/,keys=MEDS.map(m=>m.k);
+    const have=new Set(items.map(x=>x.id).concat(meds.map(x=>x.id))),seenI=new Set(items.map(x=>x.d+'|'+x.h+'|'+x.q)),seenM=new Set(meds.map(x=>x.d+'|'+x.h+'|'+x.med));
+    let ni=0,nm=0,skip=0,bad=0;
+    for(const x of j.items){
+      if(!x||typeof x.id!=='string'||!okD.test(x.d)||!okH.test(x.h)||!(Number(x.q)>0&&Number(x.q)<=1000)){bad++;continue}
+      const k=x.d+'|'+x.h+'|'+Number(x.q);
+      if(have.has(x.id)||seenI.has(k)){skip++;continue}
+      await backend.put(x.id,{d:x.d,h:x.h,q:Number(x.q)});have.add(x.id);seenI.add(k);ni++;
+    }
+    for(const x of j.meds){
+      if(!x||typeof x.id!=='string'||!okD.test(x.d)||!okH.test(x.h)||!keys.includes(x.med)){bad++;continue}
+      const k=x.d+'|'+x.h+'|'+x.med;
+      if(have.has(x.id)||seenM.has(k)){skip++;continue}
+      await backend.putMed(x.id,{d:x.d,h:x.h,med:x.med});have.add(x.id);seenM.add(k);nm++;
+    }
+    render();
+    bkMsg('Importado: '+ni+' tomas y '+nm+' dosis nuevas'+(skip?' · '+skip+' ya estaban':'')+(bad?' · '+bad+' ignoradas por formato':'')+' ✓');
+  }catch(e){bkMsg('No se ha podido leer el archivo. Tiene que ser una copia exportada desde Milky Track.',true)}
+  finally{b.disabled=false}
+});
+
+// ---- Informe PDF ----
+const iso=k=>new Date(k*864e5).toISOString().slice(0,10);
+const dmy=k=>{const d=new Date(k*864e5);return pad(d.getUTCDate())+'/'+pad(d.getUTCMonth()+1)+'/'+d.getUTCFullYear()};
+const dm2=k=>{const d=new Date(k*864e5);return pad(d.getUTCDate())+'/'+pad(d.getUTCMonth()+1)};
+const fmtH=m=>m==null?'-':Math.floor(m/60)+' h '+pad(Math.round(m%60))+' min';
+const repToday=()=>dnum(nowParts().d);
+const repCur=()=>{const n=nowParts();return Math.floor((dnum(n.d)*1440+mins(n.h)+60)/1440)};
+function repFirst(){
+  const g=group(-60),ks=Object.keys(g).map(Number);
+  const mk=meds.map(m=>dnum(m.d));
+  const all=ks.concat(mk);return all.length?Math.min(...all):null;
+}
+function repCalc(a,b){
+  const g=group(-60),all=Object.keys(g).map(Number).sort((x,y)=>x-y),cur=repCur(),first=all.length?all[0]:null;
+  if(b>cur)b=cur;
+  const bl=bottles().list.filter(x=>!x.comp).sort((x,y)=>x.t-y.t),gaps={};
+  for(let i=1;i<bl.length;i++){const k=Math.floor((bl[i].t+60)/1440),gp=bl[i].t-bl[i-1].t;if(gp<=720)(gaps[k]=gaps[k]||[]).push(gp)}
+  const days=[];
+  for(let k=a;k<=b;k++){
+    const arr=(g[k]||[]).slice().sort((x,y)=>x.t-y.t),bt=arr.filter(x=>!x.comp),gp=gaps[k]||[];
+    const ml=arr.reduce((s,x)=>s+x.q,0),dayMl=arr.filter(x=>{const m=mins(x.h);return m>=480&&m<1260}).reduce((s,x)=>s+x.q,0);
+    days.push({k,arr,bt,ml,n:bt.length,gp,dayMl,nightMl:ml-dayMl,full:first!=null&&k>first&&k!==cur,cur:k===cur,
+      avgGap:gp.length?gp.reduce((s,x)=>s+x,0)/gp.length:null,maxGap:gp.length?Math.max(...gp):null,score:null});
+  }
+  const fd=days.filter(d=>d.full),use=fd.length?fd:days.filter(d=>d.n);
+  // Regularidad (misma regla que la tarjeta de Tomas)
+  const oF=h=>(mins(h)-1380+1440)%1440,sum=Array(8).fill(0),cnt=Array(8).fill(0);
+  for(const d of fd)for(const it of d.bt){const f=fr(it);sum[f]+=oF(it.h);cnt[f]++}
+  const hab=sum.map((s,i)=>cnt[i]?s/cnt[i]:null);
+  let score=null;
+  if(fd.length>=3){
+    for(const d of fd){const ds=d.bt.filter(it=>hab[fr(it)]!=null).map(it=>Math.abs(oF(it.h)-hab[fr(it)]));if(ds.length)d.score=Math.max(0,Math.round(100-ds.reduce((x,y)=>x+y,0)/ds.length*100/120))}
+    const sc=fd.filter(d=>d.score!=null);if(sc.length)score=Math.round(sc.reduce((s,d)=>s+d.score,0)/sc.length);
+  }
+  const frMl=Array(8).fill(0);for(const d of fd)for(const it of d.arr)frMl[fr(it)]+=it.q;
+  const nU=use.length,totAll=days.reduce((s,d)=>s+d.ml,0),nbAll=days.reduce((s,d)=>s+d.n,0);
+  const allGaps=days.reduce((s,d)=>s.concat(d.gp),[]);
+  // Medicación por día natural
+  const fromD=iso(a),toD=iso(b),mr=meds.filter(m=>m.d>=fromD&&m.d<=toD).sort((x,y)=>(x.d+x.h).localeCompare(y.d+y.h));
+  const mfirst=meds.length?Math.min(...meds.map(m=>dnum(m.d))):null,today=repToday(),mdays=[];
+  for(let k=a;k<=b;k++){
+    const d=iso(k),list=mr.filter(m=>m.d===d);
+    mdays.push({k,del:list.filter(m=>m.med==='deltius').map(m=>m.h),aero:list.filter(m=>m.med==='aeronet').map(m=>m.h),count:mfirst!=null&&k>=mfirst&&k<today});
+  }
+  const cmp={};for(const m of MEDS){let got=0,exp=0;for(const d of mdays)if(d.count){exp+=m.t;got+=Math.min(m.t,(m.k==='deltius'?d.del:d.aero).length)}cmp[m.k]={got,exp}}
+  return{a,b,days,fd,nDays:days.length,nFull:fd.length,nB:nbAll,ml:totAll,
+    avgMl:nU?use.reduce((s,d)=>s+d.ml,0)/nU:null,avgN:nU?use.reduce((s,d)=>s+d.n,0)/nU:null,
+    perToma:use.reduce((s,d)=>s+d.n,0)?use.reduce((s,d)=>s+d.ml,0)/use.reduce((s,d)=>s+d.n,0):null,
+    avgGap:allGaps.length?allGaps.reduce((s,x)=>s+x,0)/allGaps.length:null,
+    avgDay:nU?use.reduce((s,d)=>s+d.dayMl,0)/nU:null,avgNight:nU?use.reduce((s,d)=>s+d.nightMl,0)/nU:null,
+    frAvg:fd.length?frMl.map(v=>v/fd.length):null,score,mdays,mr,cmp,onlyPartial:!fd.length};
+}
+function repBuild(r){
+  const {jsPDF}=window.jspdf,doc=new jsPDF({unit:'mm',format:'a4'}),PW=210,PH=297,M=15,CW=PW-2*M;let y=0;
+  const C={ink:[46,58,51],mut:[102,112,104],acc:[111,154,123],acct:[75,115,88],lt:[185,211,193],line:[227,223,211],bg:[246,244,238]};
+  const set=(f,c)=>doc[f](c[0],c[1],c[2]),T=(s,x,yy,o)=>doc.text(Array.isArray(s)?s:String(s),x,yy,o);
+  const font=(s,w,c)=>{doc.setFont('helvetica',w||'normal');doc.setFontSize(s);set('setTextColor',c||C.ink)};
+  const need=h=>{if(y+h>PH-16){doc.addPage();y=M;return true}return false};
+  const h2=t=>{need(16);y+=3;font(12.5,'bold');T(t,M,y+4);set('setDrawColor',C.line);doc.setLineWidth(.3);doc.line(M,y+6.5,PW-M,y+6.5);y+=10};
+  const note=(t,s)=>{font(s||8,'normal',C.mut);const ls=doc.splitTextToSize(t,CW);need(ls.length*4+2);T(ls,M,y+3);y+=ls.length*4+2};
+  // Cabecera
+  set('setFillColor',C.acct);doc.rect(0,0,PW,30,'F');
+  font(20,'bold',[255,255,255]);T('Milky Track',M,14);
+  font(10.5,'normal',[255,255,255]);T('Informe de alimentación y medicación',M,21);
+  font(9,'normal',[230,240,233]);T('Generado el '+dmy(repToday())+' a las '+nowParts().h,PW-M,21,{align:'right'});
+  y=38;font(13,'bold');T('Periodo: '+dmy(r.a)+' - '+dmy(Math.min(r.b,repCur())),M,y);y+=5;
+  note(r.nDays+(r.nDays===1?' día':' días')+' ('+r.nFull+(r.nFull===1?' completo':' completos')+'). Cada día va de las 23:00 a las 22:59: una toma a partir de las 23:00 cuenta en el día siguiente. Los complementos (40 ml o menos, hasta 2 h después de otra toma) suman ml pero no cuentan como toma.');
+  // Resumen
+  h2('Resumen'+(r.onlyPartial?' (solo días incompletos)':''));
+  const f0=v=>v==null?'-':Math.round(v).toLocaleString('es-ES'),f1=v=>v==null?'-':v.toFixed(1).replace('.',',');
+  const K=[['Días en el informe',r.nDays+' ('+r.nFull+' completos)'],['Biberones',String(r.nB)],['Total de leche',f0(r.ml)+' ml'],
+    ['Media diaria',f0(r.avgMl)+' ml/día'],['Biberones al día',f1(r.avgN)],['ml por toma',f0(r.perToma)+' ml'],
+    ['Intervalo medio',fmtH(r.avgGap)],['Día (08-21) / noche',f0(r.avgDay)+' / '+f0(r.avgNight)+' ml'],['Regularidad',r.score==null?'-':r.score+' / 100']];
+  const bw=(CW-8)/3,bh=17;need(bh*3+8);
+  K.forEach((kv,i)=>{const x=M+(i%3)*(bw+4),yy=y+Math.floor(i/3)*(bh+3);set('setFillColor',C.bg);set('setDrawColor',C.line);doc.setLineWidth(.2);doc.roundedRect(x,yy,bw,bh,2,2,'FD');font(7.5,'normal',C.mut);T(kv[0],x+3,yy+5.5);font(12.5,'bold',C.acct);T(kv[1],x+3,yy+13)});
+  y+=bh*3+9;
+  note('Medias de días completos (si no hay ninguno, de los días con datos). Regularidad: 100 = tomas siempre a la hora habitual de su franja; 120 min o más de desviación media = 0.');
+  // Gráficos
+  const bars=(vals,labels,hgt,colors,every,valEvery)=>{
+    need(hgt+16);const n=vals.length,bwid=CW/n,mx=Math.max(1,...vals)*1.15,base=y+hgt;
+    set('setDrawColor',C.line);doc.setLineWidth(.3);doc.line(M,base,PW-M,base);
+    vals.forEach((v,i)=>{const bh2=v/mx*(hgt-4),x=M+i*bwid+bwid*.17;set('setFillColor',colors[i]);if(bh2>0)doc.roundedRect(x,base-bh2,bwid*.66,Math.max(bh2,.6),.8,.8,'F');
+      if(!valEvery||i%valEvery===0){font(n>16?5.5:7,'bold');T(Math.round(v),x+bwid*.33,base-bh2-1.2,{align:'center'})}
+      if(!every||i%every===0){font(n>16?5.5:7,'normal',C.mut);T(labels[i],x+bwid*.33,base+4,{align:'center'})}});
+    y=base+9};
+  h2('Leche por día (ml)');
+  const dd=r.days,ev=Math.ceil(dd.length/18);
+  bars(dd.map(d=>d.ml),dd.map(d=>dm2(d.k)),42,dd.map(d=>d.full?C.acct:C.lt),ev,dd.length>24?ev:0);
+  note('Verde oscuro: día completo. Verde claro: día incompleto (el primero registrado o el día en curso).',7.5);
+  if(r.frAvg){h2('Media de ml por franja horaria (días completos)');
+    bars(r.frAvg,['23-02','02-05','05-08','08-11','11-14','14-17','17-20','20-23'],38,Array(8).fill(C.acc),0,0)}
+  // Detalle por día
+  const table=(cols,rows,hl)=>{
+    const rh=5.4,head=()=>{set('setFillColor',C.acct);doc.rect(M,y,cols.reduce((s,c)=>s+c.w,0),rh+1,'F');font(7.5,'bold',[255,255,255]);let x=M;cols.forEach(c=>{T(c.h,c.a==='r'?x+c.w-1.5:c.a==='c'?x+c.w/2:x+1.5,y+4.3,{align:c.a==='r'?'right':c.a==='c'?'center':'left'});x+=c.w});y+=rh+1};
+    need(rh*3+4);head();
+    rows.forEach((row,ri)=>{if(y+rh>PH-16){doc.addPage();y=M;head()}
+      if(ri%2===0){set('setFillColor',C.bg);doc.rect(M,y,cols.reduce((s,c)=>s+c.w,0),rh,'F')}
+      font(8,'normal');let x=M;cols.forEach((c,ci)=>{T(row[ci],c.a==='r'?x+c.w-1.5:c.a==='c'?x+c.w/2:x+1.5,y+3.8,{align:c.a==='r'?'right':c.a==='c'?'center':'left'});x+=c.w});y+=rh});
+    y+=3};
+  h2('Detalle por día');
+  table([{h:'Día',w:26},{h:'Biberones',w:22,a:'r'},{h:'Leche (ml)',w:24,a:'r'},{h:'ml por toma',w:24,a:'r'},{h:'Interv. medio',w:28,a:'r'},{h:'Interv. más largo',w:28,a:'r'},{h:'Regularidad',w:28,a:'r'}],
+    dd.map(d=>[dmy(d.k)+(d.full?'':' *'),d.n,d.ml,d.n?Math.round(d.ml/d.n):'-',fmtH(d.avgGap),fmtH(d.maxGap),d.score==null?'-':d.score]));
+  note('* Día incompleto: no cuenta en las medias.',7.5);
+  // Medicación
+  h2('Medicación');
+  const med=MEDS.map(m=>{const c=r.cmp[m.k];return m.n+' ('+(m.t===1?'1 toma al día':'2 tomas al día')+'): '+(c.exp?c.got+' de '+c.exp+' dosis ('+Math.round(100*c.got/c.exp)+'%)':'sin datos de cumplimiento')}).join('   |   ');
+  note(med,8.5);
+  table([{h:'Día',w:30},{h:'Deltius',w:60},{h:'AERO Net',w:90}],
+    r.mdays.map(d=>[dmy(d.k),d.del.length?d.del.join(', '):'-',(d.aero.length?d.aero.join(', '):'-')+((d.count&&d.aero.length<2)?'  (falta '+(2-d.aero.length)+')':'')]));
+  note('El cumplimiento cuenta los días naturales desde el primer registro de medicación hasta ayer. El texto "(falta N)" avisa de dosis sin registrar.',7.5);
+  // Registro de tomas
+  h2('Registro de tomas');
+  const rows=[];for(const d of dd)for(const it of d.arr)rows.push([dmy(dnum(it.d)),it.h,it.q,it.comp?'Complemento':'Toma',dm2(d.k)]);
+  if(rows.length)table([{h:'Fecha',w:34},{h:'Hora',w:24,a:'c'},{h:'Leche (ml)',w:28,a:'r'},{h:'Tipo',w:44},{h:'Cuenta para el día',w:50}],rows);
+  else note('No hay tomas registradas en este periodo.');
+  note('Informe generado a partir de los datos registrados en Milky Track. No sustituye la valoración del pediatra.',7.5);
+  // Pie de página
+  const n=doc.getNumberOfPages();
+  for(let i=1;i<=n;i++){doc.setPage(i);font(7.5,'normal',C.mut);T('Milky Track · '+dmy(r.a)+' - '+dmy(Math.min(r.b,repCur())),M,PH-8);T('Página '+i+' de '+n,PW-M,PH-8,{align:'right'})}
+  return doc;
+}
+// Pantalla de informe
+let repInit=false;
+function repSync(){
+  const cur=repCur(),first=repFirst(),fi=$('rfrom'),ti=$('rto');if(!fi)return;
+  if(first==null){$('rsum').textContent='Todavía no hay registros para el informe.';$('rgo').disabled=true;return}
+  fi.min=ti.min=iso(first);fi.max=ti.max=iso(cur);
+  if(!repInit){fi.value=iso(Math.max(first,cur-6));ti.value=iso(cur);repInit=true}
+  const a=fi.value?dnum(fi.value):null,b=ti.value?dnum(ti.value):null;
+  document.querySelectorAll('#rpre button').forEach(x=>{const n=Number(x.dataset.n),want=n?cur-(n-1):first;x.classList.toggle('on',a===Math.max(first,want)&&b===cur)});
+  const s=$('rsum');
+  if(a==null||b==null||a>b){s.textContent='La fecha inicial tiene que ser anterior o igual a la final.';$('rgo').disabled=true;return}
+  const r=repCalc(a,b),nm=r.mr.length;
+  s.textContent=r.nDays+(r.nDays===1?' día':' días')+' · '+r.nB+' biberones · '+r.ml.toLocaleString('es-ES')+' ml · '+nm+(nm===1?' dosis':' dosis')+' de medicación';
+  $('rgo').disabled=!(r.nB||nm);
+  if(!(r.nB||nm))s.textContent='No hay registros en este periodo.';
+}
+function repMsg(t,warn){const m=$('rmsg');m.textContent=t;m.style.color=warn?'#a8741a':'var(--acct)'}
+document.querySelectorAll('#rpre button').forEach(x=>x.addEventListener('click',()=>{
+  const cur=repCur(),first=repFirst();if(first==null)return;const n=Number(x.dataset.n);
+  $('rfrom').value=iso(n?Math.max(first,cur-(n-1)):first);$('rto').value=iso(cur);repSync()}));
+$('rfrom').addEventListener('change',repSync);$('rto').addEventListener('change',repSync);
+$('rgo').addEventListener('click',async()=>{
+  const b0=$('rgo');if(b0.disabled)return;
+  if(!window.jspdf){repMsg('No se ha podido cargar el generador de PDF. Comprueba la conexión y recarga la página.',true);return}
+  const a=dnum($('rfrom').value),b=dnum($('rto').value);if(!(a<=b))return;
+  b0.disabled=true;b0.textContent='Generando…';repMsg('');
+  try{
+    const doc=repBuild(repCalc(a,b)),blob=doc.output('blob');
+    await saveFile('informe-milky-track-'+iso(a)+'_'+iso(b)+'.pdf',blob);
+    repMsg('PDF listo ✓');
+  }catch(e){
+    const c=e&&e.code;
+    repMsg(c==='declined'?'Descarga cancelada.':c==='host_unavailable'?'Esta app no puede guardar archivos. Ábrela en un navegador o en un ordenador.':'No se ha podido generar el PDF. Inténtalo otra vez.',true);
+  }finally{b0.textContent='Generar PDF';repSync()}
+});
+
+init();
+setView();
+</script>
+</body></html>
