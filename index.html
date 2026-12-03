@@ -85,11 +85,12 @@ button:active,.tabs a:active{transform:scale(.97)}
 .add{min-height:52px;border-radius:14px;font-size:1.05rem}
 .quick button{min-height:44px;font-size:1rem}
 .card[data-view]{display:none}
-body[data-view="registro"] .card[data-view="registro"],body[data-view="estadisticas"] .card[data-view="estadisticas"],body[data-view="medicacion"] .card[data-view="medicacion"],body[data-view="historial"] .card[data-view="historial"],body[data-view="informe"] .card[data-view="informe"]{display:block}
+body[data-view="registro"] .card[data-view="registro"],body[data-view="estadisticas"] .card[data-view="estadisticas"],body[data-view="medicacion"] .card[data-view="medicacion"],body[data-view="historial"] .card[data-view="historial"],body[data-view="informe"] .card[data-view="informe"],body[data-view="avisos"] .card[data-view="avisos"]{display:block}
 .tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;background:var(--card);border-top:1px solid var(--line);padding:6px max(4px,env(safe-area-inset-right,0px)) calc(8px + max(env(safe-area-inset-bottom,0px),16px)) max(4px,env(safe-area-inset-left,0px))}
 .tabs a{flex:1;min-width:0;text-align:center;text-decoration:none;color:var(--mut);font-size:.68rem;line-height:1.2;padding:4px 2px;border-radius:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tabs a span{display:block;font-size:1.35rem;line-height:1.15}
 .tabs a.on{color:var(--acct);font-weight:600}
+@media (max-width:430px){.tabs a{font-size:.62rem;padding:4px 0;letter-spacing:-.01em}}
 @media (max-width:350px){.tabs a{font-size:.54rem;padding:4px 0;letter-spacing:-.01em}}
 main{padding-bottom:calc(var(--tabsh,86px) + 28px)}
 .page{display:none}
@@ -414,7 +415,7 @@ html{overscroll-behavior-y:contain}
   <p class="sub" style="margin:0">Resumen con medias, gráficos de leche por día y por franja, detalle día a día (biberones, ml, intervalos y regularidad), medicación con su cumplimiento y el listado completo de tomas del periodo.</p>
 </div>
 
-<div class="card" data-view="historial" id="avcard" hidden>
+<div class="card" data-view="avisos" id="avcard">
   <h2 class="ch">Avisos por Telegram</h2>
   <p class="sub">Un mensaje al móvil antes de la próxima toma estimada. Los envía Supabase, aunque la app esté cerrada.</p>
   <div class="chips"><button type="button" id="avon">Avisos desactivados</button></div>
@@ -454,6 +455,7 @@ html{overscroll-behavior-y:contain}
   <a href="#medicacion" data-t="medicacion"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 20.5a4.95 4.95 0 0 1-7-7l10-10a4.95 4.95 0 0 1 7 7z"/><path d="M8.5 8.5l7 7"/></svg></i>Medicación</a>
   <a href="#historial" data-t="historial"><i><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16"/></svg></i>Datos</a>
   <a href="#informe" data-t="informe"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></svg></i>Informe</a>
+  <a href="#avisos" data-t="avisos"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10.3 20a2 2 0 0 0 3.4 0"/></svg></i>Avisos</a>
 </nav>
 <script>
 const $=id=>document.getElementById(id);
@@ -1132,7 +1134,7 @@ function localBackend(){
 }
 
 const SB_URL='https://sprugeomabcgzipewmun.supabase.co',SB_KEY='sb_publishable_h3ydo1wcBZm3TQs2mPDkrQ_Ela-Rv6e',LSM2='tomas-leche-meds-v1';
-const APP_V='v8';let sb=null,rt=null,rtT=null,lastSync=null;
+const APP_V='v9';let sb=null,rt=null,rtT=null,lastSync=null;
 let AJ={activo:false,minutos:10,avisar_pasada:false,next_at:null,next_label:null,last_ml:null},AJok=false,NEXT=null,lastPushed='';
 function syncNote(){const t=lastSync?lastSync.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit',second:'2-digit'}):'—';setNote('Sincronizado a las '+t+' · '+items.length+' tomas, '+meds.length+' dosis · '+APP_V,true)}
 function saveCache(){try{localStorage.setItem(LS,JSON.stringify(items));localStorage.setItem(LSM2,JSON.stringify(meds))}catch(e){}}
@@ -1178,7 +1180,7 @@ async function start(){
 }
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&sb&&backend&&backend.kind==='db')loadRemote().catch(()=>{})});
 async function init(){
-  backend=localBackend();render();
+  backend=localBackend();render();renderAvisos();
   $('note').textContent='Datos guardados solo en este navegador.';
   // Vista previa (p. ej. dentro de claude.ai): no puede conectarse a Supabase, usa datos locales
   if(!/(^|\.)github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname)){$('note').textContent='Vista previa · datos solo en este navegador · '+APP_V;return}
@@ -1226,7 +1228,7 @@ $('add').onclick=async()=>{
   btn.disabled=false;
 };
 $('dfilter').onclick=e=>{const b=e.target.closest('button');if(!b)return;hfilter=b.dataset.f;renderData()};
-const VIEWS=['registro','estadisticas','medicacion','historial','informe'];
+const VIEWS=['registro','estadisticas','medicacion','historial','informe','avisos'];
 function setView(){
   const h=(location.hash||'').replace('#',''),v=VIEWS.includes(h)?h:'registro';
   document.body.dataset.view=v;
@@ -1491,13 +1493,13 @@ function pushNext(){
   sb.from('ajustes').upsert(row).then(r=>{if(r.error){lastPushed=''}else{Object.assign(AJ,row);renderAvisos()}});
 }
 function renderAvisos(){
-  const c=$('avcard');
-  c.hidden=!(sb&&backend&&backend.kind==='db');
-  if(c.hidden)return;
+  const st=$('avst'),okdb=!!(sb&&backend&&backend.kind==='db');
+  ['avon','avlate','avtest'].forEach(i=>{$(i).disabled=!okdb});
+  document.querySelectorAll('#avmin button').forEach(b=>{b.disabled=!okdb});
+  if(!okdb){st.textContent='Los avisos solo funcionan en la app de GitHub Pages, con la sesión iniciada. Aquí es una vista previa.';return}
   const on=$('avon');on.classList.toggle('on',!!AJ.activo);on.textContent=AJ.activo?'Avisos activados':'Avisos desactivados';
   document.querySelectorAll('#avmin button').forEach(b=>b.classList.toggle('on',Number(b.dataset.m)===Number(AJ.minutos)));
   $('avlate').classList.toggle('on',!!AJ.avisar_pasada);
-  const st=$('avst');
   if(!AJok){st.textContent='Falta crear las tablas de avisos en Supabase (ejecuta el SQL de avisos).';return}
   if(!AJ.activo){st.textContent='Los avisos están desactivados.';return}
   st.textContent=AJ.next_at?'Próxima toma estimada: '+AJ.next_label+' · aviso a las '+hhmm(new Date(AJ.next_at).getTime()-Number(AJ.minutos)*60000):'Aún no hay una próxima toma estimada.';
