@@ -202,9 +202,19 @@ table.dt button{background:none;border:0;color:var(--mut);font-size:1.1rem;paddi
 .pend.done{background:rgba(111,154,123,.24);color:var(--acct)}
 .ok{display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;border-radius:14px;padding:12px 14px}
 .ok button{flex:none;background:none;border:0;font:inherit;font-weight:700;font-size:.9rem;color:var(--acct);padding:6px 0 6px 8px;cursor:pointer}
-</style><script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+#login{position:fixed;inset:0;z-index:100;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:max(16px,env(safe-area-inset-top,0px)) 16px 16px}
+#login[hidden]{display:none}
+#login .lc{width:100%;max-width:360px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px}
+#login h2{margin:0 0 4px;font-size:1.3rem}#login p{margin:0 0 14px;color:var(--mut);font-size:.9rem}
+#login input{margin-bottom:10px}#lmsg{color:#b3402f;font-size:.85rem;min-height:1.2em;margin:0 0 8px}
+#logout{background:none;border:0;color:var(--acct);font:inherit;font-size:inherit;text-decoration:underline;cursor:pointer;padding:0 0 0 8px}
+</style><script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 </head>
-<body data-view="registro"><main>
+<body data-view="registro"><div id="login" hidden><form class="lc" id="lform" autocomplete="on"><h2>🍼 Milky Track</h2><p>Inicia sesión para ver y guardar las tomas.</p>
+<label for="lem">Correo</label><input id="lem" type="email" autocomplete="username" required>
+<label for="lpw">Contraseña</label><input id="lpw" type="password" autocomplete="current-password" required>
+<div id="lmsg"></div><button class="add" type="submit" id="lgo">Entrar</button></form></div>
+<main>
 <div class="top"><h1>🍼 Milky Track</h1><span id="tdate"></span></div>
 
 <div class="card" id="homecard" data-view="registro">
@@ -1104,34 +1114,64 @@ function localBackend(){
   };
 }
 
+const SB_URL='https://sprugeomabcgzipewmun.supabase.co',SB_KEY='sb_publishable_h3ydo1wcBZm3TQs2mPDkrQ_Ela-Rv6e',LSM2='tomas-leche-meds-v1';
+let sb=null,rt=null,rtT=null;
+function saveCache(){try{localStorage.setItem(LS,JSON.stringify(items));localStorage.setItem(LSM2,JSON.stringify(meds))}catch(e){}}
+async function fetchAll(t){let out=[],from=0;for(;;){const r=await sb.from(t).select('*').order('id').range(from,from+999);if(r.error)throw r.error;out=out.concat(r.data);if(r.data.length<1000)break;from+=1000}return out}
+async function loadRemote(){
+  const [a,b]=await Promise.all([fetchAll('tomas'),fetchAll('meds')]);
+  items=a.map(r=>({id:r.id,d:r.d,h:r.h,q:r.q}));
+  meds=b.map(r=>({id:r.id,type:'med',d:r.d,h:r.h,med:r.med}));
+  saveCache();render();
+}
+async function sbWrite(t,row){const r=await sb.from(t).upsert(row);if(r.error)throw r.error}
+async function sbDel(t,id){const r=await sb.from(t).delete().eq('id',id);if(r.error)throw r.error}
+function sbBackend(){
+  return{
+    kind:'db',
+    async add(o){const id='t'+Date.now();await sbWrite('tomas',{id,...o});items.push({id,...o});saveCache();render();return id},
+    async del(id){await sbDel('tomas',id);items=items.filter(i=>i.id!==id);saveCache();render()},
+    async addMed(o){const id='m'+Date.now()+o.med;await sbWrite('meds',{id,...o});meds.push({id,type:'med',...o});saveCache();render();return id},
+    async delMed(id){await sbDel('meds',id);meds=meds.filter(i=>i.id!==id);saveCache();render()},
+    async put(id,o){await sbWrite('tomas',{id,...o});if(!items.some(i=>i.id===id))items.push({id,...o});saveCache()},
+    async putMed(id,o){await sbWrite('meds',{id,...o});if(!meds.some(i=>i.id===id))meds.push({id,type:'med',...o});saveCache()}
+  };
+}
+function setNote(t,out){const n=$('note');n.textContent=t;if(out){const b=document.createElement('button');b.type='button';b.id='logout';b.textContent='Cerrar sesión';b.onclick=async()=>{await sb.auth.signOut()};n.appendChild(b)}}
+function showLogin(){$('login').hidden=false}
+async function start(){
+  $('login').hidden=true;
+  const loc={items:items.slice(),meds:meds.slice()};
+  try{
+    await loadRemote();
+    if(!items.length&&!meds.length&&(loc.items.length||loc.meds.length)){
+      for(const x of loc.items)await sbWrite('tomas',{id:x.id,d:x.d,h:x.h,q:Number(x.q)});
+      for(const x of loc.meds)await sbWrite('meds',{id:x.id,d:x.d,h:x.h,med:x.med});
+      await loadRemote();
+    }
+    backend=sbBackend();
+    setNote('Sincronizado en tu cuenta.',true);
+    if(!rt){rt=sb.channel('cambios').on('postgres_changes',{event:'*',schema:'public'},()=>{clearTimeout(rtT);rtT=setTimeout(()=>{loadRemote().catch(()=>{})},400)}).subscribe()}
+  }catch(e){
+    setNote('Sin conexión: se muestra la última copia guardada.',true);
+  }
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&sb&&backend&&backend.kind==='db')loadRemote().catch(()=>{})});
 async function init(){
   backend=localBackend();render();
   $('note').textContent='Datos guardados solo en este navegador.';
-  try{
-    if(typeof claude==='undefined'||!claude.use)return;
-    const user=await claude.use('user'), db=await claude.use('db');
-    if(!user||!db)return;
-    const uid=await user.id();
-    const col=db.collection('data/users/'+uid);
-    let done=false;
-    const timer=setTimeout(()=>{},10000);
-    col.onSnapshot(snap=>{
-      clearTimeout(timer);done=true;
-      const all=snap.docs.map(d=>({id:d.id,...d.data()}));
-      items=all.filter(x=>x.q&&x.type!=='med');meds=all.filter(x=>x.type==='med');
-      render();
-    },()=>{});
-    backend={
-      kind:'db',
-      async add(o){const id='t'+Date.now();await col.doc(id).set(o);if(!items.some(i=>i.id===id)){items.push({id:id,...o});render()}return id},
-      async del(id){await col.doc(id).delete();items=items.filter(i=>i.id!==id);render()},
-      async addMed(o){const id='m'+Date.now()+o.med;await col.doc(id).set({type:'med',...o});if(!meds.some(i=>i.id===id)){meds.push({id:id,type:'med',...o});render()}return id},
-      async delMed(id){await col.doc(id).delete();meds=meds.filter(i=>i.id!==id);render()},
-      async put(id,o){await col.doc(id).set(o);if(!items.some(i=>i.id===id))items.push({id:id,...o})},
-      async putMed(id,o){await col.doc(id).set({type:'med',...o});if(!meds.some(i=>i.id===id))meds.push({id:id,type:'med',...o})}
-    };
-    $('note').textContent='Datos guardados en tu cuenta (privados).';
-  }catch(e){}
+  if(!window.supabase){return}
+  sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true}});
+  $('lform').onsubmit=async ev=>{
+    ev.preventDefault();const g=$('lgo');g.disabled=true;$('lmsg').textContent='';
+    const r=await sb.auth.signInWithPassword({email:$('lem').value.trim(),password:$('lpw').value});
+    g.disabled=false;
+    if(r.error){$('lmsg').textContent='Correo o contraseña incorrectos.';return}
+    $('lpw').value='';start();
+  };
+  sb.auth.onAuthStateChange((ev)=>{if(ev==='SIGNED_OUT'){backend=localBackend();if(rt){sb.removeChannel(rt);rt=null}items=[];meds=[];render();showLogin()}});
+  let ses=null;try{ses=(await sb.auth.getSession()).data.session}catch(e){}
+  if(ses)start();else showLogin();
 }
 
 let okT=null;
