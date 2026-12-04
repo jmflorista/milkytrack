@@ -72,3 +72,58 @@ begin
   end if;
 end $$;
 revoke all on function public.revisar_avisos() from public, anon, authenticated;
+
+
+-- 5) Resumen diario a las 9:30 (hora de Madrid) con los datos del día anterior
+alter table public.ajustes add column if not exists resumen boolean not null default true;
+alter table public.ajustes add column if not exists resumen_for date;
+
+create or replace function public.push_resumen()
+returns void language plpgsql security definer set search_path = public, extensions as $$
+declare s text;
+begin
+  select cron_secret into s from push_cfg where id = 1;
+  perform net.http_post(
+    url := 'https://sprugeomabcgzipewmun.supabase.co/functions/v1/enviar-push',
+    body := jsonb_build_object('action', 'resumen'),
+    headers := jsonb_build_object('Content-Type', 'application/json', 'x-cron-secret', s));
+end $$;
+revoke all on function public.push_resumen() from public, anon, authenticated;
+
+create or replace function public.revisar_avisos()
+returns void language plpgsql security definer set search_path = public as $$
+declare
+  a ajustes%rowtype; mins int;
+  hoy date := (now() at time zone 'Europe/Madrid')::date;
+  hora time := (now() at time zone 'Europe/Madrid')::time;
+begin
+  select * into a from ajustes where id = 1;
+  if not found then return; end if;
+
+  if a.resumen and hora >= time '09:30' and hora < time '12:00'
+     and a.resumen_for is distinct from hoy then
+    update ajustes set resumen_for = hoy where id = 1;
+    perform public.push_resumen();
+  end if;
+
+  if not a.activo or a.next_at is null then return; end if;
+
+  if now() >= a.next_at - make_interval(mins => a.minutos) and now() < a.next_at
+     and a.pre_for is distinct from a.next_at then
+    mins := ceil(extract(epoch from (a.next_at - now())) / 60);
+    perform public.push_enviar('Milky Track',
+      '🍼 Próxima toma en ' || mins || ' min (' || a.next_label || ')'
+      || coalesce(' · última: ' || a.last_ml || ' ml', ''),
+      'pre-' || extract(epoch from a.next_at)::bigint);
+    update ajustes set pre_for = a.next_at where id = 1;
+  end if;
+
+  if a.avisar_pasada and now() >= a.next_at and now() < a.next_at + interval '60 minutes'
+     and a.late_for is distinct from a.next_at then
+    perform public.push_enviar('Milky Track',
+      '⏰ Ya ha pasado la hora de la toma (' || a.next_label || ') y no hay ninguna registrada.',
+      'late-' || extract(epoch from a.next_at)::bigint);
+    update ajustes set late_for = a.next_at where id = 1;
+  end if;
+end $$;
+revoke all on function public.revisar_avisos() from public, anon, authenticated;

@@ -62,6 +62,96 @@ async function enviarATodos(c: { vapid_public: string; vapid_private: string },
   return { sent, removed, failed, devices: (subs ?? []).length };
 }
 
+// ---------- Resumen del día anterior (mismas reglas que la app) ----------
+const MEDS = [{ k: "deltius", n: "Deltius", t: 1 }, { k: "aeronet", n: "AERO Net", t: 2 }];
+const pad = (n: number) => String(n).padStart(2, "0");
+const mins = (h: string) => { const p = h.split(":").map(Number); return p[0] * 60 + p[1]; };
+const dnum = (d: string) => { const p = d.split("-").map(Number); return Date.UTC(p[0], p[1] - 1, p[2]) / 864e5; };
+const fecha = (n: number) => new Date(n * 864e5).toISOString().slice(0, 10);
+const hm = (m: number) => Math.floor(Math.round(m) / 60) + ":" + pad(Math.round(m) % 60);
+// Regla del día: desde las 23:00 una toma cuenta para el día siguiente
+const eff = (it: { d: string; h: string }) => mins(it.h) < 1380 ? it.d : fecha(dnum(it.d) + 1);
+type Toma = { d: string; h: string; q: number; id?: string };
+type Biberon = { q: number; t: number; comp?: boolean; d: string; h: string };
+
+// Una toma de 40 ml o menos pegada a otra (en 2 h) es un complemento del biberón anterior
+function biberones(items: Toma[]): Biberon[] {
+  const s = [...items].sort((a, b) => (a.d + a.h).localeCompare(b.d + b.h));
+  const out: Biberon[] = [];
+  for (const it of s) {
+    const t = dnum(it.d) * 1440 + mins(it.h), prev = out[out.length - 1];
+    if (prev && it.q <= 40 && t - prev.t <= 120) {
+      if (eff(prev) === eff(it)) prev.q += it.q;
+      else out.push({ d: it.d, h: it.h, q: it.q, t, comp: true });
+    } else out.push({ d: it.d, h: it.h, q: it.q, t });
+  }
+  return out;
+}
+
+async function todo(tabla: string) {
+  let out: Record<string, unknown>[] = [], from = 0;
+  for (;;) {
+    const r = await admin.from(tabla).select("*").order("id").range(from, from + 999);
+    if (r.error) throw new Error(tabla + ": " + r.error.message);
+    out = out.concat(r.data ?? []);
+    if ((r.data ?? []).length < 1000) break;
+    from += 1000;
+  }
+  return out;
+}
+
+async function construirResumen(dia: number) {
+  const tomas = (await todo("tomas")) as unknown as Toma[];
+  const medsDb = (await todo("meds")) as unknown as { d: string; med: string }[];
+  const g: Record<number, Biberon[]> = {};
+  for (const b of biberones(tomas)) (g[Math.floor((b.t + 60) / 1440)] ??= []).push(b);
+  const claves = Object.keys(g).map(Number).sort((a, b) => a - b);
+  const primero = claves[0];
+  const stats = (k: number) => {
+    const l = g[k] ?? [], nb = l.filter((x) => !x.comp);
+    const ml = l.reduce((s, x) => s + x.q, 0), gaps: number[] = [];
+    for (let i = 1; i < nb.length; i++) { const d = nb[i].t - nb[i - 1].t; if (d <= 720) gaps.push(d); }
+    return {
+      ml, tomas: nb.length,
+      media: nb.length ? ml / nb.length : 0,
+      gapMedio: gaps.length ? gaps.reduce((a, b) => a + b, 0) / gaps.length : null,
+      gapMax: gaps.length ? Math.max(...gaps) : null,
+    };
+  };
+  const etiqueta = new Date(dia * 864e5).toLocaleDateString("es-ES", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
+  const lineas: string[] = [];
+  const d = stats(dia);
+  if (!d.tomas) lineas.push("🍼 No hay tomas registradas ese día.");
+  else {
+    lineas.push(`🍼 ${Math.round(d.ml)} ml en ${d.tomas} tomas (media ${Math.round(d.media)} ml)`);
+    const prev = claves.filter((k) => k < dia && k >= dia - 7 && k > primero).map(stats).filter((x) => x.tomas > 0);
+    if (prev.length) {
+      const mlP = prev.reduce((s, x) => s + x.ml, 0) / prev.length, dif = Math.round(d.ml - mlP);
+      const pc = mlP > 0 ? Math.round(100 * (d.ml - mlP) / mlP) : null;
+      const sg = (v: number) => v > 0 ? "+" : v < 0 ? "−" : "";
+      lineas.push(`📈 ${sg(dif)}${Math.abs(dif)} ml${pc != null ? ` (${sg(pc)}${Math.abs(pc)} %)` : ""} frente a los ${prev.length} días anteriores (${Math.round(mlP)} ml)`);
+    }
+    if (d.gapMedio != null) {
+      const gp = prev_gaps(claves, g, dia, primero, stats);
+      lineas.push(`⏱ Intervalo medio ${hm(d.gapMedio)}${gp != null ? ` (antes ${hm(gp)})` : ""} · máximo ${hm(d.gapMax!)}`);
+    }
+  }
+  const ds = fecha(dia);
+  const parts: string[] = []; let falta = false;
+  for (const m of MEDS) {
+    const n = medsDb.filter((x) => x.d === ds && x.med === m.k).length;
+    if (n < m.t) falta = true;
+    parts.push(`${m.n} ${n}/${m.t}`);
+  }
+  lineas.push(`💊 ${parts.join(" · ")}${falta ? " ⚠️" : ""}`);
+  return { title: `Resumen del ${etiqueta}`, body: lineas.join("\n"), tag: "resumen-" + ds };
+}
+function prev_gaps(claves: number[], g: Record<number, Biberon[]>, dia: number, primero: number,
+  stats: (k: number) => { gapMedio: number | null }) {
+  const v = claves.filter((k) => k < dia && k >= dia - 7 && k > primero).map(stats).map((x) => x.gapMedio).filter((x): x is number => x != null);
+  return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null;
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   try {
@@ -92,6 +182,13 @@ Deno.serve(async (req) => {
         body: String(body.body ?? ""),
         tag: body.tag ? String(body.tag) : undefined,
       }));
+    }
+    if (body.action === "resumen") {
+      const hoy = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Madrid" }).format(new Date());
+      const dia = body.fecha ? dnum(String(body.fecha)) : dnum(hoy) - 1;
+      const r = await construirResumen(dia);
+      if (body.solo_texto) return json(r);
+      return json({ ...(await enviarATodos(c, r)), resumen: r });
     }
     return json({ error: "acción desconocida" }, 400);
   } catch (e) {

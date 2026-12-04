@@ -422,6 +422,7 @@ html{overscroll-behavior-y:contain}
   <div class="note" style="text-align:left;margin:12px 0 4px">Avisar con antelación</div>
   <div class="chips" id="avmin"><button type="button" data-m="5">5 min</button><button type="button" data-m="10">10 min</button><button type="button" data-m="15">15 min</button><button type="button" data-m="20">20 min</button><button type="button" data-m="30">30 min</button></div>
   <div class="chips" style="margin-top:10px"><button type="button" id="avlate">Avisar también si pasa la hora sin toma</button></div>
+  <div class="chips" style="margin-top:10px"><button type="button" id="avres">Resumen de ayer a las 9:30</button></div>
   <div class="note" id="avst" role="status" style="text-align:left;margin-top:10px"></div>
 </div>
 
@@ -431,6 +432,7 @@ html{overscroll-behavior-y:contain}
   <div class="note" id="pst" role="status" style="text-align:left;margin:0 0 10px"></div>
   <button class="add" type="button" id="pbtn">Activar avisos en este móvil</button>
   <button class="add" type="button" id="ptest" style="margin-top:10px;background:var(--bg);color:var(--ink);border:1px solid var(--line)">Enviar aviso de prueba</button>
+  <button class="add" type="button" id="pres" style="margin-top:10px;background:var(--bg);color:var(--ink);border:1px solid var(--line)">Enviar resumen de ayer ahora</button>
 </div>
 
 <div class="card" data-view="historial">
@@ -1141,8 +1143,8 @@ function localBackend(){
 }
 
 const SB_URL='https://sprugeomabcgzipewmun.supabase.co',SB_KEY='sb_publishable_h3ydo1wcBZm3TQs2mPDkrQ_Ela-Rv6e',LSM2='tomas-leche-meds-v1';
-const APP_V='v10';let sb=null,rt=null,rtT=null,lastSync=null;
-let AJ={activo:false,minutos:10,avisar_pasada:false,next_at:null,next_label:null,last_ml:null},AJok=false,NEXT=null,lastPushed='';
+const APP_V='v11';let sb=null,rt=null,rtT=null,lastSync=null;
+let AJ={activo:false,minutos:10,avisar_pasada:false,resumen:true,next_at:null,next_label:null,last_ml:null},AJok=false,NEXT=null,lastPushed='';
 function syncNote(){const t=lastSync?lastSync.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit',second:'2-digit'}):'—';setNote('Sincronizado a las '+t+' · '+items.length+' tomas, '+meds.length+' dosis · '+APP_V,true)}
 function saveCache(){try{localStorage.setItem(LS,JSON.stringify(items));localStorage.setItem(LSM2,JSON.stringify(meds))}catch(e){}}
 async function fetchAll(t){let out=[],from=0;for(;;){const r=await sb.from(t).select('*').order('id').range(from,from+999);if(r.error)throw r.error;out=out.concat(r.data);if(r.data.length<1000)break;from+=1000}return out}
@@ -1502,12 +1504,13 @@ function pushNext(){
 }
 function renderAvisos(){
   const st=$('avst'),okdb=!!(sb&&backend&&backend.kind==='db');
-  ['avon','avlate'].forEach(i=>{$(i).disabled=!okdb});try{renderPush()}catch(e){}
+  ['avon','avlate','avres'].forEach(i=>{$(i).disabled=!okdb});try{renderPush()}catch(e){}
   document.querySelectorAll('#avmin button').forEach(b=>{b.disabled=!okdb});
   if(!okdb){st.textContent='Los avisos solo funcionan en la app de GitHub Pages, con la sesión iniciada. Aquí es una vista previa.';return}
   const on=$('avon');on.classList.toggle('on',!!AJ.activo);on.textContent=AJ.activo?'Avisos activados':'Avisos desactivados';
   document.querySelectorAll('#avmin button').forEach(b=>b.classList.toggle('on',Number(b.dataset.m)===Number(AJ.minutos)));
   $('avlate').classList.toggle('on',!!AJ.avisar_pasada);
+  $('avres').classList.toggle('on',!!AJ.resumen);
   if(!AJok){st.textContent='Falta crear las tablas de avisos en Supabase (ejecuta el SQL de avisos).';return}
   if(!AJ.activo){st.textContent='Los avisos están desactivados.';return}
   st.textContent=AJ.next_at?'Próxima toma estimada: '+AJ.next_label+' · aviso a las '+hhmm(new Date(AJ.next_at).getTime()-Number(AJ.minutos)*60000):'Aún no hay una próxima toma estimada.';
@@ -1520,6 +1523,7 @@ async function saveAj(patch){
 }
 $('avon').onclick=()=>saveAj({activo:!AJ.activo});
 $('avlate').onclick=()=>saveAj({avisar_pasada:!AJ.avisar_pasada});
+$('avres').onclick=()=>saveAj({resumen:!AJ.resumen});
 $('avmin').onclick=e=>{const b=e.target.closest('button');if(b)saveAj({minutos:Number(b.dataset.m)})};
 
 // ---- Notificaciones web (Web Push) ----
@@ -1540,9 +1544,10 @@ async function pushInfo(){
   return o;
 }
 async function renderPush(){
-  const st=$('pst'),b=$('pbtn'),t=$('ptest');
+  const st=$('pst'),b=$('pbtn'),t=$('ptest'),rs=$('pres');
   const okdb=!!(sb&&backend&&backend.kind==='db');
-  if(!okdb){st.textContent='Disponible solo en la app de GitHub Pages con la sesión iniciada.';b.disabled=true;t.disabled=true;return}
+  if(!okdb){st.textContent='Disponible solo en la app de GitHub Pages con la sesión iniciada.';b.disabled=true;t.disabled=true;rs.disabled=true;return}
+  rs.disabled=false;
   const i=await pushInfo();
   const dev=i.n==null?'':' Móviles con avisos activados: '+i.n+'.';
   if(!i.ok){
@@ -1577,6 +1582,14 @@ $('pbtn').onclick=async()=>{
     if(has&&Notification.permission==='granted')await pushOff();else await pushOn();
   }catch(e){st.textContent='No se pudo: '+(e&&e.message||e);b.disabled=false;return}
   renderPush();
+};
+$('pres').onclick=async()=>{
+  const b=$('pres'),st=$('pst');b.disabled=true;st.textContent='Enviando el resumen…';
+  try{
+    const r=await fnCall({action:'resumen'});
+    st.textContent=r.sent>0?'Resumen enviado a '+r.sent+' móvil'+(r.sent>1?'es':'')+'.':(r.devices?'No se pudo entregar el resumen.':'Ningún móvil tiene los avisos activados todavía.');
+  }catch(e){st.textContent='No se pudo enviar: '+(e&&e.message||e)}
+  b.disabled=false;
 };
 $('ptest').onclick=async()=>{
   const b=$('ptest'),st=$('pst');b.disabled=true;const prev=st.textContent;st.textContent='Enviando…';
