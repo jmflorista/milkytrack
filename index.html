@@ -454,10 +454,6 @@ html{overscroll-behavior-y:contain}
   <div class="avdet" id="avdet" hidden>
     <p class="avsub">Antelación</p>
     <div class="chips" id="avmin"><button type="button" data-m="5">5 min</button><button type="button" data-m="10">10 min</button><button type="button" data-m="15">15 min</button><button type="button" data-m="20">20 min</button><button type="button" data-m="30">30 min</button></div>
-    <div class="srow" style="margin-top:16px">
-      <div><div class="t" id="avlate-l">Avisar si pasa la hora sin toma</div><div class="d">Un aviso extra, una sola vez, si llega la hora estimada y no hay ninguna toma registrada.</div></div>
-      <button type="button" class="sw" id="avlate" role="switch" aria-checked="false" aria-labelledby="avlate-l"></button>
-    </div>
     <div class="avex" id="avex"></div>
   </div>
   <div class="note" id="avst" role="status" style="text-align:left;margin-top:12px"></div>
@@ -1192,7 +1188,7 @@ function localBackend(){
 }
 
 const SB_URL='https://sprugeomabcgzipewmun.supabase.co',SB_KEY='sb_publishable_h3ydo1wcBZm3TQs2mPDkrQ_Ela-Rv6e',LSM2='tomas-leche-meds-v1';
-const APP_V='v12';let sb=null,rt=null,rtT=null,lastSync=null;
+const APP_V='v13';let sb=null,rt=null,rtT=null,lastSync=null;
 let AJ={activo:false,minutos:10,avisar_pasada:false,resumen:true,next_at:null,next_label:null,last_ml:null},AJok=false,NEXT=null,lastPushed='';
 function syncNote(){const t=lastSync?lastSync.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit',second:'2-digit'}):'—';setNote('Sincronizado a las '+t+' · '+items.length+' tomas, '+meds.length+' dosis · '+APP_V,true)}
 function saveCache(){try{localStorage.setItem(LS,JSON.stringify(items));localStorage.setItem(LSM2,JSON.stringify(meds))}catch(e){}}
@@ -1582,7 +1578,7 @@ function renderAvisos(){
   pill('ovm',mcls,mp);$('ovm-d').textContent=mt;
   // estado de los avisos
   pill('ovb',act?'on':'off',act?'Activo':'Inactivo');
-  $('ovb-d').textContent=act?(aj.minutos+' min antes de la toma'+(aj.avisar_pasada?' · y si pasa la hora':'')):'No se envían avisos';
+  $('ovb-d').textContent=act?(aj.minutos+' min antes de la toma'):'No se envían avisos';
   pill('ovr',res?'on':'off',res?'Activo':'Inactivo');
   $('ovr-d').textContent=res?'Cada día a las 9:30':'No se envía el resumen';
   // aviso si algo activo no va a llegar
@@ -1593,7 +1589,6 @@ function renderAvisos(){
   // aviso de biberón
   swSet('avon',act);$('avon').disabled=!c.ok;
   $('avdet').hidden=!act;
-  swSet('avlate',!!aj.avisar_pasada);$('avlate').disabled=!c.ok;
   document.querySelectorAll('#avmin button').forEach(b=>{b.classList.toggle('on',Number(b.dataset.m)===Number(aj.minutos));b.disabled=!c.ok});
   $('avex').textContent='Así llegará:\n🍼 Próxima toma en '+aj.minutos+' min ('+(aj.next_label||'23:39')+')'+(aj.last_ml?' · última: '+aj.last_ml+' ml':' · última: 90 ml');
   const st=$('avst');
@@ -1638,7 +1633,6 @@ async function saveAj(patch){
   if(r.error){AJ=prev;renderAvisos();$('avst').textContent='No se pudo guardar: '+r.error.message}
 }
 $('avon').onclick=()=>saveAj({activo:!avCtx().aj.activo});
-$('avlate').onclick=()=>saveAj({avisar_pasada:!avCtx().aj.avisar_pasada});
 $('avres').onclick=()=>saveAj({resumen:!avCtx().aj.resumen});
 $('avmin').onclick=e=>{const b=e.target.closest('button');if(b)saveAj({minutos:Number(b.dataset.m)})};
 window.addEventListener('hashchange',()=>{if(location.hash==='#avisos')refreshPush()});

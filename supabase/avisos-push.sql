@@ -63,13 +63,6 @@ begin
     update ajustes set pre_for = a.next_at where id = 1;
   end if;
 
-  if a.avisar_pasada and now() >= a.next_at and now() < a.next_at + interval '60 minutes'
-     and a.late_for is distinct from a.next_at then
-    perform public.push_enviar('Milky Track',
-      '⏰ Ya ha pasado la hora de la toma (' || a.next_label || ') y no hay ninguna registrada.',
-      'late-' || extract(epoch from a.next_at)::bigint);
-    update ajustes set late_for = a.next_at where id = 1;
-  end if;
 end $$;
 revoke all on function public.revisar_avisos() from public, anon, authenticated;
 
@@ -118,12 +111,5 @@ begin
     update ajustes set pre_for = a.next_at where id = 1;
   end if;
 
-  if a.avisar_pasada and now() >= a.next_at and now() < a.next_at + interval '60 minutes'
-     and a.late_for is distinct from a.next_at then
-    perform public.push_enviar('Milky Track',
-      '⏰ Ya ha pasado la hora de la toma (' || a.next_label || ') y no hay ninguna registrada.',
-      'late-' || extract(epoch from a.next_at)::bigint);
-    update ajustes set late_for = a.next_at where id = 1;
-  end if;
 end $$;
 revoke all on function public.revisar_avisos() from public, anon, authenticated;
