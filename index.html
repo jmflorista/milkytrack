@@ -211,6 +211,27 @@ table.dt button{background:none;border:0;color:var(--mut);font-size:1.1rem;paddi
 #logout{background:none;border:0;color:var(--acct);font:inherit;font-size:inherit;text-decoration:underline;cursor:pointer;padding:0 0 0 8px}
 #ptr{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 6px);transform:translate(-50%,-60px);z-index:90;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-size:.85rem;color:var(--acct);box-shadow:0 2px 8px rgba(0,0,0,.15);pointer-events:none;opacity:0;white-space:nowrap}
 html{overscroll-behavior-y:contain}
+.srow{display:flex;gap:14px;align-items:center;justify-content:space-between}
+.srow .t{font-weight:600}.srow .d{color:var(--mut);font-size:.85rem;margin-top:2px}
+.sw{position:relative;flex:none;width:52px;height:30px;border-radius:999px;border:0;background:#cfcabb;cursor:pointer;padding:0;transition:background .2s}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .2s}
+.sw[aria-checked="true"]{background:var(--acc)}
+.sw[aria-checked="true"]::after{transform:translateX(22px)}
+.sw:disabled{opacity:.45;cursor:default}
+.pill{display:inline-block;flex:none;padding:3px 11px;border-radius:999px;font-size:.75rem;font-weight:700;white-space:nowrap}
+.pill.on{background:#dcebe0;color:#2f5a3d}.pill.off{background:#ece9df;color:var(--mut)}.pill.warn{background:#fbe9c8;color:#7a5410}
+.ovr{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:11px 0;border-top:1px solid var(--line)}
+.ovr:first-of-type{border-top:0}
+.ovr .t{font-weight:600}.ovr .d{color:var(--mut);font-size:.82rem}
+.avdet{margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+.avwarn{margin:10px 0 0;padding:10px 12px;border-radius:10px;background:#fbe9c8;color:#6b4a0f;font-size:.85rem}
+.avwarn[hidden]{display:none}
+.avex{margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--bg);font-size:.85rem;color:var(--mut);white-space:pre-line}
+.avsub{font-size:.8rem;color:var(--mut);margin:0 0 6px}
+.avbtn{width:100%;margin-top:10px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:12px;font:inherit;font-weight:600;cursor:pointer}
+.avbtn:disabled{opacity:.5}
+.avdemo{margin:0 0 12px;padding:10px 12px;border-radius:10px;background:#e7eef8;color:#2c4a73;font-size:.85rem}
+.avdemo[hidden]{display:none}
 </style><script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 </head>
 <body data-view="registro"><div id="ptr" role="status" aria-live="polite"></div>
@@ -417,22 +438,50 @@ html{overscroll-behavior-y:contain}
 
 <div class="card" data-view="avisos" id="avcard">
   <h2 class="ch">Avisos</h2>
-  <p class="sub">Una notificación de Milky Track en el móvil antes de la próxima toma estimada. Se envía desde Supabase, aunque la app esté cerrada.</p>
-  <div class="chips"><button type="button" id="avon">Avisos desactivados</button></div>
-  <div class="note" style="text-align:left;margin:12px 0 4px">Avisar con antelación</div>
-  <div class="chips" id="avmin"><button type="button" data-m="5">5 min</button><button type="button" data-m="10">10 min</button><button type="button" data-m="15">15 min</button><button type="button" data-m="20">20 min</button><button type="button" data-m="30">30 min</button></div>
-  <div class="chips" style="margin-top:10px"><button type="button" id="avlate">Avisar también si pasa la hora sin toma</button></div>
-  <div class="chips" style="margin-top:10px"><button type="button" id="avres">Resumen de ayer a las 9:30</button></div>
-  <div class="note" id="avst" role="status" style="text-align:left;margin-top:10px"></div>
+  <div class="avdemo" id="avdemo" hidden>Vista previa: así se ve la pestaña. Aquí los cambios no se guardan y no se envía nada.</div>
+  <div class="ovr"><div><div class="t">Aviso de biberón</div><div class="d" id="ovb-d"></div></div><span class="pill off" id="ovb">Inactivo</span></div>
+  <div class="ovr"><div><div class="t">Resumen diario</div><div class="d" id="ovr-d"></div></div><span class="pill off" id="ovr">Inactivo</span></div>
+  <div class="ovr"><div><div class="t">Este móvil</div><div class="d" id="ovm-d"></div></div><span class="pill off" id="ovm">—</span></div>
+  <div class="avwarn" id="avwarn" role="status" hidden></div>
+</div>
+
+<div class="card" data-view="avisos" id="bcard">
+  <h2 class="ch">Aviso de biberón</h2>
+  <div class="srow">
+    <div><div class="t" id="avon-l">Avisar antes de la toma</div><div class="d">Una notificación unos minutos antes de la próxima toma estimada.</div></div>
+    <button type="button" class="sw" id="avon" role="switch" aria-checked="false" aria-labelledby="avon-l"></button>
+  </div>
+  <div class="avdet" id="avdet" hidden>
+    <p class="avsub">Antelación</p>
+    <div class="chips" id="avmin"><button type="button" data-m="5">5 min</button><button type="button" data-m="10">10 min</button><button type="button" data-m="15">15 min</button><button type="button" data-m="20">20 min</button><button type="button" data-m="30">30 min</button></div>
+    <div class="srow" style="margin-top:16px">
+      <div><div class="t" id="avlate-l">Avisar si pasa la hora sin toma</div><div class="d">Un aviso extra, una sola vez, si llega la hora estimada y no hay ninguna toma registrada.</div></div>
+      <button type="button" class="sw" id="avlate" role="switch" aria-checked="false" aria-labelledby="avlate-l"></button>
+    </div>
+    <div class="avex" id="avex"></div>
+  </div>
+  <div class="note" id="avst" role="status" style="text-align:left;margin-top:12px"></div>
+</div>
+
+<div class="card" data-view="avisos" id="rcard">
+  <h2 class="ch">Resumen diario</h2>
+  <div class="srow">
+    <div><div class="t" id="avres-l">Resumen de ayer a las 9:30</div><div class="d">Ml y tomas del día, comparación con los 7 días anteriores, intervalos y medicación.</div></div>
+    <button type="button" class="sw" id="avres" role="switch" aria-checked="false" aria-labelledby="avres-l"></button>
+  </div>
+  <div class="avdet" id="resdet" hidden>
+    <div class="note" id="resnext" style="text-align:left;margin:0"></div>
+    <button class="avbtn" type="button" id="pres">Enviar el resumen de ayer ahora</button>
+    <div class="note" id="rst" role="status" style="text-align:left;margin-top:8px"></div>
+  </div>
 </div>
 
 <div class="card" data-view="avisos" id="pcard">
   <h2 class="ch">Este móvil</h2>
-  <p class="sub">Cada móvil tiene que activar las notificaciones una vez.</p>
+  <p class="sub">Cada móvil tiene que activar las notificaciones una vez para recibir los avisos.</p>
   <div class="note" id="pst" role="status" style="text-align:left;margin:0 0 10px"></div>
   <button class="add" type="button" id="pbtn">Activar avisos en este móvil</button>
-  <button class="add" type="button" id="ptest" style="margin-top:10px;background:var(--bg);color:var(--ink);border:1px solid var(--line)">Enviar aviso de prueba</button>
-  <button class="add" type="button" id="pres" style="margin-top:10px;background:var(--bg);color:var(--ink);border:1px solid var(--line)">Enviar resumen de ayer ahora</button>
+  <button class="avbtn" type="button" id="ptest">Enviar aviso de prueba</button>
 </div>
 
 <div class="card" data-view="historial">
@@ -1143,7 +1192,7 @@ function localBackend(){
 }
 
 const SB_URL='https://sprugeomabcgzipewmun.supabase.co',SB_KEY='sb_publishable_h3ydo1wcBZm3TQs2mPDkrQ_Ela-Rv6e',LSM2='tomas-leche-meds-v1';
-const APP_V='v11';let sb=null,rt=null,rtT=null,lastSync=null;
+const APP_V='v12';let sb=null,rt=null,rtT=null,lastSync=null;
 let AJ={activo:false,minutos:10,avisar_pasada:false,resumen:true,next_at:null,next_label:null,last_ml:null},AJok=false,NEXT=null,lastPushed='';
 function syncNote(){const t=lastSync?lastSync.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit',second:'2-digit'}):'—';setNote('Sincronizado a las '+t+' · '+items.length+' tomas, '+meds.length+' dosis · '+APP_V,true)}
 function saveCache(){try{localStorage.setItem(LS,JSON.stringify(items));localStorage.setItem(LSM2,JSON.stringify(meds))}catch(e){}}
@@ -1153,7 +1202,7 @@ async function loadRemote(){
   items=a.map(r=>({id:r.id,d:r.d,h:r.h,q:r.q}));
   meds=b.map(r=>({id:r.id,type:'med',d:r.d,h:r.h,med:r.med}));
   try{const r=await sb.from('ajustes').select('*').eq('id',1).maybeSingle();if(!r.error){AJok=true;if(r.data)AJ=Object.assign(AJ,r.data)}else AJok=false}catch(e){AJok=false}
-  saveCache();lastSync=new Date();render();renderAvisos();if(backend&&backend.kind==='db')syncNote();
+  saveCache();lastSync=new Date();render();renderAvisos();if(backend&&backend.kind==='db'){syncNote();refreshPush()}
 }
 async function sbWrite(t,row){const r=await sb.from(t).upsert(row);if(r.error)throw r.error}
 async function sbDel(t,id){const r=await sb.from(t).delete().eq('id',id);if(r.error)throw r.error}
@@ -1181,7 +1230,7 @@ async function start(){
       await loadRemote();
     }
     backend=sbBackend();
-    syncNote();renderAvisos();pushNext();
+    syncNote();renderAvisos();pushNext();refreshPush();
     if(!rt){rt=sb.channel('cambios').on('postgres_changes',{event:'*',schema:'public'},()=>{clearTimeout(rtT);rtT=setTimeout(()=>{loadRemote().catch(()=>{})},400)}).subscribe()}
   }catch(e){
     console.error('Supabase',e);setNote(APP_V+' · Sin conexión: se muestra la última copia guardada. ('+((e&&(e.message||e.code))||e)+')',true);
@@ -1502,29 +1551,97 @@ function pushNext(){
   const row={id:1,next_at:NEXT?NEXT.iso:null,next_label:NEXT?NEXT.h:null,last_ml:NEXT?NEXT.ml:null};
   sb.from('ajustes').upsert(row).then(r=>{if(r.error){lastPushed=''}else{Object.assign(AJ,row);renderAvisos()}});
 }
+let PS=null,DEMO=null;
+const swSet=(id,on)=>$(id).setAttribute('aria-checked',on?'true':'false');
+function pill(id,cls,txt){const e=$(id);e.className='pill '+cls;e.textContent=txt}
+function avCtx(){
+  const okdb=!!(sb&&backend&&backend.kind==='db');
+  if(okdb)return{okdb:true,aj:AJ,ok:AJok,ps:PS};
+  if(!DEMO){const t=Math.floor((Date.now()+35*60000)/60000)*60000;DEMO={activo:true,minutos:10,avisar_pasada:false,resumen:true,resumen_for:null,next_at:new Date(t).toISOString(),next_label:hhmm(t),last_ml:90}}
+  return{okdb:false,aj:DEMO,ok:true,ps:{ok:true,standalone:true,perm:'granted',sub:true,n:1}};
+}
+function proximoResumen(aj){
+  const n=new Date(),min=n.getHours()*60+n.getMinutes(),hoy=n.getFullYear()+'-'+pad(n.getMonth()+1)+'-'+pad(n.getDate());
+  const enviado=aj.resumen_for===hoy;
+  if(!enviado&&min<570)return'Próximo envío: hoy a las 9:30.';
+  if(!enviado&&min<720)return'Se enviará en cuanto se revise, en menos de un minuto.';
+  return'Próximo envío: mañana a las 9:30.';
+}
 function renderAvisos(){
-  const st=$('avst'),okdb=!!(sb&&backend&&backend.kind==='db');
-  ['avon','avlate','avres'].forEach(i=>{$(i).disabled=!okdb});try{renderPush()}catch(e){}
-  document.querySelectorAll('#avmin button').forEach(b=>{b.disabled=!okdb});
-  if(!okdb){st.textContent='Los avisos solo funcionan en la app de GitHub Pages, con la sesión iniciada. Aquí es una vista previa.';return}
-  const on=$('avon');on.classList.toggle('on',!!AJ.activo);on.textContent=AJ.activo?'Avisos activados':'Avisos desactivados';
-  document.querySelectorAll('#avmin button').forEach(b=>b.classList.toggle('on',Number(b.dataset.m)===Number(AJ.minutos)));
-  $('avlate').classList.toggle('on',!!AJ.avisar_pasada);
-  $('avres').classList.toggle('on',!!AJ.resumen);
-  if(!AJok){st.textContent='Falta crear las tablas de avisos en Supabase (ejecuta el SQL de avisos).';return}
-  if(!AJ.activo){st.textContent='Los avisos están desactivados.';return}
-  st.textContent=AJ.next_at?'Próxima toma estimada: '+AJ.next_label+' · aviso a las '+hhmm(new Date(AJ.next_at).getTime()-Number(AJ.minutos)*60000):'Aún no hay una próxima toma estimada.';
+  const c=avCtx(),aj=c.aj,ps=c.ps,okdb=c.okdb;
+  $('avdemo').hidden=okdb;
+  const act=!!aj.activo,res=!!aj.resumen;
+  // estado de este móvil
+  let mp,mt,mcls;
+  if(!okdb){mp='Activo';mcls='on';mt='Ejemplo'}
+  else if(!ps){mp='…';mcls='off';mt='Comprobando…'}
+  else if(ps.sub&&ps.perm==='granted'){mp='Activo';mcls='on';mt='Recibe los avisos'}
+  else if(!ps.ok){mp='No disponible';mcls='warn';mt='Este navegador no admite avisos'}
+  else if(ps.perm==='denied'){mp='Bloqueado';mcls='warn';mt='Permiso denegado en el móvil'}
+  else{mp='Sin activar';mcls='warn';mt='Pulsa «Activar» más abajo'}
+  pill('ovm',mcls,mp);$('ovm-d').textContent=mt;
+  // estado de los avisos
+  pill('ovb',act?'on':'off',act?'Activo':'Inactivo');
+  $('ovb-d').textContent=act?(aj.minutos+' min antes de la toma'+(aj.avisar_pasada?' · y si pasa la hora':'')):'No se envían avisos';
+  pill('ovr',res?'on':'off',res?'Activo':'Inactivo');
+  $('ovr-d').textContent=res?'Cada día a las 9:30':'No se envía el resumen';
+  // aviso si algo activo no va a llegar
+  const w=$('avwarn');let wt='';
+  if(okdb&&!c.ok)wt='Faltan las tablas de avisos en Supabase. Ejecuta el SQL de avisos.';
+  else if(okdb&&ps&&(act||res)&&!(ps.sub&&ps.perm==='granted'))wt=ps.n===0?'Hay avisos activos, pero ningún móvil está registrado, así que no llegará nada. Actívalo en «Este móvil».':'Este móvil no recibirá los avisos hasta que lo actives en «Este móvil».'+(ps.n?' (Hay '+ps.n+' móvil'+(ps.n>1?'es':'')+' registrado'+(ps.n>1?'s':'')+'.)':'');
+  w.textContent=wt;w.hidden=!wt;
+  // aviso de biberón
+  swSet('avon',act);$('avon').disabled=!c.ok;
+  $('avdet').hidden=!act;
+  swSet('avlate',!!aj.avisar_pasada);$('avlate').disabled=!c.ok;
+  document.querySelectorAll('#avmin button').forEach(b=>{b.classList.toggle('on',Number(b.dataset.m)===Number(aj.minutos));b.disabled=!c.ok});
+  $('avex').textContent='Así llegará:\n🍼 Próxima toma en '+aj.minutos+' min ('+(aj.next_label||'23:39')+')'+(aj.last_ml?' · última: '+aj.last_ml+' ml':' · última: 90 ml');
+  const st=$('avst');
+  if(!c.ok)st.textContent='';
+  else if(!act)st.textContent='';
+  else st.textContent=aj.next_at?'Próxima toma estimada: '+aj.next_label+' · te aviso a las '+hhmm(new Date(aj.next_at).getTime()-Number(aj.minutos)*60000)+'.':'Aún no hay una próxima toma estimada. Se calcula al registrar una toma.';
+  // resumen diario
+  swSet('avres',res);$('avres').disabled=!c.ok;
+  $('resdet').hidden=!res;
+  let rn=proximoResumen(aj);if(aj.resumen_for){const d=new Date(aj.resumen_for+'T12:00:00');rn+=' Último envío: '+d.toLocaleDateString('es-ES',{day:'numeric',month:'short'})+'.'}
+  $('resnext').textContent=rn;
+  $('pres').disabled=!okdb;
+  // este móvil
+  renderPhone(c);
+}
+function renderPhone(c){
+  const st=$('pst'),b=$('pbtn'),t=$('ptest'),ps=c.ps;
+  if(!c.okdb){st.textContent='Ejemplo: aquí aparecería el estado de este móvil.';b.disabled=true;t.disabled=true;b.textContent='Desactivar en este móvil';return}
+  if(!ps){st.textContent='Comprobando…';b.disabled=true;t.disabled=true;return}
+  const dev=ps.n==null?'':' Móviles con avisos: '+ps.n+'.';
+  t.disabled=false;
+  if(!ps.ok){
+    st.textContent=(/iPhone|iPad/.test(navigator.userAgent)&&!ps.standalone)?'En iPhone hay que abrir Milky Track desde el icono de la pantalla de inicio (Compartir → Añadir a pantalla de inicio). Desde Safari no se pueden activar.'+dev:'Este navegador no admite notificaciones web.'+dev;
+    b.disabled=true;b.textContent='Activar avisos en este móvil';return;
+  }
+  if(ps.perm==='denied'){st.textContent='Las notificaciones están bloqueadas para Milky Track. Actívalas en Ajustes del móvil → Notificaciones → Milky Track.'+dev;b.disabled=true;return}
+  b.disabled=false;
+  if(ps.sub&&ps.perm==='granted'){st.textContent='✓ Este móvil recibe los avisos.'+dev;b.textContent='Desactivar en este móvil'}
+  else{st.textContent='Este móvil todavía no recibe avisos.'+dev;b.textContent='Activar avisos en este móvil'}
+}
+async function refreshPush(){
+  if(!(sb&&backend&&backend.kind==='db'))return;
+  try{PS=await pushInfo()}catch(e){}
+  renderAvisos();
 }
 async function saveAj(patch){
+  const c=avCtx();
+  if(!c.okdb){Object.assign(DEMO,patch);renderAvisos();return}
   if(!AJok){renderAvisos();return}
   const prev=Object.assign({},AJ);Object.assign(AJ,patch);renderAvisos();
   const r=await sb.from('ajustes').upsert(Object.assign({id:1},patch));
   if(r.error){AJ=prev;renderAvisos();$('avst').textContent='No se pudo guardar: '+r.error.message}
 }
-$('avon').onclick=()=>saveAj({activo:!AJ.activo});
-$('avlate').onclick=()=>saveAj({avisar_pasada:!AJ.avisar_pasada});
-$('avres').onclick=()=>saveAj({resumen:!AJ.resumen});
+$('avon').onclick=()=>saveAj({activo:!avCtx().aj.activo});
+$('avlate').onclick=()=>saveAj({avisar_pasada:!avCtx().aj.avisar_pasada});
+$('avres').onclick=()=>saveAj({resumen:!avCtx().aj.resumen});
 $('avmin').onclick=e=>{const b=e.target.closest('button');if(b)saveAj({minutos:Number(b.dataset.m)})};
+window.addEventListener('hashchange',()=>{if(location.hash==='#avisos')refreshPush()});
 
 // ---- Notificaciones web (Web Push) ----
 const PUSH_FN='enviar-push';
@@ -1542,22 +1659,6 @@ async function pushInfo(){
   if(o.ok){try{const reg=await navigator.serviceWorker.getRegistration();o.sub=!!(reg&&await reg.pushManager.getSubscription())}catch(e){}}
   try{const r=await sb.from('push_subs').select('endpoint',{count:'exact',head:true});if(!r.error)o.n=r.count}catch(e){}
   return o;
-}
-async function renderPush(){
-  const st=$('pst'),b=$('pbtn'),t=$('ptest'),rs=$('pres');
-  const okdb=!!(sb&&backend&&backend.kind==='db');
-  if(!okdb){st.textContent='Disponible solo en la app de GitHub Pages con la sesión iniciada.';b.disabled=true;t.disabled=true;rs.disabled=true;return}
-  rs.disabled=false;
-  const i=await pushInfo();
-  const dev=i.n==null?'':' Móviles con avisos activados: '+i.n+'.';
-  if(!i.ok){
-    st.textContent=(/iPhone|iPad/.test(navigator.userAgent)&&!i.standalone)?'En iPhone hay que abrir Milky Track desde el icono de la pantalla de inicio (Compartir → Añadir a pantalla de inicio). Desde Safari no se pueden activar.'+dev:'Este navegador no admite notificaciones web.'+dev;
-    b.disabled=true;t.disabled=false;b.textContent='Activar avisos en este móvil';return;
-  }
-  if(i.perm==='denied'){st.textContent='Las notificaciones están bloqueadas para Milky Track. Actívalas en Ajustes del móvil → Notificaciones → Milky Track.'+dev;b.disabled=true;t.disabled=false;return}
-  b.disabled=false;t.disabled=false;
-  if(i.sub&&i.perm==='granted'){st.textContent='✓ Avisos activados en este móvil.'+dev;b.textContent='Desactivar en este móvil'}
-  else{st.textContent='Los avisos no están activados en este móvil.'+dev;b.textContent='Activar avisos en este móvil'}
 }
 async function pushOn(){
   const perm=await Notification.requestPermission();
@@ -1581,10 +1682,10 @@ $('pbtn').onclick=async()=>{
     const reg=await navigator.serviceWorker.getRegistration();const has=reg&&await reg.pushManager.getSubscription();
     if(has&&Notification.permission==='granted')await pushOff();else await pushOn();
   }catch(e){st.textContent='No se pudo: '+(e&&e.message||e);b.disabled=false;return}
-  renderPush();
+  refreshPush();
 };
 $('pres').onclick=async()=>{
-  const b=$('pres'),st=$('pst');b.disabled=true;st.textContent='Enviando el resumen…';
+  const b=$('pres'),st=$('rst');b.disabled=true;st.textContent='Enviando el resumen…';
   try{
     const r=await fnCall({action:'resumen'});
     st.textContent=r.sent>0?'Resumen enviado a '+r.sent+' móvil'+(r.sent>1?'es':'')+'.':(r.devices?'No se pudo entregar el resumen.':'Ningún móvil tiene los avisos activados todavía.');
@@ -1592,7 +1693,7 @@ $('pres').onclick=async()=>{
   b.disabled=false;
 };
 $('ptest').onclick=async()=>{
-  const b=$('ptest'),st=$('pst');b.disabled=true;const prev=st.textContent;st.textContent='Enviando…';
+  const b=$('ptest'),st=$('pst');b.disabled=true;st.textContent='Enviando…';
   try{
     const r=await fnCall({action:'prueba'});
     st.textContent=r.sent>0?'Enviado a '+r.sent+' móvil'+(r.sent>1?'es':'')+'. Debería aparecer en unos segundos.':(r.devices?'No se pudo entregar el aviso (reintenta o vuelve a activar los avisos).':'Ningún móvil tiene los avisos activados todavía.');
