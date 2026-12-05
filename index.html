@@ -97,6 +97,13 @@ body[data-view="registro"] .card[data-view="registro"],body[data-view="estadisti
 @media (max-width:350px){.tabs a{font-size:.54rem;padding:4px 0;letter-spacing:-.01em}}
 main{padding-bottom:calc(var(--tabsh,86px) + 28px)}
 .page{display:none}
+.wbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:6;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px 6px;margin:0 0 12px;box-shadow:0 4px 14px rgba(0,0,0,.08)}
+.wtop{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.wtop b{font-size:.95rem}
+.wtop button{min-height:36px;padding:4px 12px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--acct);font:inherit;font-size:.8rem;font-weight:600;cursor:pointer}
+.wtop button:disabled{opacity:.45;cursor:default}
+.wbar input[type=range]{-webkit-appearance:auto;appearance:auto;width:100%;min-height:44px;margin:2px 0 0;padding:0;border:0;background:none;accent-color:var(--acc);touch-action:pan-y}
+.wsub{display:flex;justify-content:space-between;font-size:.75rem;color:var(--mut);margin:-4px 0 2px}
 body[data-view="config"] .top .tr{display:flex;align-items:center;gap:6px}
 .crow{display:flex;align-items:center;gap:6px;padding:10px 0;border-top:1px solid var(--line);flex-wrap:wrap}
 .crow:first-child{border-top:0}
@@ -288,6 +295,12 @@ html{overscroll-behavior-y:contain}
 <div class="ok" id="ok" role="status" hidden></div>
 
 <div class="page" id="stats" data-view="estadisticas" hidden>
+
+  <div class="wbar" id="wbar">
+    <div class="wtop"><b id="wlab">Últimos 7 días</b><button type="button" id="wnow" disabled>Ir a hoy</button></div>
+    <input type="range" id="wrng" min="0" max="0" value="0" step="1" aria-label="Viajar en el tiempo: desplaza los gráficos por día">
+    <div class="wsub"><span>← Antes</span><span id="wnote">Gráficos por día</span><span>Hoy →</span></div>
+  </div>
 
   <div class="card">
     <h2 class="ch">Resumen</h2>
@@ -706,6 +719,7 @@ function renderStrip(tk,ml,ty){
   $('stripnote').hidden=!bx.length;
 }
 function hhmm(c){const m=((c%1440)+1440)%1440;return pad(Math.floor(m/60))+':'+pad(m%60)}
+let WOFF=0;
 function renderStats(){
   const box=$('stats');
   if(!items.length){box.hidden=true;return}
@@ -717,6 +731,15 @@ function renderStats(){
   if(full.length<2)full=ks.filter(k=>k!==curK);
   if(!full.length)full=ks;
   const excl=full.length<ks.length;
+  const fkAll=full.slice().sort((a,b)=>a-b),kLast=fkAll[fkAll.length-1],kFirst=fkAll[0],maxOff=Math.max(0,kLast-kFirst-6);
+  if(WOFF>maxOff)WOFF=maxOff;if(WOFF<0)WOFF=0;
+  const wEnd=kLast-WOFF,wStart=wEnd-6,inWin=k=>k>=wStart&&k<=wEnd;
+  {
+    const dl=k=>{const d=new Date(k*864e5);return d.getUTCDate()+' '+['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'][d.getUTCMonth()]};
+    $('wlab').textContent=WOFF===0?'Últimos 7 días':dl(wStart)+' – '+dl(wEnd);
+    const r=$('wrng');r.max=maxOff;r.value=maxOff-WOFF;r.disabled=maxOff===0;$('wnow').disabled=WOFF===0;
+    $('wnote').textContent=maxOff===0?'Aún no hay más días':'Gráficos por día';
+  }
   const tot=k=>g[k].reduce((s,x)=>s+x.q,0);
   const nBot=full.reduce((s,k)=>s+g[k].filter(x=>!x.comp).length,0),nMl=full.reduce((s,k)=>s+tot(k),0);
   $('k1').textContent=(nBot/full.length).toFixed(1).replace('.',',');
@@ -725,10 +748,10 @@ function renderStats(){
 
   const tk=g[curK];
   renderStrip(tk,tk?tot(curK):0,null);
-  // Gráfico 1: evolución de la cantidad diaria (últimos 30 días)
+  // Gráfico 1: evolución de la cantidad diaria (ventana de 7 días)
   const W=360,H=220,L=36,R=12,T=14,B=26;
-  const s1=$('c1'),H1=290,B1=44,fk=full.slice().sort((a,b)=>a-b),kmax=fk[fk.length-1],kmin=Math.max(fk[0],kmax-29),vis=fk.filter(k=>k>=kmin);
-  const vals=vis.map(tot);
+  const s1=$('c1'),H1=290,B1=44,fk=full.slice().sort((a,b)=>a-b),kmax=wEnd,kx=WOFF===0&&g[curK]&&!fk.includes(curK)?Math.max(kmax,curK):kmax,kmin=kx-6,vis=fk.filter(k=>k>=kmin&&k<=kmax);
+  const vals=vis.map(tot);if(!vals.length)vals.push(0,100);
   let tm=null,tb0=0;
   if(vis.length>=3){
     const mx=vis.reduce((s,k)=>s+k,0)/vis.length,my=vals.reduce((s,v)=>s+v,0)/vis.length;
@@ -745,8 +768,7 @@ function renderStats(){
     s1.appendChild(el('line',{x1:L,x2:W-R,y1:y,y2:y,style:v%100===0?'stroke:var(--mut);stroke-width:1;opacity:.4':'stroke:var(--line);stroke-width:1'}));
     s1.appendChild(el('text',{x:L-6,y:y+3,'text-anchor':'end'},v));
   }
-  const kx=g[curK]&&!fk.includes(curK)?Math.max(kmax,curK):kmax;
-  const X=k=>kx===kmin?(L+W-R)/2:L+(W-L-R)*(k-kmin)/(kx-kmin),Y=v=>H1-B1-(H1-B1-T)*(v-y0)/(y1-y0);
+  const X=k=>kx===kmin?(L+W-R)/2:L+16+(W-L-R-32)*(k-kmin)/(kx-kmin),Y=v=>H1-B1-(H1-B1-T)*(v-y0)/(y1-y0);
   const avg=nMl/full.length;
   $('avgline').textContent='Media: '+Math.round(avg)+' ml/día · Fecha del día y, debajo en negrita, nº de tomas del día';
   $('trk').textContent=tm!=null?(tm>=0?'+':'−')+Math.abs(Math.round(tm))+' ml/día':'–';
@@ -756,14 +778,14 @@ function renderStats(){
     s1.appendChild(el('circle',{cx:X(k),cy:Y(tot(k)),r:3.5,style:'fill:var(--acc)'}));
     if(vis.length<=12)s1.appendChild(el('text',{x:X(k),y:Y(tot(k))-8,'text-anchor':'middle',style:'fill:var(--ink);font-weight:600'},tot(k)));
   }
-  const ip=g[curK]&&!fk.includes(curK)?tot(curK):null;
+  const ip=WOFF===0&&g[curK]&&!fk.includes(curK)?tot(curK):null;
   if(ip!=null){
     const py=Y(Math.min(Math.max(ip,y0),y1)),px=X(curK);
     if(vis.length){const lk=vis[vis.length-1];s1.appendChild(el('line',{x1:X(lk),y1:Y(tot(lk)),x2:px,y2:py,style:'stroke:var(--acc);stroke-width:2;stroke-dasharray:3 4;opacity:.6'}))}
     s1.appendChild(el('circle',{cx:px,cy:py,r:4,style:'fill:var(--card);stroke:var(--acc);stroke-width:2'}));
     s1.appendChild(el('text',{x:px,y:py-9,'text-anchor':'middle',style:'fill:var(--ink);font-weight:600'},ip));
   }
-  const ndays=kx-kmin+1,gapx=ndays>1?(W-L-R)/(ndays-1):99;
+  const ndays=kx-kmin+1,gapx=ndays>1?(W-L-R-32)/(ndays-1):99;
   for(let k=kmin;k<=kx;k++){
     const dt=new Date(k*864e5);
     s1.appendChild(el('text',{x:X(k),y:H1-24,'text-anchor':'middle',style:'font-size:8px'},(k===curK?'hoy':pad(dt.getUTCDate())+(gapx>=26?'/'+pad(dt.getUTCMonth()+1):''))));
@@ -890,7 +912,7 @@ function renderStats(){
     $('dk1s').textContent='Día · '+f1(sm(x=>x.dc))+' tomas · '+pd+'%';
     $('nk1').textContent=Math.round(sn2/nd)+' ml';
     $('nk1s').textContent='Noche · '+f1(sm(x=>x.nc))+' tomas · '+(100-pd)+'%';
-    const H4=250,B4=26,vd=dn.slice(-14),mx=Math.ceil(Math.max(...vd.map(x=>x.dm+x.nm))/100)*100,Y4=v=>H4-B4-(H4-B4-T)*v/mx,bw4=(W-L-R)/vd.length;
+    const H4=250,B4=26,vd=dn.filter(x=>inWin(x.k)),mx=Math.max(100,Math.ceil(Math.max(0,...vd.map(x=>x.dm+x.nm))/100)*100),Y4=v=>H4-B4-(H4-B4-T)*v/mx,bw4=(W-L-R)/vd.length;
     for(let v=0;v<=mx;v+=100){
       const y=Y4(v);
       s4.appendChild(el('line',{x1:L,x2:W-R,y1:y,y2:y,style:'stroke:var(--line);stroke-width:1'}));
@@ -917,18 +939,18 @@ function renderStats(){
       const key=dnum(bl[i].d)-(m<480?1:0);
       nights[key]=Math.max(nights[key]||0,gp2);
     }
-    const nk=bl.length?Object.keys(nights).map(Number).sort((a,b)=>a-b).filter(k=>k*1440+1260>=bl[0].t&&(k+1)*1440+480<=nowN).slice(-14):[];
+    const nk=bl.length?Object.keys(nights).map(Number).sort((a,b)=>a-b).filter(k=>k*1440+1260>=bl[0].t&&(k+1)*1440+480<=nowN):[];
     if(nk.length){
-      const vs=nk.map(k=>nights[k]),av=vs.reduce((s,v)=>s+v,0)/vs.length,mxn=Math.max(...vs),mi=vs.indexOf(mxn),dm2=new Date(nk[mi]*864e5);
+      const nk14=nk.slice(-14),vs=nk14.map(k=>nights[k]),av=vs.reduce((s,v)=>s+v,0)/vs.length,mxn=Math.max(...vs),mi=vs.indexOf(mxn),dm2=new Date(nk14[mi]*864e5);
       $('nl1').textContent=Math.floor(Math.round(av)/60)+' h '+pad(Math.round(av)%60)+' min';
       $('nl2').textContent=Math.floor(mxn/60)+' h '+pad(mxn%60)+' min';
       $('nl2s').textContent='la más larga (noche del '+pad(dm2.getUTCDate())+'/'+pad(dm2.getUTCMonth()+1)+')';
-      const H6=250,B6=26,top6=Math.max(120,Math.ceil(mxn/60)*60),Y6=v=>H6-B6-(H6-B6-T)*v/top6,bw6=(W-L-R)/nk.length;
+      const nkw=nk.filter(inWin),mxw=Math.max(0,...nkw.map(k=>nights[k])),H6=250,B6=26,top6=Math.max(120,Math.ceil(mxw/60)*60),Y6=v=>H6-B6-(H6-B6-T)*v/top6,bw6=(W-L-R)/Math.max(1,nkw.length);
       for(let v=0;v<=top6;v+=60){
         s6.appendChild(el('line',{x1:L,x2:W-R,y1:Y6(v),y2:Y6(v),style:'stroke:var(--line);stroke-width:1'}));
         s6.appendChild(el('text',{x:L-6,y:Y6(v)+3,'text-anchor':'end'},v===0?'0':(v/60)+'h'));
       }
-      nk.forEach((k,i)=>{
+      nkw.forEach((k,i)=>{
         const v=nights[k],x=L+i*bw6+bw6*0.15,cx=x+bw6*0.35,dd=new Date(k*864e5);
         s6.appendChild(el('rect',{x:x,y:Y6(v),width:bw6*0.7,height:Y6(0)-Y6(v),rx:3,style:'fill:var(--acc)'}));
         s6.appendChild(el('text',{x:cx,y:Y6(v)-4,'text-anchor':'middle',style:'fill:var(--ink);font-weight:600'},hm(v)));
@@ -940,7 +962,7 @@ function renderStats(){
   // Mapa de calor por horas (columnas desde las 23:00, como el día)
   {
     const s7=$('c7');s7.textContent='';
-    const hrs=ks.slice().sort((a,b)=>a-b).slice(-14),cw=(W-L-R)/24,ch=15,top7=20;
+    const hrs=ks.slice().sort((a,b)=>a-b).filter(k=>inWin(k)||(WOFF===0&&k===curK)),cw=(W-L-R)/24,ch=15,top7=20;
     const hcol=it=>Math.floor(((mins(it.h)-1380+1440)%1440)/60);
     s7.setAttribute('viewBox','0 0 '+W+' '+(top7+(hrs.length+1)*ch+14));
     for(let i=0;i<24;i+=3)s7.appendChild(el('text',{x:L+i*cw+cw/2,y:12,'text-anchor':'middle'},pad((23+i)%24)));
@@ -982,14 +1004,14 @@ function renderStats(){
       }
       $('rgcard').hidden=sc.length<3;
       if(sc.length>=3){
-        const avg=Math.round(sc.reduce((x,y)=>x+y.v,0)/sc.length),shown=sc.slice(-14);
+        const avg=Math.round(sc.reduce((x,y)=>x+y.v,0)/sc.length),shown=sc.filter(o=>inWin(o.k));
         rr.appendChild(el('circle',{cx:50,cy:50,r:42,fill:'none',style:'stroke:var(--line)','stroke-width':10}));
         rr.appendChild(el('circle',{cx:50,cy:50,r:42,fill:'none',style:'stroke:var(--acc)','stroke-width':10,'stroke-linecap':'round',transform:'rotate(-90 50 50)','stroke-dasharray':(2*Math.PI*42*avg/100)+' 999'}));
         rr.appendChild(el('text',{x:50,y:60,'text-anchor':'middle',style:'font-size:30px;font-weight:700;fill:var(--acct)'},avg));
         $('rgl').textContent=avg>=75?'Muy regular':avg>=55?'Bastante regular':avg>=35?'Regularidad media':'Poco regular';
         const n=sc.length,h=Math.min(7,Math.floor(n/2)),a1=sc.slice(0,h),a2=sc.slice(-h),m=a=>a.reduce((x,y)=>x+y.v,0)/a.length,df=Math.round(m(a2)-m(a1));
         $('rgt').textContent=df===0?'Sin cambios frente a los primeros días':(df>0?'▲ ':'▼ ')+Math.abs(df)+' pts frente a los primeros días';
-        const W=360,B=120,SC=.9,w=W/shown.length,bw=Math.min(w*.62,26);
+        const W=360,B=120,SC=.9,w=W/Math.max(1,shown.length),bw=Math.min(w*.62,26);
         [0,50,100].forEach(v=>rb.appendChild(el('line',{x1:0,x2:W,y1:B-v*SC,y2:B-v*SC,style:'stroke:var(--line)'})));
         shown.forEach((o,i)=>{
           const x=i*w+(w-bw)/2,hh=Math.max(2,o.v*SC),dd=new Date(o.k*864e5);
@@ -1246,7 +1268,7 @@ function localBackend(){
 }
 
 const SB_URL='https://sprugeomabcgzipewmun.supabase.co',SB_KEY='sb_publishable_h3ydo1wcBZm3TQs2mPDkrQ_Ela-Rv6e',LSM2='tomas-leche-meds-v1';
-const APP_V='v18';let sb=null,rt=null,rtT=null,lastSync=null;
+const APP_V='v19';let sb=null,rt=null,rtT=null,lastSync=null;
 let AJ={activo:false,minutos:10,avisar_pasada:false,resumen:true,meds_cfg:null,next_at:null,next_label:null,last_ml:null},AJok=false,NEXT=null,lastPushed='';
 function syncNote(){const t=lastSync?lastSync.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit',second:'2-digit'}):'—';setNote('Sincronizado a las '+t+' · '+items.length+' tomas, '+meds.length+' dosis · '+APP_V,true)}
 function saveCache(){try{localStorage.setItem(LS,JSON.stringify(items));localStorage.setItem(LSM2,JSON.stringify(meds))}catch(e){}}
@@ -1597,6 +1619,16 @@ $('rgo').addEventListener('click',async()=>{
     repMsg(c==='declined'?'Descarga cancelada.':c==='host_unavailable'?'Esta app no puede guardar archivos. Ábrela en un navegador o en un ordenador.':'No se ha podido generar el PDF. Inténtalo otra vez.',true);
   }finally{b0.textContent='Generar PDF';repSync()}
 });
+
+// ---------- Ventana de tiempo de los gráficos ----------
+{
+  let raf=0;
+  $('wrng').addEventListener('input',()=>{
+    WOFF=Math.max(0,Number($('wrng').max)-Number($('wrng').value));
+    if(!raf)raf=requestAnimationFrame(()=>{raf=0;try{renderStats()}catch(e){}});
+  });
+  $('wnow').onclick=()=>{WOFF=0;try{renderStats()}catch(e){}};
+}
 
 // ---------- Tema ----------
 function themePref(){let t='auto';try{const v=localStorage.getItem('mt_theme');if(v==='dark'||v==='light')t=v}catch(e){}return t}
