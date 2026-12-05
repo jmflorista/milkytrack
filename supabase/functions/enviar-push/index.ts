@@ -164,6 +164,22 @@ function prev_gaps(claves: number[], g: Record<number, Biberon[]>, dia: number, 
   return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null;
 }
 
+function ahoraMadrid() {
+  const p = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Europe/Madrid", year: "numeric", month: "2-digit", day: "2-digit",
+    hour: "2-digit", minute: "2-digit", hour12: false,
+  }).formatToParts(new Date());
+  const g = (t: string) => p.find((x) => x.type === t)!.value;
+  const h = g("hour") === "24" ? "00" : g("hour");
+  return { d: `${g("year")}-${g("month")}-${g("day")}`, h: `${h}:${g("minute")}` };
+}
+function fechaHora(body: Record<string, unknown>) {
+  const n = ahoraMadrid();
+  const d = /^\d{4}-\d\d-\d\d$/.test(String(body.fecha ?? "")) ? String(body.fecha) : n.d;
+  const h = /^\d\d:\d\d$/.test(String(body.hora ?? "")) ? String(body.hora) : n.h;
+  return { d, h };
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   try {
@@ -201,6 +217,34 @@ Deno.serve(async (req) => {
       const r = await construirResumen(dia);
       if (body.solo_texto) return json(r);
       return json({ ...(await enviarATodos(c, r)), resumen: r });
+    }
+    // Alta de una toma desde fuera de la app (Atajos de iOS): { action:"toma", ml:90, hora?:"HH:MM", fecha?:"AAAA-MM-DD" }
+    if (body.action === "toma") {
+      const q = Math.round(Number(body.ml));
+      if (!(q > 0 && q <= 1000)) return json({ error: "ml no válidos", msg: "Cantidad no válida" }, 400);
+      const { d, h } = fechaHora(body);
+      const dup = await admin.from("tomas").select("id").eq("d", d).eq("h", h).eq("q", q).limit(1);
+      if (dup.error) throw new Error("tomas: " + dup.error.message);
+      if ((dup.data ?? []).length) return json({ ok: true, duplicada: true, msg: `Ya estaba guardada: ${q} ml · ${h}` });
+      const id = "t" + Date.now();
+      const r = await admin.from("tomas").insert({ id, d, h, q });
+      if (r.error) throw new Error("tomas: " + r.error.message);
+      return json({ ok: true, id, msg: `Toma de ${q} ml guardada · ${h}` });
+    }
+    // Alta de una dosis de medicación: { action:"med", med:"deltius", hora?, fecha? }
+    if (body.action === "med") {
+      const lista = await leerMeds();
+      const m = lista.find((x) => x.k === String(body.med ?? ""));
+      if (!m) return json({ error: "medicación desconocida", msg: "Medicación desconocida", validas: lista.map((x) => x.k) }, 400);
+      const { d, h } = fechaHora(body);
+      const ya = await admin.from("meds").select("id,h").eq("d", d).eq("med", m.k);
+      if (ya.error) throw new Error("meds: " + ya.error.message);
+      if ((ya.data ?? []).some((x) => x.h === h)) return json({ ok: true, duplicada: true, msg: `Ya estaba guardada: ${m.n} · ${h}` });
+      const id = "m" + Date.now() + m.k;
+      const r = await admin.from("meds").insert({ id, d, h, med: m.k });
+      if (r.error) throw new Error("meds: " + r.error.message);
+      const n = (ya.data ?? []).length + 1;
+      return json({ ok: true, id, msg: `${m.n} guardado · ${h} (${n}/${m.t} hoy${n > m.t ? ", ojo: de más" : ""})` });
     }
     return json({ error: "acción desconocida" }, 400);
   } catch (e) {
