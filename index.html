@@ -85,7 +85,7 @@ button:active,.tabs a:active{transform:scale(.97)}
 .add{min-height:52px;border-radius:14px;font-size:1.05rem}
 .quick button{min-height:44px;font-size:1rem}
 .card[data-view]{display:none}
-body[data-view="registro"] .card[data-view="registro"],body[data-view="estadisticas"] .card[data-view="estadisticas"],body[data-view="medicacion"] .card[data-view="medicacion"],body[data-view="historial"] .card[data-view="historial"],body[data-view="informe"] .card[data-view="informe"],body[data-view="avisos"] .card[data-view="avisos"]{display:block}
+body[data-view="registro"] .card[data-view="registro"],body[data-view="estadisticas"] .card[data-view="estadisticas"],body[data-view="medicacion"] .card[data-view="medicacion"],body[data-view="historial"] .card[data-view="historial"],body[data-view="informe"] .card[data-view="informe"],body[data-view="avisos"] .card[data-view="avisos"],body[data-view="config"] .card[data-view="config"]{display:block}
 .tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;background:var(--card);border-top:1px solid var(--line);padding:6px max(4px,env(safe-area-inset-right,0px)) calc(8px + max(env(safe-area-inset-bottom,0px),16px)) max(4px,env(safe-area-inset-left,0px))}
 .tabs a{flex:1;min-width:0;text-align:center;text-decoration:none;color:var(--mut);font-size:.68rem;line-height:1.2;padding:4px 2px;border-radius:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tabs a span{display:block;font-size:1.35rem;line-height:1.15}
@@ -94,6 +94,19 @@ body[data-view="registro"] .card[data-view="registro"],body[data-view="estadisti
 @media (max-width:350px){.tabs a{font-size:.54rem;padding:4px 0;letter-spacing:-.01em}}
 main{padding-bottom:calc(var(--tabsh,86px) + 28px)}
 .page{display:none}
+.top .gear{font-size:1.25rem;line-height:1;text-decoration:none;color:var(--mut);padding:6px 8px;margin:-6px -6px -6px 6px;border-radius:10px}
+body[data-view="config"] .top .gear{color:var(--acct)}
+.top .tr{display:flex;align-items:center;gap:6px}
+.crow{display:flex;align-items:center;gap:8px;padding:10px 0;border-top:1px solid var(--line);flex-wrap:wrap}
+.crow:first-child{border-top:0}
+.crow input[type=text]{flex:1 1 140px;min-width:0;font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.cstep{display:flex;align-items:center;gap:6px}
+.cstep button{width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:1.1rem;cursor:pointer;padding:0}
+.cstep b{min-width:64px;text-align:center;font-size:.85rem}
+.cdel{border:0;background:none;color:var(--mut);font:inherit;font-size:.85rem;cursor:pointer;padding:8px}
+.cst{font-size:.8rem;color:var(--mut);margin-top:10px;min-height:1em}
+.cst.err{color:#d9534f}
+.cback{display:inline-block;margin:0 0 10px;font-size:.85rem;color:var(--acct);text-decoration:none}
 body[data-view="estadisticas"] .page[data-view="estadisticas"],body[data-view="medicacion"] .page[data-view="medicacion"]{display:block}
 .ch{font-size:1.05rem;font-weight:700;line-height:1.25;margin:0 0 2px;color:var(--ink)}
 .sub{font-size:.8rem;line-height:1.35;color:var(--mut);margin:0 0 14px}
@@ -240,7 +253,7 @@ html{overscroll-behavior-y:contain}
 <label for="lpw">Contraseña</label><input id="lpw" type="password" autocomplete="current-password" required>
 <div id="lmsg"></div><button class="add" type="submit" id="lgo">Entrar</button></form></div>
 <main>
-<div class="top"><h1>🍼 Milky Track</h1><span id="tdate"></span></div>
+<div class="top"><h1>🍼 Milky Track</h1><div class="tr"><span id="tdate"></span><a class="gear" href="#config" id="cfgb" aria-label="Configuración" title="Configuración">⚙︎</a></div></div>
 
 <div class="card" id="homecard" data-view="registro">
   <div id="next" hidden>
@@ -268,10 +281,7 @@ html{overscroll-behavior-y:contain}
   <div class="qchips" id="quick2" style="margin-top:-6px"></div>
   <div class="hint" id="qhint"></div>
   <div class="lab" style="margin-bottom:8px">Medicación</div>
-  <div class="meds" style="margin-top:0">
-    <label class="chk"><input type="checkbox" id="m_del"><span>Deltius <small id="ms_deltius"></small></span></label>
-    <label class="chk"><input type="checkbox" id="m_aero"><span>AERO Net <small id="ms_aeronet"></small></span></label>
-  </div>
+  <div class="meds" id="medchecks" style="margin-top:0"></div>
   <button class="add" id="add">Guardar biberón</button>
 </div>
 <div class="ok" id="ok" role="status" hidden></div>
@@ -390,20 +400,8 @@ html{overscroll-behavior-y:contain}
 
 <div class="page" id="medcard" data-view="medicacion">
 
-  <div class="card">
-    <h2 class="ch">Deltius</h2>
-    <p class="sub">1 toma diaria</p>
-    <div class="next" id="mdel"></div>
-    <div class="gridwrap" id="cm1"></div>
-  </div>
-
-  <div class="card">
-    <h2 class="ch">AERO Net</h2>
-    <p class="sub">2 tomas diarias</p>
-    <div class="next" id="maero"></div>
-    <div class="gridwrap" id="cm2"></div>
-    <div class="note" style="text-align:left">Cada fila es un día (el más reciente arriba). Verde = dosis dada, con su hora; rojo = dosis que faltó; amarillo = dosis de más; «·» = pendiente de hoy. Se cuenta por día natural.</div>
-  </div>
+  <div id="medcards"></div>
+  <div class="note" style="text-align:left;margin:0 2px 12px">Cada fila es un día (el más reciente arriba). Verde = dosis dada, con su hora; rojo = dosis que faltó; amarillo = dosis de más; «·» = pendiente de hoy. Se cuenta por día natural. La lista de medicinas se cambia en ⚙︎ Configuración.</div>
 
   <div class="card">
     <h2 class="ch">Últimos registros</h2>
@@ -434,6 +432,18 @@ html{overscroll-behavior-y:contain}
 <div class="card" data-view="informe">
   <h2 class="ch">Qué incluye el PDF</h2>
   <p class="sub" style="margin:0">Resumen con medias, gráficos de leche por día y por franja, detalle día a día (biberones, ml, intervalos y regularidad), medicación con su cumplimiento y el listado completo de tomas del periodo.</p>
+</div>
+
+<div class="card" data-view="config" id="cfgcard">
+  <a class="cback" href="#registro">← Volver</a>
+  <h2 class="ch">Configuración</h2>
+  <p class="sub">Aspectos variables de la app. Se guardan en tu cuenta y se ven igual en todos los móviles.</p>
+  <div class="lab" style="margin-bottom:4px">Medicación</div>
+  <p class="sub" style="margin-bottom:6px">Es la que aparece en Registro, en la pestaña Medicación, en el Informe y en el resumen diario.</p>
+  <div id="cfglist"></div>
+  <button class="avbtn" id="cfgadd" type="button">+ Añadir medicación</button>
+  <div class="cst" id="cfgst"></div>
+  <p class="sub" style="margin-top:10px">Quitar una medicina no borra sus registros anteriores; solo deja de ofrecerse al registrar.</p>
 </div>
 
 <div class="card" data-view="avisos" id="avcard">
@@ -547,7 +557,7 @@ function renderHome(){
   const td=nowParts().d;
   for(const m of MEDS){
     const n=meds.filter(r=>r.med===m.k&&r.d===td).length;
-    $('ms_'+m.k).textContent=(m.t===1?'(1 toma diaria)':'(2 tomas diarias)')+' · hoy '+n+'/'+m.t;
+    $('ms_'+m.k).textContent='('+tomasTxt(m.t)+') · hoy '+n+'/'+m.t;
   }
   renderBtn();
 }
@@ -1080,7 +1090,44 @@ function renderStats(){
 }
 
 // ---------- Medicación ----------
-const MEDS=[{k:'deltius',n:'Deltius',t:1,cb:'m_del',box:'mdel',svg:'cm1'},{k:'aeronet',n:'AERO Net',t:2,cb:'m_aero',box:'maero',svg:'cm2'}];
+const MEDS_DEF=[{k:'deltius',n:'Deltius',t:1},{k:'aeronet',n:'AERO Net',t:2}],LSMC='mt_meds_cfg';
+let MEDS=[];
+const tomasTxt=t=>t===1?'1 toma diaria':t+' tomas diarias';
+function normMeds(a){
+  if(!Array.isArray(a))return null;
+  const out=[],seen=new Set();
+  for(const x of a){
+    if(!x||typeof x.k!=='string'||!/^[a-z0-9_]{1,40}$/.test(x.k)||seen.has(x.k))continue;
+    const n=String(x.n==null?'':x.n).trim().slice(0,40),t=Math.round(Number(x.t));
+    if(!n||!(t>=1&&t<=6))continue;
+    seen.add(x.k);out.push({k:x.k,n,t});
+  }
+  return out;
+}
+function setMeds(a){MEDS=(a||MEDS_DEF).map(m=>({k:m.k,n:m.n,t:m.t,cb:'m_'+m.k,box:'mbox_'+m.k,svg:'msvg_'+m.k}))}
+function loadMedsLocal(){let c=null;try{c=normMeds(JSON.parse(localStorage.getItem(LSMC)))}catch(e){}setMeds(c)}
+loadMedsLocal();
+function buildMedUI(){
+  const was=new Set(MEDS.filter(m=>$(m.cb)&&$(m.cb).checked).map(m=>m.k));
+  const mc=$('medchecks');mc.textContent='';
+  if(!MEDS.length){const e=document.createElement('div');e.className='hint';e.textContent='No hay medicación configurada (⚙︎ Configuración).';mc.appendChild(e)}
+  for(const m of MEDS){
+    const l=document.createElement('label'),i=document.createElement('input'),sp=document.createElement('span'),sm=document.createElement('small');
+    l.className='chk';i.type='checkbox';i.id=m.cb;i.checked=was.has(m.k);sm.id='ms_'+m.k;
+    sp.appendChild(document.createTextNode(m.n+' '));sp.appendChild(sm);l.append(i,sp);mc.appendChild(l);
+  }
+  const cs=$('medcards');cs.textContent='';
+  for(const m of MEDS){
+    const c=document.createElement('div'),h=document.createElement('h2'),p=document.createElement('p'),b=document.createElement('div'),g=document.createElement('div');
+    c.className='card';h.className='ch';h.textContent=m.n;p.className='sub';p.textContent=tomasTxt(m.t);
+    b.className='next';b.id=m.box;g.className='gridwrap';g.id=m.svg;c.append(h,p,b,g);cs.appendChild(c);
+  }
+}
+function applyMeds(list){
+  setMeds(list);
+  try{localStorage.setItem(LSMC,JSON.stringify(MEDS.map(m=>({k:m.k,n:m.n,t:m.t}))))}catch(e){}
+  buildMedUI();renderBtn();render();renderConfig();
+}
 const durTxt=m=>{m=Math.round(Math.abs(m));return m>=60?Math.floor(m/60)+' h '+pad(m%60)+' min':m+' min'};
 const hhmmTxt=m=>{m=Math.round(m);return pad(Math.floor(m/60))+':'+pad(m%60)};
 function renderMeds(){
@@ -1188,8 +1235,8 @@ function localBackend(){
 }
 
 const SB_URL='https://sprugeomabcgzipewmun.supabase.co',SB_KEY='sb_publishable_h3ydo1wcBZm3TQs2mPDkrQ_Ela-Rv6e',LSM2='tomas-leche-meds-v1';
-const APP_V='v13';let sb=null,rt=null,rtT=null,lastSync=null;
-let AJ={activo:false,minutos:10,avisar_pasada:false,resumen:true,next_at:null,next_label:null,last_ml:null},AJok=false,NEXT=null,lastPushed='';
+const APP_V='v14';let sb=null,rt=null,rtT=null,lastSync=null;
+let AJ={activo:false,minutos:10,avisar_pasada:false,resumen:true,meds_cfg:null,next_at:null,next_label:null,last_ml:null},AJok=false,NEXT=null,lastPushed='';
 function syncNote(){const t=lastSync?lastSync.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit',second:'2-digit'}):'—';setNote('Sincronizado a las '+t+' · '+items.length+' tomas, '+meds.length+' dosis · '+APP_V,true)}
 function saveCache(){try{localStorage.setItem(LS,JSON.stringify(items));localStorage.setItem(LSM2,JSON.stringify(meds))}catch(e){}}
 async function fetchAll(t){let out=[],from=0;for(;;){const r=await sb.from(t).select('*').order('id').range(from,from+999);if(r.error)throw r.error;out=out.concat(r.data);if(r.data.length<1000)break;from+=1000}return out}
@@ -1197,7 +1244,7 @@ async function loadRemote(){
   const [a,b]=await Promise.all([fetchAll('tomas'),fetchAll('meds')]);
   items=a.map(r=>({id:r.id,d:r.d,h:r.h,q:r.q}));
   meds=b.map(r=>({id:r.id,type:'med',d:r.d,h:r.h,med:r.med}));
-  try{const r=await sb.from('ajustes').select('*').eq('id',1).maybeSingle();if(!r.error){AJok=true;if(r.data)AJ=Object.assign(AJ,r.data)}else AJok=false}catch(e){AJok=false}
+  try{const r=await sb.from('ajustes').select('*').eq('id',1).maybeSingle();if(!r.error){AJok=true;if(r.data){AJ=Object.assign(AJ,r.data);const mc=normMeds(AJ.meds_cfg);if(mc&&JSON.stringify(mc)!==JSON.stringify(MEDS.map(m=>({k:m.k,n:m.n,t:m.t})))){setMeds(mc);try{localStorage.setItem(LSMC,JSON.stringify(mc))}catch(e){}buildMedUI();renderConfig()}}}else AJok=false}catch(e){AJok=false}
   saveCache();lastSync=new Date();render();renderAvisos();if(backend&&backend.kind==='db'){syncNote();refreshPush()}
 }
 async function sbWrite(t,row){const r=await sb.from(t).upsert(row);if(r.error)throw r.error}
@@ -1283,7 +1330,7 @@ $('add').onclick=async()=>{
   btn.disabled=false;
 };
 $('dfilter').onclick=e=>{const b=e.target.closest('button');if(!b)return;hfilter=b.dataset.f;renderData()};
-const VIEWS=['registro','estadisticas','medicacion','historial','informe','avisos'];
+const VIEWS=['registro','estadisticas','medicacion','historial','informe','avisos','config'];
 function setView(){
   const h=(location.hash||'').replace('#',''),v=VIEWS.includes(h)?h:'registro';
   document.body.dataset.view=v;
@@ -1292,7 +1339,7 @@ function setView(){
 }
 window.addEventListener('hashchange',setView);
 setInterval(()=>{try{renderStats()}catch(e){}try{renderMeds()}catch(e){}try{renderHome()}catch(e){}},60000);
-MEDS.forEach(m=>$(m.cb).addEventListener('change',renderBtn));
+$('medchecks').addEventListener('change',renderBtn);
 
 // Tiempo hasta la siguiente toma según los ml
 function renderMlGap(){
@@ -1359,7 +1406,7 @@ $('bkfile').addEventListener('change',async()=>{
     if(f.size>5e6)throw new Error('big');
     const j=JSON.parse(await f.text());
     if(!j||j.app!=='milky-track'||!Array.isArray(j.items)||!Array.isArray(j.meds))throw new Error('fmt');
-    const okD=/^\d{4}-\d\d-\d\d$/,okH=/^\d\d:\d\d$/,keys=MEDS.map(m=>m.k);
+    const okD=/^\d{4}-\d\d-\d\d$/,okH=/^\d\d:\d\d$/,keys=null;
     const have=new Set(items.map(x=>x.id).concat(meds.map(x=>x.id))),seenI=new Set(items.map(x=>x.d+'|'+x.h+'|'+x.q)),seenM=new Set(meds.map(x=>x.d+'|'+x.h+'|'+x.med));
     let ni=0,nm=0,skip=0,bad=0;
     for(const x of j.items){
@@ -1369,7 +1416,7 @@ $('bkfile').addEventListener('change',async()=>{
       await backend.put(x.id,{d:x.d,h:x.h,q:Number(x.q)});have.add(x.id);seenI.add(k);ni++;
     }
     for(const x of j.meds){
-      if(!x||typeof x.id!=='string'||!okD.test(x.d)||!okH.test(x.h)||!keys.includes(x.med)){bad++;continue}
+      if(!x||typeof x.id!=='string'||!okD.test(x.d)||!okH.test(x.h)||!/^[a-z0-9_]{1,40}$/.test(String(x.med))){bad++;continue}
       const k=x.d+'|'+x.h+'|'+x.med;
       if(have.has(x.id)||seenM.has(k)){skip++;continue}
       await backend.putMed(x.id,{d:x.d,h:x.h,med:x.med});have.add(x.id);seenM.add(k);nm++;
@@ -1422,9 +1469,9 @@ function repCalc(a,b){
   const mfirst=meds.length?Math.min(...meds.map(m=>dnum(m.d))):null,today=repToday(),mdays=[];
   for(let k=a;k<=b;k++){
     const d=iso(k),list=mr.filter(m=>m.d===d);
-    mdays.push({k,del:list.filter(m=>m.med==='deltius').map(m=>m.h),aero:list.filter(m=>m.med==='aeronet').map(m=>m.h),count:mfirst!=null&&k>=mfirst&&k<today});
+    mdays.push({k,by:Object.fromEntries(MEDS.map(m=>[m.k,list.filter(x=>x.med===m.k).map(x=>x.h)])),count:mfirst!=null&&k>=mfirst&&k<today});
   }
-  const cmp={};for(const m of MEDS){let got=0,exp=0;for(const d of mdays)if(d.count){exp+=m.t;got+=Math.min(m.t,(m.k==='deltius'?d.del:d.aero).length)}cmp[m.k]={got,exp}}
+  const cmp={};for(const m of MEDS){let got=0,exp=0;for(const d of mdays)if(d.count){exp+=m.t;got+=Math.min(m.t,(d.by[m.k]||[]).length)}cmp[m.k]={got,exp}}
   return{a,b,days,fd,nDays:days.length,nFull:fd.length,nB:nbAll,ml:totAll,
     avgMl:nU?use.reduce((s,d)=>s+d.ml,0)/nU:null,avgN:nU?use.reduce((s,d)=>s+d.n,0)/nU:null,
     perToma:use.reduce((s,d)=>s+d.n,0)?use.reduce((s,d)=>s+d.ml,0)/use.reduce((s,d)=>s+d.n,0):null,
@@ -1485,10 +1532,13 @@ function repBuild(r){
   note('* Día incompleto: no cuenta en las medias.',7.5);
   // Medicación
   h2('Medicación');
-  const med=MEDS.map(m=>{const c=r.cmp[m.k];return m.n+' ('+(m.t===1?'1 toma al día':'2 tomas al día')+'): '+(c.exp?c.got+' de '+c.exp+' dosis ('+Math.round(100*c.got/c.exp)+'%)':'sin datos de cumplimiento')}).join('   |   ');
-  note(med,8.5);
-  table([{h:'Día',w:30},{h:'Deltius',w:60},{h:'AERO Net',w:90}],
-    r.mdays.map(d=>[dmy(d.k),d.del.length?d.del.join(', '):'-',(d.aero.length?d.aero.join(', '):'-')+((d.count&&d.aero.length<2)?'  (falta '+(2-d.aero.length)+')':'')]));
+  if(MEDS.length){
+    const med=MEDS.map(m=>{const c=r.cmp[m.k];return m.n+' ('+(m.t===1?'1 toma al día':m.t+' tomas al día')+'): '+(c.exp?c.got+' de '+c.exp+' dosis ('+Math.round(100*c.got/c.exp)+'%)':'sin datos de cumplimiento')}).join('   |   ');
+    note(med,8.5);
+    const cw=Math.floor(150/MEDS.length);
+    table([{h:'Día',w:30},...MEDS.map(m=>({h:m.n,w:cw}))],
+      r.mdays.map(d=>[dmy(d.k),...MEDS.map(m=>{const a=d.by[m.k]||[];return (a.length?a.join(', '):'-')+((d.count&&a.length<m.t)?'  (falta '+(m.t-a.length)+')':'')})]));
+  }else note('Sin medicación configurada.',8.5);
   note('El cumplimiento cuenta los días naturales desde el primer registro de medicación hasta ayer. El texto "(falta N)" avisa de dosis sin registrar.',7.5);
   // Registro de tomas
   h2('Registro de tomas');
@@ -1536,6 +1586,57 @@ $('rgo').addEventListener('click',async()=>{
     repMsg(c==='declined'?'Descarga cancelada.':c==='host_unavailable'?'Esta app no puede guardar archivos. Ábrela en un navegador o en un ordenador.':'No se ha podido generar el PDF. Inténtalo otra vez.',true);
   }finally{b0.textContent='Generar PDF';repSync()}
 });
+
+// ---------- Configuración ----------
+let cfgT=null;
+function cfgMsg(t,err){const e=$('cfgst');e.textContent=t||'';e.className='cst'+(err?' err':'')}
+async function cfgSave(list){
+  const prev=MEDS.map(m=>({k:m.k,n:m.n,t:m.t})),clean=normMeds(list);
+  if(!clean)return;
+  applyMeds(clean);
+  if(sb&&backend&&backend.kind==='db'&&AJok){
+    const r=await sb.from('ajustes').upsert({id:1,meds_cfg:clean});
+    if(r.error){
+      if(/meds_cfg/.test(r.error.message||''))cfgMsg('Guardado solo en este móvil: falta ejecutar el SQL de Configuración en Supabase.',true);
+      else{applyMeds(prev);cfgMsg('No se pudo guardar: '+r.error.message,true)}
+      return;
+    }
+    AJ.meds_cfg=clean;cfgMsg('Guardado en tu cuenta ✓');
+  }else cfgMsg(sb?'Guardado solo en este móvil.':'Guardado en este navegador ✓');
+  clearTimeout(cfgT);cfgT=setTimeout(()=>{if(!/error|falta/i.test($('cfgst').className))cfgMsg('')},4000);
+}
+const medsCur=()=>MEDS.map(m=>({k:m.k,n:m.n,t:m.t}));
+function medKey(n){
+  let b=n.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'_').replace(/^_+|_+$/g,'').slice(0,30)||'med',k=b,i=2;
+  while(MEDS.some(m=>m.k===k))k=b+'_'+i++;
+  return k;
+}
+function renderConfig(){
+  const box=$('cfglist');if(!box)return;box.textContent='';
+  if(!MEDS.length){const e=document.createElement('div');e.className='hint';e.textContent='No hay ninguna medicación. Añade la primera.';box.appendChild(e)}
+  MEDS.forEach(m=>{
+    const row=document.createElement('div'),inp=document.createElement('input'),st=document.createElement('div'),mn=document.createElement('button'),v=document.createElement('b'),pl=document.createElement('button'),del=document.createElement('button');
+    row.className='crow';inp.type='text';inp.value=m.n;inp.maxLength=40;inp.setAttribute('aria-label','Nombre de la medicación');
+    inp.onchange=()=>{const n=inp.value.trim();if(!n){inp.value=m.n;return}if(n!==m.n)cfgSave(medsCur().map(x=>x.k===m.k?{...x,n}:x))};
+    st.className='cstep';mn.type='button';mn.textContent='−';mn.setAttribute('aria-label','Menos dosis');pl.type='button';pl.textContent='+';pl.setAttribute('aria-label','Más dosis');
+    v.textContent=m.t+(m.t===1?' al día':' al día');
+    mn.disabled=m.t<=1;pl.disabled=m.t>=6;
+    mn.onclick=()=>cfgSave(medsCur().map(x=>x.k===m.k?{...x,t:x.t-1}:x));
+    pl.onclick=()=>cfgSave(medsCur().map(x=>x.k===m.k?{...x,t:x.t+1}:x));
+    st.append(mn,v,pl);
+    del.type='button';del.className='cdel';del.textContent='Quitar';
+    del.onclick=()=>{
+      if(del.dataset.arm!=='1'){del.dataset.arm='1';del.textContent='¿Quitar?';del.style.color='var(--acc)';del.style.fontWeight='600';setTimeout(()=>{if(del.isConnected){del.dataset.arm='';del.textContent='Quitar';del.style.color='';del.style.fontWeight=''}},3000);return}
+      cfgSave(medsCur().filter(x=>x.k!==m.k));
+    };
+    row.append(inp,st,del);box.appendChild(row);
+  });
+}
+$('cfgadd').onclick=()=>{
+  const n='Nueva medicación';
+  cfgSave(medsCur().concat([{k:medKey(n),n,t:1}])).then(()=>{const ins=$('cfglist').querySelectorAll('input[type=text]');const l=ins[ins.length-1];if(l){l.focus();l.select()}});
+};
+buildMedUI();renderConfig();
 
 // ---------- Avisos ----------
 function hhmm(d){return new Date(d).toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'})}

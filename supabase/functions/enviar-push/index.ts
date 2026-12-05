@@ -63,7 +63,18 @@ async function enviarATodos(c: { vapid_public: string; vapid_private: string },
 }
 
 // ---------- Resumen del día anterior (mismas reglas que la app) ----------
-const MEDS = [{ k: "deltius", n: "Deltius", t: 1 }, { k: "aeronet", n: "AERO Net", t: 2 }];
+const MEDS_DEF = [{ k: "deltius", n: "Deltius", t: 1 }, { k: "aeronet", n: "AERO Net", t: 2 }];
+async function leerMeds() {
+  try {
+    const r = await admin.from("ajustes").select("meds_cfg").eq("id", 1).maybeSingle();
+    const c = (r.data as { meds_cfg?: unknown } | null)?.meds_cfg;
+    if (Array.isArray(c)) {
+      return c.filter((x) => x && typeof x.k === "string" && typeof x.n === "string" && Number(x.t) >= 1)
+        .map((x) => ({ k: x.k as string, n: x.n as string, t: Math.round(Number(x.t)) }));
+    }
+  } catch (_) { /* usa la lista por defecto */ }
+  return MEDS_DEF;
+}
 const pad = (n: number) => String(n).padStart(2, "0");
 const mins = (h: string) => { const p = h.split(":").map(Number); return p[0] * 60 + p[1]; };
 const dnum = (d: string) => { const p = d.split("-").map(Number); return Date.UTC(p[0], p[1] - 1, p[2]) / 864e5; };
@@ -103,6 +114,7 @@ async function todo(tabla: string) {
 async function construirResumen(dia: number) {
   const tomas = (await todo("tomas")) as unknown as Toma[];
   const medsDb = (await todo("meds")) as unknown as { d: string; med: string }[];
+  const MEDS = await leerMeds();
   const g: Record<number, Biberon[]> = {};
   for (const b of biberones(tomas)) (g[Math.floor((b.t + 60) / 1440)] ??= []).push(b);
   const claves = Object.keys(g).map(Number).sort((a, b) => a - b);
@@ -143,7 +155,7 @@ async function construirResumen(dia: number) {
     if (n < m.t) falta = true;
     parts.push(`${m.n} ${n}/${m.t}`);
   }
-  lineas.push(`💊 ${parts.join(" · ")}${falta ? " ⚠️" : ""}`);
+  if (parts.length) lineas.push(`💊 ${parts.join(" · ")}${falta ? " ⚠️" : ""}`);
   return { title: `Resumen del ${etiqueta}`, body: lineas.join("\n"), tag: "resumen-" + ds };
 }
 function prev_gaps(claves: number[], g: Record<number, Biberon[]>, dia: number, primero: number,
