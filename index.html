@@ -50,7 +50,7 @@ svg text{fill:var(--mut);font-size:10px;font-family:inherit}
 .next span{display:block;margin-top:2px;font-weight:600;color:var(--acct)}
 .next small{display:block;margin-top:4px;color:var(--mut);font-size:.75rem}
 .gridwrap{overflow-x:auto}
-table.g{width:100%;min-width:320px;border-collapse:collapse;font-size:.72rem;text-align:center}
+table.g{width:100%;min-width:320px;border-collapse:collapse;font-size:.75rem;text-align:center}
 table.g th{font-weight:500;color:var(--mut);padding:4px 1px;font-size:.62rem}
 table.g td{padding:6px 1px;border-top:1px solid var(--line)}
 table.g td.d{text-align:left;white-space:nowrap;font-weight:600;padding-left:2px}
@@ -99,10 +99,10 @@ body[data-view="config"] .top .tr{display:flex;align-items:center;gap:6px}
 .crow:first-child{border-top:0}
 .crow input[type=text]{flex:1 1 90px;min-width:0;font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
 .cstep{display:flex;align-items:center;gap:6px}
-.cstep button{width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:1.1rem;cursor:pointer;padding:0}
+.cstep button{width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:1.1rem;cursor:pointer;padding:0}
 .cstep b{min-width:56px;text-align:center;font-size:.85rem}
-.cdel{border:0;background:none;color:var(--mut);font:inherit;font-size:.8rem;cursor:pointer;padding:8px 4px}
-.cst{font-size:.8rem;color:var(--mut);margin-top:10px;min-height:1em}
+.cdel{border:0;background:none;color:var(--mut);font:inherit;font-size:.8rem;cursor:pointer;padding:8px 4px;min-height:44px}
+.cst{font-size:.8rem;color:var(--mut);margin-top:10px;min-height:0}.cst:empty{display:none}
 .cst.err{color:#d9534f}
 .cback{display:inline-block;margin:0 0 10px;font-size:.85rem;color:var(--acct);text-decoration:none}
 body[data-view="estadisticas"] .page[data-view="estadisticas"],body[data-view="medicacion"] .page[data-view="medicacion"]{display:block}
@@ -136,16 +136,16 @@ table.dt button{background:none;border:0;color:var(--mut);font-size:1.1rem;paddi
 .rghero{display:flex;align-items:center;gap:16px;margin:4px 0 8px}
 .rghero svg{width:96px!important;height:96px!important;flex:none}
 .rghero b{display:block;font-size:1.1rem}
-.rghero span{display:block;font-size:.82rem;color:var(--mut)}
+.rghero span{display:block;font-size:.8rem;color:var(--mut)}
 .mgt{width:100%;border-collapse:collapse}
 .mgt th{font-size:.7rem;letter-spacing:.04em;text-transform:uppercase;color:var(--mut);font-weight:600;text-align:left;padding:0 0 8px}
 .mgt th.r,.mgt td.r{text-align:right}
 .mgt th:last-child,.mgt td:last-child{padding-left:16px}
-.mgt td{padding:11px 0;border-top:1px solid var(--line);font-size:.92rem;font-variant-numeric:tabular-nums;vertical-align:middle}
+.mgt td{padding:11px 0;border-top:1px solid var(--line);font-size:.9rem;font-variant-numeric:tabular-nums;vertical-align:middle}
 .mgt td.ml{font-weight:700;width:88px;white-space:nowrap}
 .mgt td.n{color:var(--mut);width:52px}
 .mgt tr.low td.ml{color:var(--mut)}
-.mgt .tm{font-weight:700}.mgt .rg{font-size:.72rem;color:var(--mut);white-space:nowrap}
+.mgt .tm{font-weight:700}.mgt .rg{font-size:.75rem;color:var(--mut);white-space:nowrap}
 .mgt .bar{height:8px;border-radius:4px;background:#b9d3c1;position:relative;margin-top:6px}
 .mgt .bar i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:var(--acc)}
 .mgins{margin-top:14px;padding:12px 14px;border-radius:14px;background:var(--bg);border:1px solid var(--line);font-size:.85rem;line-height:1.4}
@@ -159,10 +159,10 @@ table.dt button{background:none;border:0;color:var(--mut);font-size:1.1rem;paddi
 .kpi.main b,.kpi b{font-size:1.4rem!important;color:var(--ink)!important}
 .kpi{padding:12px 6px!important}
 /* ---- Desviación ---- */
-.dvleg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.72rem;color:var(--mut);margin-top:8px}
+.dvleg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.75rem;color:var(--mut);margin-top:8px}
 .dvleg span{display:inline-flex;align-items:center;gap:6px}
 .dvleg i{display:inline-block;width:12px;height:12px;border-radius:50%;box-sizing:border-box}
-#dvgrid table.g{font-size:.74rem;min-width:300px}
+#dvgrid table.g{font-size:.75rem;min-width:300px}
 #dvgrid table.g td{padding:10px 1px;white-space:nowrap;font-variant-numeric:tabular-nums}
 #dvgrid table.g tr.hoy td{border-top:2px solid var(--acc);border-bottom:2px solid var(--acc)}
 #dvgrid table.g tr.avg td{border-top:2px solid var(--line);background:var(--bg)}
@@ -182,13 +182,13 @@ table.dt button{background:none;border:0;color:var(--mut);font-size:1.1rem;paddi
 .pbar{position:relative;height:8px;border-radius:4px;background:var(--line);margin:0 8px}
 .pbar i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:var(--acc)}
 .pbar u{position:absolute;top:-4px;width:16px;height:16px;border-radius:50%;background:#fff;border:3px solid var(--acc);margin-left:-8px;box-sizing:border-box}
-.pbl{display:flex;justify-content:space-between;gap:8px;font-size:.78rem;color:var(--mut);margin:8px 0 14px}
+.pbl{display:flex;justify-content:space-between;gap:8px;font-size:.8rem;color:var(--mut);margin:8px 0 14px}
 .sum{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;padding-top:12px;margin-bottom:10px;border-top:1px solid var(--line)}
-.sum b{font-size:.95rem}.sum span{font-size:.8rem;color:var(--mut)}
+.sum b{font-size:.9rem}.sum span{font-size:.8rem;color:var(--mut)}
 .strip{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:8px 2px}
 .sl{text-align:center;font-size:.54rem;color:var(--mut);white-space:nowrap}
 .sg{margin-top:2px;font-size:.54rem;font-weight:700;color:var(--acct);white-space:nowrap;min-height:1em;letter-spacing:-.01em}
-.snote{margin:8px 0 0;font-size:.72rem;color:var(--mut);text-align:center}
+.snote{margin:8px 0 0;font-size:.75rem;color:var(--mut);text-align:center}
 .sd{margin:0 auto 5px;width:min(30px,100%);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font-size:.66rem;font-weight:700;box-sizing:border-box}
 .sd.f{background:var(--acc);color:var(--onacc)}
 .sd.n{border:2px dashed var(--acc);color:var(--acct);background:#fff;font-size:.5rem;letter-spacing:-.02em}
@@ -207,7 +207,7 @@ table.dt button{background:none;border:0;color:var(--mut);font-size:1.1rem;paddi
 .hint{font-size:.75rem;color:var(--mut);text-align:center;margin:-6px 0 14px}
 .med{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0;border-top:1px solid var(--line)}
 .med:first-of-type{border-top:0;padding-top:0}
-.med b{font-size:.98rem}.med small{display:block;font-size:.75rem;color:var(--mut);margin-top:2px}
+.med b{font-size:1rem}.med small{display:block;font-size:.75rem;color:var(--mut);margin-top:2px}
 .med .go{flex:none;padding:10px 14px;min-height:44px;border-radius:12px;border:1.5px solid var(--acc);color:var(--acct);font:inherit;font-weight:700;font-size:.85rem;background:#fff;cursor:pointer}
 .med .go.ok2{border-color:var(--line);color:var(--mut);background:var(--bg)}
 .pend{display:inline-block;margin-left:6px;padding:2px 8px;border-radius:999px;background:rgba(242,184,75,.3);color:#8a5d10;font-size:.68rem;font-weight:700;vertical-align:1px}
@@ -233,7 +233,7 @@ html{overscroll-behavior-y:contain}
 .pill.on{background:#dcebe0;color:#2f5a3d}.pill.off{background:#ece9df;color:var(--mut)}.pill.warn{background:#fbe9c8;color:#7a5410}
 .ovr{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:11px 0;border-top:1px solid var(--line)}
 .ovr:first-of-type{border-top:0}
-.ovr .t{font-weight:600}.ovr .d{color:var(--mut);font-size:.82rem}
+.ovr .t{font-weight:600}.ovr .d{color:var(--mut);font-size:.8rem}
 .avdet{margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
 .avwarn{margin:10px 0 0;padding:10px 12px;border-radius:10px;background:#fbe9c8;color:#6b4a0f;font-size:.85rem}
 .avwarn[hidden]{display:none}
@@ -399,7 +399,7 @@ html{overscroll-behavior-y:contain}
 <div class="page" id="medcard" data-view="medicacion">
 
   <div id="medcards"></div>
-  <div class="note" style="text-align:left;margin:0 2px 12px">Cada fila es un día (el más reciente arriba). Verde = dosis dada, con su hora; rojo = dosis que faltó; amarillo = dosis de más; «·» = pendiente de hoy. Se cuenta por día natural. La lista de medicinas se cambia en ⚙︎ Configuración.</div>
+  <div class="note" style="text-align:left;margin:0 2px 12px">Cada fila es un día (el más reciente arriba). Verde = dosis dada, con su hora; rojo = dosis que faltó; amarillo = dosis de más; «·» = pendiente de hoy. Se cuenta por día natural. La lista de medicinas se cambia en la pestaña Conf.</div>
 
   <div class="card">
     <h2 class="ch">Últimos registros</h2>
@@ -1107,13 +1107,14 @@ loadMedsLocal();
 function buildMedUI(){
   const was=new Set(MEDS.filter(m=>$(m.cb)&&$(m.cb).checked).map(m=>m.k));
   const mc=$('medchecks');mc.textContent='';
-  if(!MEDS.length){const e=document.createElement('div');e.className='hint';e.textContent='No hay medicación configurada (⚙︎ Configuración).';mc.appendChild(e)}
+  if(!MEDS.length){const e=document.createElement('div');e.className='hint';e.textContent='No hay medicación configurada (pestaña Conf).';mc.appendChild(e)}
   for(const m of MEDS){
     const l=document.createElement('label'),i=document.createElement('input'),sp=document.createElement('span'),sm=document.createElement('small');
     l.className='chk';i.type='checkbox';i.id=m.cb;i.checked=was.has(m.k);sm.id='ms_'+m.k;
     sp.appendChild(document.createTextNode(m.n+' '));sp.appendChild(sm);l.append(i,sp);mc.appendChild(l);
   }
   const cs=$('medcards');cs.textContent='';
+  if(!MEDS.length){const e=document.createElement('div');e.className='card';const h=document.createElement('p');h.className='sub';h.style.margin='0';h.textContent='No hay medicación configurada. Puedes añadirla en Conf.';e.appendChild(h);cs.appendChild(e)}
   for(const m of MEDS){
     const c=document.createElement('div'),h=document.createElement('h2'),p=document.createElement('p'),b=document.createElement('div'),g=document.createElement('div');
     c.className='card';h.className='ch';h.textContent=m.n;p.className='sub';p.textContent=tomasTxt(m.t);
@@ -1232,7 +1233,7 @@ function localBackend(){
 }
 
 const SB_URL='https://sprugeomabcgzipewmun.supabase.co',SB_KEY='sb_publishable_h3ydo1wcBZm3TQs2mPDkrQ_Ela-Rv6e',LSM2='tomas-leche-meds-v1';
-const APP_V='v16';let sb=null,rt=null,rtT=null,lastSync=null;
+const APP_V='v17';let sb=null,rt=null,rtT=null,lastSync=null;
 let AJ={activo:false,minutos:10,avisar_pasada:false,resumen:true,meds_cfg:null,next_at:null,next_label:null,last_ml:null},AJok=false,NEXT=null,lastPushed='';
 function syncNote(){const t=lastSync?lastSync.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit',second:'2-digit'}):'—';setNote('Sincronizado a las '+t+' · '+items.length+' tomas, '+meds.length+' dosis · '+APP_V,true)}
 function saveCache(){try{localStorage.setItem(LS,JSON.stringify(items));localStorage.setItem(LSM2,JSON.stringify(meds))}catch(e){}}
@@ -1331,7 +1332,7 @@ const VIEWS=['registro','estadisticas','medicacion','historial','informe','confi
 function setView(){
   const h=(location.hash||'').replace('#','').replace(/^avisos$/,'config'),v=VIEWS.includes(h)?h:'registro';
   document.body.dataset.view=v;
-  document.querySelectorAll('#tabs a').forEach(a=>a.classList.toggle('on',a.dataset.t===v));
+  document.querySelectorAll('#tabs a').forEach(a=>{const on=a.dataset.t===v;a.classList.toggle('on',on);if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
   window.scrollTo(0,0);
 }
 window.addEventListener('hashchange',setView);
