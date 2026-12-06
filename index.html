@@ -979,7 +979,7 @@ function renderStats(){
           s8.appendChild(el('text',{x:x-PERDAY/2+2,y:12,style:'font-size:9px'},pad(dd.getUTCDate())+'/'+pad(dd.getUTCMonth()+1)));
         }
         s8.appendChild(el('circle',{cx:x,cy:y,r:out?5:3.5,style:out?'fill:var(--day);stroke:var(--card);stroke-width:1.5':'fill:var(--acct)'}));
-        if(out)s8.appendChild(el('text',{x:x,y:y-9,'text-anchor':'middle',style:'fill:var(--ink);font-weight:600;font-size:9px'},hm(p.g)));
+        s8.appendChild(el('text',{x:x,y:y-(out?9:8),'text-anchor':'middle',style:'fill:var(--ink);font-size:9px;font-weight:'+(out?700:500)+';paint-order:stroke;stroke:var(--card);stroke-width:3px;stroke-linejoin:round'},hm(p.g)));
         if(i%2===0)s8.appendChild(el('text',{x:x,y:H8-8,'text-anchor':'middle',style:'font-size:9px'},p.h));
       });
       
@@ -1329,7 +1329,7 @@ function localBackend(){
 }
 
 const SB_URL='https://sprugeomabcgzipewmun.supabase.co',SB_KEY='sb_publishable_h3ydo1wcBZm3TQs2mPDkrQ_Ela-Rv6e',LSM2='tomas-leche-meds-v1';
-const APP_V='v22';let sb=null,rt=null,rtT=null,lastSync=null;
+const APP_V='v23';let sb=null,rt=null,rtT=null,lastSync=null;
 let AJ={activo:false,minutos:10,avisar_pasada:false,resumen:true,meds_cfg:null,next_at:null,next_label:null,last_ml:null},AJok=false,NEXT=null,lastPushed='';
 function syncNote(){const t=lastSync?lastSync.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit',second:'2-digit'}):'—';setNote('Sincronizado a las '+t+' · '+items.length+' tomas, '+meds.length+' dosis · '+APP_V,true)}
 function saveCache(){try{localStorage.setItem(LS,JSON.stringify(items));localStorage.setItem(LSM2,JSON.stringify(meds))}catch(e){}}
