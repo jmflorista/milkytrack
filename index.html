@@ -240,9 +240,6 @@ html{overscroll-behavior-y:contain}
 .sw:disabled{opacity:.45;cursor:default}
 .pill{display:inline-block;flex:none;padding:3px 11px;border-radius:999px;font-size:.75rem;font-weight:700;white-space:nowrap}
 .pill.on{background:var(--okbg);color:var(--okfg)}.pill.off{background:var(--offbg);color:var(--mut)}.pill.warn{background:var(--warnbg);color:var(--warnfg)}
-.ovr{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:11px 0;border-top:1px solid var(--line)}
-.ovr:first-of-type{border-top:0}
-.ovr .t{font-weight:600}.ovr .d{color:var(--mut);font-size:.8rem}
 .avdet{margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
 .avwarn{margin:10px 0 0;padding:10px 12px;border-radius:10px;background:var(--warnbg);color:var(--warnfg);font-size:.85rem}
 .avwarn[hidden]{display:none}
@@ -453,27 +450,19 @@ html{overscroll-behavior-y:contain}
 </div>
 
 <div class="card" data-view="config" id="cfgcard">
-  <h2 class="ch">Configuración</h2>
-  <p class="sub">Aspectos variables de la app. Se guardan en tu cuenta y se ven igual en todos los móviles. Más abajo están los avisos.</p>
-  <div class="lab" style="margin-bottom:4px">Medicación</div>
-  <p class="sub" style="margin-bottom:6px">Es la que aparece en Registro, en la pestaña Medicación, en el Informe y en el resumen diario.</p>
+  <h2 class="ch">Medicación</h2>
+  <p class="sub">Es la que aparece en Registro, en la pestaña Medicación, en el Informe y en el resumen diario. Se guarda en tu cuenta y se ve igual en todos los móviles.</p>
   <div id="cfglist"></div>
   <button class="avbtn" id="cfgadd" type="button">+ Añadir medicación</button>
   <div class="cst" id="cfgst"></div>
   <p class="sub" style="margin-top:10px">Quitar una medicina no borra sus registros anteriores; solo deja de ofrecerse al registrar.</p>
 </div>
 
-<div class="card" data-view="config" id="avcard">
-  <h2 class="ch">Avisos</h2>
-  <div class="avdemo" id="avdemo" hidden>Vista previa: así se ve la pestaña. Aquí los cambios no se guardan y no se envía nada.</div>
-  <div class="ovr"><div><div class="t">Aviso de biberón</div><div class="d" id="ovb-d"></div></div><span class="pill off" id="ovb">Inactivo</span></div>
-  <div class="ovr"><div><div class="t">Resumen diario</div><div class="d" id="ovr-d"></div></div><span class="pill off" id="ovr">Inactivo</span></div>
-  <div class="ovr"><div><div class="t">Este móvil</div><div class="d" id="ovm-d"></div></div><span class="pill off" id="ovm">—</span></div>
-  <div class="avwarn" id="avwarn" role="status" hidden></div>
-</div>
+<div class="avdemo" id="avdemo" hidden>Vista previa: así se ve esta sección. Aquí los cambios no se guardan y no se envía nada.</div>
+<div class="avwarn" id="avwarn" role="status" hidden style="margin:0 0 12px"></div>
 
 <div class="card" data-view="config" id="bcard">
-  <h2 class="ch">Aviso de biberón</h2>
+  <h2 class="ch">Notificaciones de biberón</h2>
   <div class="srow">
     <div><div class="t" id="avon-l">Avisar antes de la toma</div><div class="d">Una notificación unos minutos antes de la próxima toma estimada.</div></div>
     <button type="button" class="sw" id="avon" role="switch" aria-checked="false" aria-labelledby="avon-l"></button>
@@ -487,11 +476,13 @@ html{overscroll-behavior-y:contain}
 </div>
 
 <div class="card" data-view="config" id="rcard">
-  <h2 class="ch">Resumen diario</h2>
+  <h2 class="ch">Notificaciones del resumen diario</h2>
   <div class="srow">
     <div><div class="t" id="avres-l">Resumen de ayer a las 9:30</div><div class="d">Ml y tomas del día, comparación con los 7 días anteriores, intervalos y medicación.</div></div>
     <button type="button" class="sw" id="avres" role="switch" aria-checked="false" aria-labelledby="avres-l"></button>
   </div>
+  <p class="avsub" id="rexl" style="margin:12px 0 6px">Así llegará</p>
+  <div class="avex" id="rex" style="margin-top:0"></div>
   <div class="avdet" id="resdet" hidden>
     <div class="note" id="resnext" style="text-align:left;margin:0"></div>
     <button class="avbtn" type="button" id="pres">Enviar el resumen de ayer ahora</button>
@@ -1292,7 +1283,7 @@ function localBackend(){
 }
 
 const SB_URL='https://sprugeomabcgzipewmun.supabase.co',SB_KEY='sb_publishable_h3ydo1wcBZm3TQs2mPDkrQ_Ela-Rv6e',LSM2='tomas-leche-meds-v1';
-const APP_V='v20';let sb=null,rt=null,rtT=null,lastSync=null;
+const APP_V='v21';let sb=null,rt=null,rtT=null,lastSync=null;
 let AJ={activo:false,minutos:10,avisar_pasada:false,resumen:true,meds_cfg:null,next_at:null,next_label:null,last_ml:null},AJok=false,NEXT=null,lastPushed='';
 function syncNote(){const t=lastSync?lastSync.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit',second:'2-digit'}):'—';setNote('Sincronizado a las '+t+' · '+items.length+' tomas, '+meds.length+' dosis · '+APP_V,true)}
 function saveCache(){try{localStorage.setItem(LS,JSON.stringify(items));localStorage.setItem(LSM2,JSON.stringify(meds))}catch(e){}}
@@ -1738,24 +1729,22 @@ function proximoResumen(aj){
   if(!enviado&&min<720)return'Se enviará en cuanto se revise, en menos de un minuto.';
   return'Próximo envío: mañana a las 9:30.';
 }
+const RES_SAMPLE={title:'Resumen del sáb, 5 dic',body:'🍼 610 ml en 8 tomas (media 76 ml)\n📈 +45 ml (+8 %) frente a los 7 días anteriores (565 ml)\n⏱ Intervalo medio 2:50 (antes 3:05) · máximo 4:10\n💊 Deltius 1/1 · AERO Net 2/2'};
+let RES_EX=null,RES_LOADING=false;
+function renderResEx(){
+  const e=RES_EX&&RES_EX.body?RES_EX:RES_SAMPLE,real=e===RES_EX;
+  $('rex').textContent=e.title+'\n'+e.body;
+  $('rexl').textContent=real?'Así llegará (con los datos de ayer)':'Así llegará (ejemplo)';
+}
+function loadResEx(){
+  if(RES_EX||RES_LOADING||!(sb&&backend&&backend.kind==='db'))return;
+  RES_LOADING=true;
+  fnCall({action:'resumen',solo_texto:true}).then(r=>{if(r&&r.body){RES_EX=r;renderResEx()}}).catch(()=>{}).finally(()=>{RES_LOADING=false});
+}
 function renderAvisos(){
   const c=avCtx(),aj=c.aj,ps=c.ps,okdb=c.okdb;
   $('avdemo').hidden=okdb;
   const act=!!aj.activo,res=!!aj.resumen;
-  // estado de este móvil
-  let mp,mt,mcls;
-  if(!okdb){mp='Activo';mcls='on';mt='Ejemplo'}
-  else if(!ps){mp='…';mcls='off';mt='Comprobando…'}
-  else if(ps.sub&&ps.perm==='granted'){mp='Activo';mcls='on';mt='Recibe los avisos'}
-  else if(!ps.ok){mp='No disponible';mcls='warn';mt='Este navegador no admite avisos'}
-  else if(ps.perm==='denied'){mp='Bloqueado';mcls='warn';mt='Permiso denegado en el móvil'}
-  else{mp='Sin activar';mcls='warn';mt='Pulsa «Activar» más abajo'}
-  pill('ovm',mcls,mp);$('ovm-d').textContent=mt;
-  // estado de los avisos
-  pill('ovb',act?'on':'off',act?'Activo':'Inactivo');
-  $('ovb-d').textContent=act?(aj.minutos+' min antes de la toma'):'No se envían avisos';
-  pill('ovr',res?'on':'off',res?'Activo':'Inactivo');
-  $('ovr-d').textContent=res?'Cada día a las 9:30':'No se envía el resumen';
   // aviso si algo activo no va a llegar
   const w=$('avwarn');let wt='';
   if(okdb&&!c.ok)wt='Faltan las tablas de avisos en Supabase. Ejecuta el SQL de avisos.';
@@ -1776,6 +1765,7 @@ function renderAvisos(){
   let rn=proximoResumen(aj);if(aj.resumen_for){const d=new Date(aj.resumen_for+'T12:00:00');rn+=' Último envío: '+d.toLocaleDateString('es-ES',{day:'numeric',month:'short'})+'.'}
   $('resnext').textContent=rn;
   $('pres').disabled=!okdb;
+  renderResEx();loadResEx();
   // este móvil
   renderPhone(c);
 }
