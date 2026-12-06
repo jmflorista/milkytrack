@@ -374,6 +374,18 @@ html{overscroll-behavior-y:contain}
     <svg id="c4" viewBox="0 0 360 250" role="img" aria-label="Reparto diario entre día y noche"></svg>
   </div>
 
+  <div class="card" id="ivcard" hidden>
+    <h2 class="ch">Tiempo entre tomas</h2>
+    <p class="sub">Tiempo desde la toma anterior · una marca por toma</p>
+    <div class="kpis" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+      <div class="kpi"><b id="iv1">–</b><span>habitual de día (mediana, 14 días)</span></div>
+      <div class="kpi"><b id="iv2">–</b><span>habitual de noche (mediana, 14 días)</span></div>
+    </div>
+    <div class="legend" style="margin:12px 0 2px"><span style="color:var(--acc)">■</span> Zona habitual (±30 min) &nbsp; <span style="color:var(--day)">●</span> Fuera de lo normal</div>
+    <svg id="c8" viewBox="0 0 360 250" role="img" aria-label="Tiempo entre tomas"></svg>
+    <div class="note">Día = tomas entre las 08:00 y las 21:00; noche = el resto. La zona verde se calcula por separado para cada una. Intervalos de más de 12 h no se cuentan.</div>
+  </div>
+
   <div class="card">
     <h2 class="ch">Noche más larga sin comer</h2>
     <p class="sub">Intervalo más largo que empieza entre las 21:00 y las 08:00</p>
@@ -941,6 +953,40 @@ function renderStats(){
     scrollFinish(s4,Wc4,H4,L,vd.map(x=>x.k));
   }
 
+  // Tiempo entre tomas (línea con zona habitual, desplazable)
+  {
+    const s8=$('c8'),cd=$('ivcard');s8.textContent='';
+    const nwI=new Date(),nowI=dnum(nowParts().d)*1440+nwI.getHours()*60+nwI.getMinutes(),pts=[];
+    for(let i=1;i<bl.length;i++){const gp=bl[i].t-bl[i-1].t;if(gp>0&&gp<=720)pts.push({g:gp,t:bl[i].t,d:dnum(bl[i].d),h:bl[i].h,n:(mins(bl[i].h)>=1260||mins(bl[i].h)<480)})}
+    const med=a=>{if(!a.length)return null;const q=a.slice().sort((x,y)=>x-y),m=q.length>>1;return q.length%2?q[m]:(q[m-1]+q[m])/2};
+    cd.hidden=pts.length<4;
+    if(pts.length>=4){
+      const rec=pts.filter(x=>x.t>=nowI-14*1440),all=med(pts.map(x=>x.g)),md=rec.filter(x=>!x.n).map(x=>x.g),mn=rec.filter(x=>x.n).map(x=>x.g);
+      const mD=md.length>=4?med(md):all,mN=mn.length>=4?med(mn):all,fm=v=>Math.floor(Math.round(v)/60)+' h '+pad(Math.round(v)%60)+' min';
+      $('iv1').textContent=fm(mD);$('iv2').textContent=fm(mN);
+      const H8=250,B8=26,T8=24,mx8=Math.max(...pts.map(x=>x.g)),top8=Math.max(240,Math.ceil(mx8/60)*60),st8=top8>360?120:60,Y8=v=>H8-B8-(H8-B8-T8)*v/top8,Wc8=Math.max(360,L+R+pts.length*PERDAY);
+      for(let v=0;v<=top8;v+=st8){
+        s8.appendChild(el('line',{x1:L,x2:Wc8-R,y1:Y8(v),y2:Y8(v),style:'stroke:var(--line);stroke-width:1'}));
+        s8.appendChild(el('text',{x:L-6,y:Y8(v)+3,'text-anchor':'end'},v===0?'0':(v/60)+'h'));
+      }
+      pts.forEach((p,i)=>{const m=p.n?mN:mD;s8.appendChild(el('rect',{x:L+i*PERDAY,y:Y8(m+30),width:PERDAY+.5,height:Y8(Math.max(0,m-30))-Y8(m+30),style:'fill:var(--acc);opacity:.22'}))});
+      const cx8=i=>L+i*PERDAY+PERDAY/2;
+      s8.appendChild(el('polyline',{points:pts.map((p,i)=>cx8(i).toFixed(1)+','+Y8(p.g).toFixed(1)).join(' '),style:'fill:none;stroke:var(--acct);stroke-width:2;stroke-linejoin:round'}));
+      pts.forEach((p,i)=>{
+        const x=cx8(i),y=Y8(p.g),m=p.n?mN:mD,out=Math.abs(p.g-m)>60,dd=new Date(p.d*864e5);
+        if(i>0&&pts[i-1].d!==p.d){
+          s8.appendChild(el('line',{x1:x-PERDAY/2,x2:x-PERDAY/2,y1:T8-6,y2:H8-B8,style:'stroke:var(--line);stroke-width:1;stroke-dasharray:3 3'}));
+          s8.appendChild(el('text',{x:x-PERDAY/2+2,y:12,style:'font-size:9px'},pad(dd.getUTCDate())+'/'+pad(dd.getUTCMonth()+1)));
+        }
+        s8.appendChild(el('circle',{cx:x,cy:y,r:out?5:3.5,style:out?'fill:var(--day);stroke:var(--card);stroke-width:1.5':'fill:var(--acct)'}));
+        if(out)s8.appendChild(el('text',{x:x,y:y-9,'text-anchor':'middle',style:'fill:var(--ink);font-weight:600;font-size:9px'},hm(p.g)));
+        if(i%2===0)s8.appendChild(el('text',{x:x,y:H8-8,'text-anchor':'middle',style:'font-size:9px'},p.h));
+      });
+      
+      scrollFinish(s8,Wc8,H8,L,pts.map(p=>p.d));
+    }
+  }
+
   // Noche más larga sin comer (intervalo más largo que empieza entre las 21:00 y las 08:00)
   {
     const s6=$('c6');s6.textContent='';
@@ -1283,7 +1329,7 @@ function localBackend(){
 }
 
 const SB_URL='https://sprugeomabcgzipewmun.supabase.co',SB_KEY='sb_publishable_h3ydo1wcBZm3TQs2mPDkrQ_Ela-Rv6e',LSM2='tomas-leche-meds-v1';
-const APP_V='v21';let sb=null,rt=null,rtT=null,lastSync=null;
+const APP_V='v22';let sb=null,rt=null,rtT=null,lastSync=null;
 let AJ={activo:false,minutos:10,avisar_pasada:false,resumen:true,meds_cfg:null,next_at:null,next_label:null,last_ml:null},AJok=false,NEXT=null,lastPushed='';
 function syncNote(){const t=lastSync?lastSync.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit',second:'2-digit'}):'—';setNote('Sincronizado a las '+t+' · '+items.length+' tomas, '+meds.length+' dosis · '+APP_V,true)}
 function saveCache(){try{localStorage.setItem(LS,JSON.stringify(items));localStorage.setItem(LSM2,JSON.stringify(meds))}catch(e){}}
