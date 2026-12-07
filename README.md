@@ -8,3 +8,5 @@ App web para registrar los biberones y la medicación del bebé, con estadístic
 - Para instalarla en el iPhone: abrir la web en Safari → Compartir → *Añadir a pantalla de inicio*.
 
 El código no contiene ningún dato personal.
+
+<!-- despliegue v25 -->
