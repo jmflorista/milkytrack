@@ -377,15 +377,12 @@ html{overscroll-behavior-y:contain}
   <div class="card" id="ivcard" hidden>
     <h2 class="ch">Tiempo entre tomas</h2>
     <p class="sub">Tiempo desde la toma anterior · una marca por toma</p>
-    <div class="kpis" style="grid-template-columns:repeat(2,minmax(0,1fr))">
-      <div class="kpi"><b id="iv1">–</b><span>habitual de día (mediana, 14 días)</span></div>
-      <div class="kpi"><b id="iv2">–</b><span>habitual de noche (mediana, 14 días)</span></div>
-      <div class="kpi"><b id="iv3">–</b><span id="iv3s">media de hoy</span></div>
-      <div class="kpi"><b id="iv4">–</b><span id="iv4s">media de ayer</span></div>
-    </div>
     <div class="legend" style="margin:12px 0 2px"><span style="color:var(--acc)">■</span> Zona habitual (±30 min) &nbsp; <span style="color:var(--day)">●</span> Fuera de lo normal</div>
     <svg id="c8" viewBox="0 0 360 250" role="img" aria-label="Tiempo entre tomas"></svg>
     <div class="note">Día = tomas entre las 08:00 y las 21:00; noche = el resto. La zona verde se calcula por separado para cada una. Intervalos de más de 12 h no se cuentan.</div>
+    <h3 class="mini" style="margin-top:18px">Media diaria entre tomas <small style="font-weight:500">· línea discontinua = media global</small></h3>
+    <svg id="c9" viewBox="0 0 360 220" role="img" aria-label="Tiempo medio entre tomas de cada día"></svg>
+    <div class="note">Cada punto es el tiempo medio entre tomas de ese día (de corte a corte, como el resto de estadísticas). El de hoy aparece hueco porque aún no ha terminado.</div>
   </div>
 
   <div class="card">
@@ -724,7 +721,7 @@ let HM_N=10;
 function updRange(r){
   const keys=r._keys||[],lab=r.parentElement.previousElementSibling;
   if(!lab||!keys.length)return;
-  const ppd=PERDAY*r.clientWidth/360,i0=Math.max(0,Math.min(keys.length-1,Math.floor(r.scrollLeft/ppd+.01))),i1=Math.min(keys.length-1,i0+9);
+  const ppd=PERDAY*r.clientWidth/360,i0=Math.max(0,Math.min(keys.length-1,Math.floor(r.scrollLeft/ppd+.15))),i1=Math.min(keys.length-1,i0+9);
   lab.textContent=dlab(keys[i0])+' – '+dlab(keys[i1]);
 }
 function snapScr(){
@@ -964,10 +961,7 @@ function renderStats(){
     cd.hidden=pts.length<4;
     if(pts.length>=4){
       const rec=pts.filter(x=>x.t>=nowI-14*1440),all=med(pts.map(x=>x.g)),md=rec.filter(x=>!x.n).map(x=>x.g),mn=rec.filter(x=>x.n).map(x=>x.g);
-      const mD=md.length>=4?med(md):all,mN=mn.length>=4?med(mn):all,fm=v=>Math.floor(Math.round(v)/60)+' h '+pad(Math.round(v)%60)+' min';
-      $('iv1').textContent=fm(mD);$('iv2').textContent=fm(mN);
-      const dm=(k,id,nm)=>{const r=pts.filter(x=>x.t>=k*1440+c&&x.t<(k+1)*1440+c);$(id).textContent=r.length?fm(r.reduce((t,x)=>t+x.g,0)/r.length):'–';$(id+'s').textContent=nm+(r.length?' · '+r.length+(r.length===1?' intervalo':' intervalos'):' · sin datos')};
-      dm(curK,'iv3','media de hoy (en curso)');dm(curK-1,'iv4','media de ayer');
+      const mD=md.length>=4?med(md):all,mN=mn.length>=4?med(mn):all;
       const H8=250,B8=26,T8=24,mx8=Math.max(...pts.map(x=>x.g)),top8=Math.max(240,Math.ceil(mx8/60)*60),st8=top8>360?120:60,Y8=v=>H8-B8-(H8-B8-T8)*v/top8,Wc8=Math.max(360,L+R+pts.length*PERDAY);
       for(let v=0;v<=top8;v+=st8){
         s8.appendChild(el('line',{x1:L,x2:Wc8-R,y1:Y8(v),y2:Y8(v),style:'stroke:var(--line);stroke-width:1'}));
@@ -988,6 +982,28 @@ function renderStats(){
       });
       
       scrollFinish(s8,Wc8,H8,L,pts.map(p=>p.d));
+      // Media diaria entre tomas
+      const s9=$('c9');s9.textContent='';
+      const dg={};for(const p of pts){const k=Math.floor((p.t-c)/1440);(dg[k]=dg[k]||[]).push(p.g)}
+      const dk=Object.keys(dg).map(Number).sort((x,y)=>x-y).filter(k=>dg[k].length>=2),dv=dk.map(k=>dg[k].reduce((t,x)=>t+x,0)/dg[k].length);
+      if(dk.length>=2){
+        const gm=dv.reduce((t,x)=>t+x,0)/dv.length,H9=220,B9=26,T9=24,mx9=Math.max(...dv),mn9=Math.min(...dv),lo=Math.max(0,Math.floor((mn9-20)/30)*30),hi=Math.ceil((mx9+20)/30)*30,Y9=v=>H9-B9-(H9-B9-T9)*(v-lo)/(hi-lo),Wc9=Math.max(360,L+R+dk.length*PERDAY),st9=hi-lo>240?60:30;
+        const f9=v=>Math.floor(Math.round(v)/60)+'h'+pad(Math.round(v)%60);
+        for(let v=lo;v<=hi;v+=st9){
+          s9.appendChild(el('line',{x1:L,x2:Wc9-R,y1:Y9(v),y2:Y9(v),style:'stroke:var(--line);stroke-width:1'}));
+          s9.appendChild(el('text',{x:L-6,y:Y9(v)+3,'text-anchor':'end'},Math.floor(v/60)+'h'+(v%60?pad(v%60):'')));
+        }
+        s9.appendChild(el('line',{x1:L,x2:Wc9-R,y1:Y9(gm),y2:Y9(gm),style:'stroke:var(--acct);stroke-width:1.2;stroke-dasharray:4 4'}));
+        const c9=i=>L+i*PERDAY+PERDAY/2;
+        s9.appendChild(el('polyline',{points:dv.map((v,i)=>c9(i).toFixed(1)+','+Y9(v).toFixed(1)).join(' '),style:'fill:none;stroke:var(--acct);stroke-width:2;stroke-linejoin:round'}));
+        dk.forEach((k,i)=>{
+          const x=c9(i),y=Y9(dv[i]),hoy=k===curK,dd=new Date(dnum(nowParts().d)*864e5+(k-curK)*864e5);
+          s9.appendChild(el('circle',{cx:x,cy:y,r:4,style:hoy?'fill:var(--card);stroke:var(--acct);stroke-width:2':'fill:var(--acct)'}));
+          s9.appendChild(el('text',{x:x,y:y-9,'text-anchor':'middle',style:'fill:var(--ink);font-size:9px;font-weight:600;paint-order:stroke;stroke:var(--card);stroke-width:3px;stroke-linejoin:round'},f9(dv[i])));
+          s9.appendChild(el('text',{x:x,y:H9-8,'text-anchor':'middle',style:'font-size:9px'},pad(dd.getUTCDate())+'/'+pad(dd.getUTCMonth()+1)));
+        });
+        scrollFinish(s9,Wc9,H9,L,dk.map(k=>dnum(nowParts().d)+(k-curK)));
+      }
     }
   }
 
@@ -1333,7 +1349,7 @@ function localBackend(){
 }
 
 const SB_URL='https://sprugeomabcgzipewmun.supabase.co',SB_KEY='sb_publishable_h3ydo1wcBZm3TQs2mPDkrQ_Ela-Rv6e',LSM2='tomas-leche-meds-v1';
-const APP_V='v24';let sb=null,rt=null,rtT=null,lastSync=null;
+const APP_V='v25';let sb=null,rt=null,rtT=null,lastSync=null;
 let AJ={activo:false,minutos:10,avisar_pasada:false,resumen:true,meds_cfg:null,next_at:null,next_label:null,last_ml:null},AJok=false,NEXT=null,lastPushed='';
 function syncNote(){const t=lastSync?lastSync.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit',second:'2-digit'}):'—';setNote('Sincronizado a las '+t+' · '+items.length+' tomas, '+meds.length+' dosis · '+APP_V,true)}
 function saveCache(){try{localStorage.setItem(LS,JSON.stringify(items));localStorage.setItem(LSM2,JSON.stringify(meds))}catch(e){}}
