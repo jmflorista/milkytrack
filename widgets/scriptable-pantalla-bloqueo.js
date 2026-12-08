@@ -25,7 +25,7 @@ async function cargar() {
 }
 
 const sg = (v) => (v > 0 ? "+" : v < 0 ? "−" : "");
-const hh = (m) => Math.floor(m / 60) + "h" + String(Math.round(m) % 60).padStart(2, "0");
+const hh = (m) => (m < 60 ? Math.round(m) + " min" : Math.floor(m / 60) + "h" + String(Math.round(m) % 60).padStart(2, "0"));
 
 function anillo(progreso, texto) {
   const S = 100, c = S / 2, rad = 40, ctx = new DrawContext();
