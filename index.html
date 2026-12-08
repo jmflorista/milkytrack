@@ -267,6 +267,11 @@ html{overscroll-behavior-y:contain}
 .avbtn:disabled{opacity:.5}
 .avdemo{margin:0 0 12px;padding:10px 12px;border-radius:10px;background:var(--infobg);color:var(--infofg);font-size:.85rem}
 .avdemo[hidden]{display:none}
+.tabs a.fab{overflow:visible}
+.tabs a.fab i{width:56px;height:56px;border-radius:50%;margin:-26px auto 0;background:var(--acct);color:#fff;border:4px solid var(--card);box-sizing:border-box}
+.tabs a.fab svg{width:28px;height:28px}
+.tabs a.fab.on i{background:var(--acct)}
+.tabs a.fab,.tabs a.fab.on{color:var(--card)}
 </style><script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 </head>
 <body data-view="registro"><div id="ptr" role="status" aria-live="polite"></div>
@@ -457,7 +462,7 @@ html{overscroll-behavior-y:contain}
 
 </div>
 
-<div class="card" data-view="informe">
+<div class="card" data-view="historial">
   <h2 class="ch">Generar informe</h2>
   <p class="sub">Elige el periodo y descarga un PDF con el resumen, los gráficos de evolución y la medicación.</p>
   <div class="chips" id="rpre">
@@ -475,7 +480,7 @@ html{overscroll-behavior-y:contain}
   <div class="note" id="rmsg" role="status" style="text-align:left;margin-top:10px"></div>
 </div>
 
-<div class="card" data-view="informe">
+<div class="card" data-view="historial">
   <h2 class="ch">Qué incluye el PDF</h2>
   <p class="sub" style="margin:0">Resumen con medias y gráficos de leche por día y por franja, tomas por día, reparto día/noche, intervalos entre tomas, regularidad, tomas a lo largo del día y cumplimiento de la medicación. Sin tablas de datos.</p>
 </div>
@@ -585,11 +590,10 @@ html{overscroll-behavior-y:contain}
 <div class="note" id="note"></div>
 </main>
 <nav class="tabs" id="tabs">
-  <a href="#registro" data-t="registro" aria-label="Registro" title="Registro"><i><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg></i></a>
   <a href="#estadisticas" data-t="estadisticas" aria-label="Tomas" title="Tomas"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V10M12 20V4M19 20v-7"/></svg></i></a>
   <a href="#medicacion" data-t="medicacion" aria-label="Medicación" title="Medicación"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 20.5a4.95 4.95 0 0 1-7-7l10-10a4.95 4.95 0 0 1 7 7z"/><path d="M8.5 8.5l7 7"/></svg></i></a>
+  <a class="fab" href="#registro" data-t="registro" aria-label="Registro" title="Registro"><i><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg></i></a>
   <a href="#historial" data-t="historial" aria-label="Datos" title="Datos"><i><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16"/></svg></i></a>
-  <a href="#informe" data-t="informe" aria-label="Informe" title="Informe"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></svg></i></a>
   <a href="#config" data-t="config" aria-label="Ajustes y configuración" title="Ajustes y configuración"><i><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></i></a>
 </nav>
 <script>
@@ -1427,7 +1431,7 @@ function localBackend(){
 }
 
 const SB_URL='https://sprugeomabcgzipewmun.supabase.co',SB_KEY='sb_publishable_h3ydo1wcBZm3TQs2mPDkrQ_Ela-Rv6e',LSM2='tomas-leche-meds-v1';
-const APP_V='v35';let sb=null,rt=null,rtT=null,lastSync=null;
+const APP_V='v36';let sb=null,rt=null,rtT=null,lastSync=null;
 let AJ={activo:false,minutos:10,avisar_pasada:false,resumen:true,resumen_hora:'09:30',meds_cfg:null,next_at:null,next_label:null,last_ml:null},AJok=false,NEXT=null,lastPushed='';
 function syncNote(){const t=lastSync?lastSync.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit',second:'2-digit'}):'—';setNote('Sincronizado a las '+t+' · '+items.length+' tomas, '+meds.length+' dosis · '+APP_V,true)}
 function saveCache(){try{localStorage.setItem(LS,JSON.stringify(items));localStorage.setItem(LSM2,JSON.stringify(meds))}catch(e){}}
@@ -1532,7 +1536,7 @@ function cfgMain(){
 }
 const VIEWS=['registro','estadisticas','medicacion','historial','informe','config'];
 function setView(){
-  const raw=(location.hash||'').replace('#','').replace(/^avisos$/,'config-notificaciones'),pp=raw.split('-'),h=pp[0],v=VIEWS.includes(h)?h:'registro',SUBS={medicacion:'Medicación',notificaciones:'Notificaciones'},sub=v==='config'&&SUBS[pp[1]]?pp[1]:'main';
+  const raw=(location.hash||'').replace('#','').replace(/^avisos$/,'config-notificaciones').replace(/^informe$/,'historial'),pp=raw.split('-'),h=pp[0],v=VIEWS.includes(h)?h:'registro',SUBS={medicacion:'Medicación',notificaciones:'Notificaciones'},sub=v==='config'&&SUBS[pp[1]]?pp[1]:'main';
   document.body.dataset.view=v;document.body.dataset.sub=sub;
   $('sptitle').textContent=sub==='main'?'Ajustes y configuración':SUBS[sub];
   cfgMain();
