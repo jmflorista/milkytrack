@@ -76,14 +76,15 @@ if (!d) {
   img.centerAlignImage();
 } else {
   linea(w, "🍼 " + d.ml + " ml · " + d.tomas + (d.tomas === 1 ? " toma" : " tomas"), true);
-  linea(w, d.esperado_ml != null
-    ? "A esta hora " + d.esperado_ml + " (" + sg(d.dif_ml) + Math.abs(d.dif_ml) + ")"
-    : "Día típico: " + (d.tipico_dia_ml || "–") + " ml");
-  linea(w, d.ultima
-    ? (d.proxima
-      ? "Últ. " + d.ultima.hora + " · Próx. " + d.proxima
-      : "Última " + d.ultima.hora + " · hace " + hh(d.ultima.hace_min)) + (d.viejo ? " *" : "")
-    : "Aún sin tomas");
+  // Próxima: la prevista por la app; si no hay, última + intervalo medio de hoy (~)
+  let prox = d.proxima;
+  if (!prox && d.ultima && d.gap_medio_min) {
+    const [h, m] = d.ultima.hora.split(":").map(Number);
+    const t = (h * 60 + m + d.gap_medio_min) % 1440;
+    prox = "~" + String(Math.floor(t / 60)).padStart(2, "0") + ":" + String(t % 60).padStart(2, "0");
+  }
+  linea(w, "Última " + (d.ultima ? d.ultima.hora : "–") + (d.viejo ? " *" : ""));
+  linea(w, "Próxima " + (prox || "–"));
 }
 
 if (config.runsInWidget) {
