@@ -88,7 +88,7 @@ button:active,.tabs a:active{transform:scale(.97)}
 .add{min-height:52px;border-radius:14px;font-size:1.05rem}
 .quick button{min-height:44px;font-size:1rem}
 .card[data-view]{display:none}
-body[data-view="registro"] .card[data-view="registro"],body[data-view="estadisticas"] .card[data-view="estadisticas"],body[data-view="medicacion"] .card[data-view="medicacion"],body[data-view="historial"] .card[data-view="historial"],body[data-view="informe"] .card[data-view="informe"],body[data-view="config"] .card[data-view="config"]{display:block}
+body[data-view="registro"] .card[data-view="registro"],body[data-view="estadisticas"] .card[data-view="estadisticas"],body[data-view="medicacion"] .card[data-view="medicacion"],body[data-view="historial"] .card[data-view="historial"],body[data-view="informe"] .card[data-view="informe"],body[data-sub="main"] .card[data-sub="main"],body[data-sub="apariencia"] .card[data-sub="apariencia"],body[data-sub="medicacion"] .card[data-sub="medicacion"],body[data-sub="notificaciones"] .card[data-sub="notificaciones"]{display:block}
 .tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;background:var(--card);border-top:1px solid var(--line);padding:6px max(4px,env(safe-area-inset-right,0px)) calc(8px + max(env(safe-area-inset-bottom,0px),16px)) max(4px,env(safe-area-inset-left,0px))}
 .tabs a{flex:1;min-width:0;text-align:center;text-decoration:none;color:var(--mut);font-size:.68rem;line-height:1.2;padding:4px 2px;border-radius:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tabs a span{display:block;font-size:1.35rem;line-height:1.15}
@@ -163,6 +163,21 @@ table.dt button{background:none;border:0;color:var(--mut);font-size:1.1rem;paddi
 .bkrow{display:flex;gap:10px;flex-wrap:wrap}
 .bk{flex:1;min-width:140px;min-height:48px;border-radius:14px;border:1.5px solid var(--acc);background:var(--card);color:var(--acct);font:inherit;font-weight:700;cursor:pointer;padding:0 14px}
 .bk:disabled{opacity:.5}
+/* ---- Conf estilo Ajustes ---- */
+#cfgnav{display:none;margin:0 2px 14px}
+body[data-view="config"] #cfgnav{display:block}
+body[data-sub="main"] #cfgnav .cback{display:none}
+#cfgnav .cback{display:inline-flex;align-items:center;gap:2px;min-height:44px;margin:-8px 0 0 -4px;padding:0 4px;font-size:1rem}
+.sptitle{font-size:1.9rem;line-height:1.15;font-weight:700;margin:0}
+.igrp{padding:0;overflow:hidden}
+.irow{display:flex;align-items:center;gap:10px;min-height:54px;padding:0 16px;color:var(--ink);text-decoration:none;border-top:1px solid var(--line);font-size:1rem}
+.irow:first-child{border-top:0}
+.irow:active{background:var(--bg)}
+.irow .iv{margin-left:auto;color:var(--mut);font-size:.95rem;text-align:right}
+.irow svg{flex:none;width:18px;height:18px;stroke:var(--mut);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;opacity:.7}
+.igrp.gap{margin-top:0}
+#thcard>.ch,#cfgcard>.ch{display:none}
+body:not([data-sub="notificaciones"]) #avdemo,body:not([data-sub="notificaciones"]) #avwarn{display:none!important}
 /* ---- KPIs iguales ---- */
 #kpi3{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px}
 .kpi.main{grid-column:auto!important}
@@ -456,7 +471,15 @@ html{overscroll-behavior-y:contain}
   <p class="sub" style="margin:0">Resumen con medias, gráficos de leche por día y por franja, detalle día a día (biberones, ml, intervalos y regularidad), medicación con su cumplimiento y el listado completo de tomas del periodo.</p>
 </div>
 
-<div class="card" data-view="config" id="thcard">
+<div id="cfgnav"><a class="cback" href="#config">‹ Conf</a><h1 class="sptitle" id="sptitle">Conf</h1></div>
+
+<div class="card igrp" data-view="config" data-sub="main">
+  <a class="irow" href="#config-apariencia"><span>Apariencia</span><span class="iv" id="cv-th">Automático</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>
+  <a class="irow" href="#config-medicacion"><span>Medicación</span><span class="iv" id="cv-med">–</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>
+  <a class="irow" href="#config-notificaciones"><span>Notificaciones</span><span class="iv" id="cv-not">–</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>
+</div>
+
+<div class="card" data-view="config" data-sub="apariencia" id="thcard">
   <h2 class="ch">Apariencia</h2>
   <p class="sub">Tema de la app en este móvil. «Automático» sigue el modo claro u oscuro del teléfono.</p>
   <div class="chips" id="thchips" role="group" aria-label="Tema">
@@ -466,7 +489,7 @@ html{overscroll-behavior-y:contain}
   </div>
 </div>
 
-<div class="card" data-view="config" id="cfgcard">
+<div class="card" data-view="config" data-sub="medicacion" id="cfgcard">
   <h2 class="ch">Medicación</h2>
   <p class="sub">Es la que aparece en Registro, en la pestaña Medicación, en el Informe y en el resumen diario. Se guarda en tu cuenta y se ve igual en todos los móviles.</p>
   <div id="cfglist"></div>
@@ -478,8 +501,16 @@ html{overscroll-behavior-y:contain}
 <div class="avdemo" id="avdemo" hidden>Vista previa: así se ve esta sección. Aquí los cambios no se guardan y no se envía nada.</div>
 <div class="avwarn" id="avwarn" role="status" hidden style="margin:0 0 12px"></div>
 
-<div class="card" data-view="config" id="bcard">
-  <h2 class="ch">Notificaciones de biberón</h2>
+<div class="card" data-view="config" data-sub="notificaciones" id="pcard">
+  <h2 class="ch">Este móvil</h2>
+  <p class="sub">Cada móvil tiene que activarlas una vez para recibir los avisos y el resumen.</p>
+  <div class="note" id="pst" role="status" style="text-align:left;margin:0 0 10px"></div>
+  <button class="add" type="button" id="pbtn">Activar avisos en este móvil</button>
+  <button class="avbtn" type="button" id="ptest">Enviar aviso de prueba</button>
+</div>
+
+<div class="card" data-view="config" data-sub="notificaciones" id="bcard">
+  <h2 class="ch">Avisos de biberón</h2>
   <p class="sub">Un aviso unos minutos antes de que toque la próxima toma.</p>
   <div class="srow">
     <div><div class="t" id="avon-l">Avisar antes de la toma</div><div class="d">Usa la próxima toma estimada en Registro.</div></div>
@@ -493,8 +524,8 @@ html{overscroll-behavior-y:contain}
   <div class="note" id="avst" role="status" style="text-align:left;margin-top:12px"></div>
 </div>
 
-<div class="card" data-view="config" id="rcard">
-  <h2 class="ch">Notificaciones del resumen diario</h2>
+<div class="card" data-view="config" data-sub="notificaciones" id="rcard">
+  <h2 class="ch">Resumen diario</h2>
   <p class="sub">Cada mañana, un resumen del día anterior.</p>
   <div class="srow">
     <div><div class="t" id="avres-l">Resumen de ayer a las 9:30</div><div class="d">Ml y tomas, comparación con los 7 días anteriores, intervalos y medicación.</div></div>
@@ -509,13 +540,6 @@ html{overscroll-behavior-y:contain}
   </div>
 </div>
 
-<div class="card" data-view="config" id="pcard">
-  <h2 class="ch">Este móvil</h2>
-  <p class="sub">Cada móvil tiene que activar las notificaciones una vez para recibir los avisos.</p>
-  <div class="note" id="pst" role="status" style="text-align:left;margin:0 0 10px"></div>
-  <button class="add" type="button" id="pbtn">Activar avisos en este móvil</button>
-  <button class="avbtn" type="button" id="ptest">Enviar aviso de prueba</button>
-</div>
 
 <div class="card" data-view="historial">
   <h2 class="ch">Todos los datos</h2>
@@ -1359,7 +1383,7 @@ function localBackend(){
 }
 
 const SB_URL='https://sprugeomabcgzipewmun.supabase.co',SB_KEY='sb_publishable_h3ydo1wcBZm3TQs2mPDkrQ_Ela-Rv6e',LSM2='tomas-leche-meds-v1';
-const APP_V='v27';let sb=null,rt=null,rtT=null,lastSync=null;
+const APP_V='v28';let sb=null,rt=null,rtT=null,lastSync=null;
 let AJ={activo:false,minutos:10,avisar_pasada:false,resumen:true,meds_cfg:null,next_at:null,next_label:null,last_ml:null},AJok=false,NEXT=null,lastPushed='';
 function syncNote(){const t=lastSync?lastSync.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit',second:'2-digit'}):'—';setNote('Sincronizado a las '+t+' · '+items.length+' tomas, '+meds.length+' dosis · '+APP_V,true)}
 function saveCache(){try{localStorage.setItem(LS,JSON.stringify(items));localStorage.setItem(LSM2,JSON.stringify(meds))}catch(e){}}
@@ -1454,15 +1478,26 @@ $('add').onclick=async()=>{
   btn.disabled=false;
 };
 $('dfilter').onclick=e=>{const b=e.target.closest('button');if(!b)return;hfilter=b.dataset.f;renderData()};
+function cfgMain(){
+  try{
+    const th=document.documentElement.dataset.theme,tv=th==='dark'?'Oscuro':th==='light'?'Claro':'Automático';$('cv-th').textContent=tv;
+    const n=document.querySelectorAll('#cfglist .crow').length;$('cv-med').textContent=n===1?'1 medicina':n+' medicinas';
+    const a=$('avon').getAttribute('aria-checked')==='true',r=$('avres').getAttribute('aria-checked')==='true';
+    $('cv-not').textContent=a&&r?'Biberón y resumen':a?'Biberón':r?'Resumen':'Desactivadas';
+  }catch(e){}
+}
 const VIEWS=['registro','estadisticas','medicacion','historial','informe','config'];
 function setView(){
-  const h=(location.hash||'').replace('#','').replace(/^avisos$/,'config'),v=VIEWS.includes(h)?h:'registro';
-  document.body.dataset.view=v;
+  const raw=(location.hash||'').replace('#','').replace(/^avisos$/,'config-notificaciones'),pp=raw.split('-'),h=pp[0],v=VIEWS.includes(h)?h:'registro',SUBS={apariencia:'Apariencia',medicacion:'Medicación',notificaciones:'Notificaciones'},sub=v==='config'&&SUBS[pp[1]]?pp[1]:'main';
+  document.body.dataset.view=v;document.body.dataset.sub=sub;
+  $('sptitle').textContent=sub==='main'?'Conf':SUBS[sub];
+  cfgMain();
   requestAnimationFrame(()=>requestAnimationFrame(snapScr));
   document.querySelectorAll('#tabs a').forEach(a=>{const on=a.dataset.t===v;a.classList.toggle('on',on);if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
   window.scrollTo(0,0);
 }
 window.addEventListener('hashchange',setView);
+try{const mo=new MutationObserver(cfgMain);mo.observe($('cfglist'),{childList:true,subtree:true});['avon','avres'].forEach(i=>mo.observe($(i),{attributes:true,attributeFilter:['aria-checked']}));mo.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']})}catch(e){}
 setInterval(()=>{try{renderStats()}catch(e){}try{renderMeds()}catch(e){}try{renderHome()}catch(e){}},60000);
 $('medchecks').addEventListener('change',renderBtn);
 
@@ -1876,7 +1911,7 @@ async function saveAj(patch){
 $('avon').onclick=()=>saveAj({activo:!avCtx().aj.activo});
 $('avres').onclick=()=>saveAj({resumen:!avCtx().aj.resumen});
 $('avmin').onclick=e=>{const b=e.target.closest('button');if(b)saveAj({minutos:Number(b.dataset.m)})};
-window.addEventListener('hashchange',()=>{if(location.hash==='#config'||location.hash==='#avisos')refreshPush()});
+window.addEventListener('hashchange',()=>{if(/^#(config|avisos)/.test(location.hash))refreshPush()});
 
 // ---- Notificaciones web (Web Push) ----
 const PUSH_FN='enviar-push';
