@@ -355,14 +355,14 @@ html{overscroll-behavior-y:contain}
   <div class="card">
     <h2 class="ch">Tomas por día</h2>
     <p class="sub" id="ntline"></p>
-    <svg id="c10" viewBox="0 0 360 200" role="img" aria-label="Número de tomas de cada día"></svg>
+    <svg id="c10" viewBox="0 0 360 250" role="img" aria-label="Número de tomas de cada día"></svg>
     <div class="note">Número de biberones de cada día (sin contar los complementos). La línea discontinua es la media de los días completos; el de hoy aparece hueco porque aún no ha terminado.</div>
   </div>
 
   <div class="card">
     <h2 class="ch">Ingesta por franja horaria</h2>
     <p class="sub">ml medios al día en cada franja horaria</p>
-    <svg id="c2" viewBox="0 0 360 240" role="img" aria-label="ml medios al día por franja horaria"></svg>
+    <svg id="c2" viewBox="0 0 360 250" role="img" aria-label="ml medios al día por franja horaria"></svg>
   </div>
 
   <div class="card">
@@ -421,7 +421,7 @@ html{overscroll-behavior-y:contain}
     <p class="sub">Cuánto se parece cada día a su horario habitual · días completos</p>
     <div class="rghero"><svg id="rgring" viewBox="0 0 100 100" width="96" height="96" role="img" aria-label="Nota global de regularidad"></svg><div><b id="rgl">–</b><span id="rgt"></span></div></div>
     <h3 class="mini">Nota por día <small style="font-weight:500">· línea discontinua = media</small></h3>
-    <svg id="rgbars" viewBox="0 0 360 140" role="img" aria-label="Nota de regularidad de cada día"></svg>
+    <svg id="rgbars" viewBox="0 0 360 250" role="img" aria-label="Nota de regularidad de cada día"></svg>
     <p class="note" style="margin-top:10px">100 = tomas siempre a la misma hora. Se calcula con el adelanto o retraso medio de las tomas de cada día respecto a la hora habitual de su franja (120 min o más = 0).</p>
   </div>
 
@@ -891,12 +891,12 @@ function renderStats(){
 
   // Gráfico: número de tomas por día
   {
-    const s10=$('c10'),H10=200,B10=26,T10=22,nb=k=>g[k].filter(x=>!x.comp).length,dk10=[];
+    const s10=$('c10'),H10=250,B10=26,T10=T,nb=k=>g[k].filter(x=>!x.comp).length,dk10=[];
     for(let k=kmin;k<=kx;k++)if(g[k])dk10.push(k);
     s10.textContent='';
     if(dk10.length){
       const cv=dk10.map(nb),mx10=Math.max(...cv),top10=mx10+1,Y10=v=>H10-B10-(H10-B10-T10)*v/top10,Wc10=Math.max(360,48+(kx-kmin+1)*PERDAY),X10=k=>L+PERDAY*(k-kmin+.5);
-      const mean=nBot/full.length,bwid=Math.min(24,PERDAY*.6);
+      const mean=nBot/full.length,bwid=PERDAY*0.7;
       $('ntline').textContent='Media: '+mean.toFixed(1).replace('.',',')+' tomas/día';
       for(let v=0;v<=top10;v+=top10>10?2:1){
         s10.appendChild(el('line',{x1:L,x2:Wc10-R,y1:Y10(v),y2:Y10(v),style:'stroke:var(--line);stroke-width:1'}));
@@ -906,8 +906,8 @@ function renderStats(){
       dk10.forEach((k,i)=>{
         const x=X10(k),v=cv[i],hoy=!fk.includes(k),dt=new Date(k*864e5);
         s10.appendChild(el('rect',{x:x-bwid/2,y:Y10(v),width:bwid,height:Y10(0)-Y10(v),rx:3,style:hoy?'fill:none;stroke:var(--acc);stroke-width:2':'fill:var(--acc)'}));
-        s10.appendChild(el('text',{x:x,y:Y10(v)-6,'text-anchor':'middle',style:'fill:var(--ink);font-weight:600;font-size:9px'},v));
-        s10.appendChild(el('text',{x:x,y:H10-8,'text-anchor':'middle',style:'font-size:9px'},k===curK?'hoy':pad(dt.getUTCDate())+(PERDAY>=26?'/'+pad(dt.getUTCMonth()+1):'')));
+        s10.appendChild(el('text',{x:x,y:Y10(v)-4,'text-anchor':'middle',style:'fill:var(--ink);font-weight:600'},v));
+        s10.appendChild(el('text',{x:x,y:H10-8,'text-anchor':'middle'},k===curK?'hoy':pad(dt.getUTCDate())+'/'+pad(dt.getUTCMonth()+1)));
       });
       const ky10=[];for(let k=kmin;k<=kx;k++)ky10.push(k);
       scrollFinish(s10,Wc10,H10,L,ky10);
@@ -915,7 +915,7 @@ function renderStats(){
   }
 
   // Gráfico 2: tomas medias por franja de 3 h
-  const s2=$('c2'),H2=240,B2=26,R2=14,cnt=Array(8).fill(0);
+  const s2=$('c2'),H2=250,B2=26,R2=R,cnt=Array(8).fill(0);
   for(const k of full)for(const it of g[k]){cnt[fr(it)]+=it.q}
   const avgs=cnt.map(x=>x/full.length),ym2=niceMax(Math.max(...avgs,0.1));
   s2.textContent='';
@@ -1193,16 +1193,16 @@ function renderStats(){
         $('rgl').textContent=avg>=75?'Muy regular':avg>=55?'Bastante regular':avg>=35?'Regularidad media':'Poco regular';
         const n=sc.length,h=Math.min(7,Math.floor(n/2)),a1=sc.slice(0,h),a2=sc.slice(-h),m=a=>a.reduce((x,y)=>x+y.v,0)/a.length,df=Math.round(m(a2)-m(a1));
         $('rgt').textContent=df===0?'Sin cambios frente a los primeros días':(df>0?'▲ ':'▼ ')+Math.abs(df)+' pts frente a los primeros días';
-        const W=Math.max(360,shown.length*36),B=120,SC=.9,w=36,bw=24;
-        [0,50,100].forEach(v=>rb.appendChild(el('line',{x1:0,x2:W,y1:B-v*SC,y2:B-v*SC,style:'stroke:var(--line)'})));
+        const Wr=Math.max(360,48+shown.length*PERDAY),HR=250,BR2=26,YR=v=>HR-BR2-(HR-BR2-T)*v/100,bwr=PERDAY*0.7;
+        [0,25,50,75,100].forEach(v=>{rb.appendChild(el('line',{x1:L,x2:Wr-R,y1:YR(v),y2:YR(v),style:'stroke:var(--line);stroke-width:1'}));rb.appendChild(el('text',{x:L-6,y:YR(v)+3,'text-anchor':'end'},v))});
         shown.forEach((o,i)=>{
-          const x=i*w+(w-bw)/2,hh=Math.max(2,o.v*SC),dd=new Date(o.k*864e5);
-          rb.appendChild(el('rect',{x:x,y:B-hh,width:bw,height:hh,rx:4,style:'fill:'+(o.v>=avg?'var(--acct)':'var(--soft)')}));
-          rb.appendChild(el('text',{x:x+bw/2,y:B-hh-4,'text-anchor':'middle',style:'fill:var(--ink);font-weight:700;font-size:10px'},o.v));
-          rb.appendChild(el('text',{x:x+bw/2,y:134,'text-anchor':'middle',style:'font-size:9px'},pad(dd.getUTCDate())));
+          const x=L+i*PERDAY+PERDAY*0.15,hh=Math.max(2,YR(0)-YR(o.v)),dd=new Date(o.k*864e5);
+          rb.appendChild(el('rect',{x:x,y:YR(0)-hh,width:bwr,height:hh,rx:3,style:'fill:'+(o.v>=avg?'var(--acct)':'var(--soft)')}));
+          rb.appendChild(el('text',{x:x+bwr/2,y:YR(0)-hh-4,'text-anchor':'middle',style:'fill:var(--ink);font-weight:600'},o.v));
+          rb.appendChild(el('text',{x:x+bwr/2,y:HR-8,'text-anchor':'middle'},pad(dd.getUTCDate())+'/'+pad(dd.getUTCMonth()+1)));
         });
-        rb.appendChild(el('line',{x1:0,x2:W,y1:B-avg*SC,y2:B-avg*SC,style:'stroke:var(--acc);stroke-dasharray:4 4;stroke-width:1.2'}));
-        scrollFinish(rb,W,140,0,shown.map(o=>o.k));
+        rb.appendChild(el('line',{x1:L,x2:Wr-R,y1:YR(avg),y2:YR(avg),style:'stroke:var(--acc);stroke-dasharray:4 4;stroke-width:1.2'}));
+        scrollFinish(rb,Wr,HR,L,shown.map(o=>o.k));
       }
     }
     {
@@ -1482,7 +1482,7 @@ function localBackend(){
 }
 
 const SB_URL='https://sprugeomabcgzipewmun.supabase.co',SB_KEY='sb_publishable_h3ydo1wcBZm3TQs2mPDkrQ_Ela-Rv6e',LSM2='tomas-leche-meds-v1';
-const APP_V='v40';let sb=null,rt=null,rtT=null,lastSync=null;
+const APP_V='v41';let sb=null,rt=null,rtT=null,lastSync=null;
 let AJ={activo:false,minutos:10,avisar_pasada:false,resumen:true,resumen_hora:'09:30',meds_cfg:null,next_at:null,next_label:null,last_ml:null},AJok=false,NEXT=null,lastPushed='';
 function syncNote(){const t=lastSync?lastSync.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit',second:'2-digit'}):'—';setNote('Sincronizado a las '+t+' · '+items.length+' tomas, '+meds.length+' dosis · '+APP_V,true)}
 function saveCache(){try{localStorage.setItem(LS,JSON.stringify(items));localStorage.setItem(LSM2,JSON.stringify(meds))}catch(e){}}
