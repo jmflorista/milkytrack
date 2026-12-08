@@ -495,9 +495,9 @@ html{overscroll-behavior-y:contain}
 <div class="card" data-view="config" data-sub="main" id="notsum">
   <h2 class="ch">Notificaciones</h2>
   <p class="sub">Avisos en este móvil.</p>
-  <div class="srow mrow"><div class="t" id="avon2-l">Avisar antes de la toma</div><button type="button" class="sw" id="avon2" role="switch" aria-checked="false" aria-labelledby="avon2-l"></button></div>
-  <div class="srow mrow"><div><div class="t" id="avres2-l">Resumen diario</div><div class="d" id="avres2-d"></div></div><button type="button" class="sw" id="avres2" role="switch" aria-checked="false" aria-labelledby="avres2-l"></button></div>
-  <a class="clink" href="#config-notificaciones"><span>Más opciones</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>
+  <div class="srow mrow"><div><div class="t">Avisar antes de la toma</div><div class="d" id="avon2-d"></div></div><span class="pill off" id="avon2-s">–</span></div>
+  <div class="srow mrow"><div><div class="t">Resumen diario</div><div class="d" id="avres2-d"></div></div><span class="pill off" id="avres2-s">–</span></div>
+  <a class="clink" href="#config-notificaciones"><span>Gestionar notificaciones</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>
 </div>
 
 
@@ -1396,7 +1396,7 @@ function localBackend(){
 }
 
 const SB_URL='https://sprugeomabcgzipewmun.supabase.co',SB_KEY='sb_publishable_h3ydo1wcBZm3TQs2mPDkrQ_Ela-Rv6e',LSM2='tomas-leche-meds-v1';
-const APP_V='v31';let sb=null,rt=null,rtT=null,lastSync=null;
+const APP_V='v32';let sb=null,rt=null,rtT=null,lastSync=null;
 let AJ={activo:false,minutos:10,avisar_pasada:false,resumen:true,resumen_hora:'09:30',meds_cfg:null,next_at:null,next_label:null,last_ml:null},AJok=false,NEXT=null,lastPushed='';
 function syncNote(){const t=lastSync?lastSync.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit',second:'2-digit'}):'—';setNote('Sincronizado a las '+t+' · '+items.length+' tomas, '+meds.length+' dosis · '+APP_V,true)}
 function saveCache(){try{localStorage.setItem(LS,JSON.stringify(items));localStorage.setItem(LSM2,JSON.stringify(meds))}catch(e){}}
@@ -1496,10 +1496,9 @@ function cfgMain(){
     const bx=$('cfgpills');bx.textContent='';
     if(!MEDS.length){const e=document.createElement('p');e.className='sub';e.style.margin='0 0 6px';e.textContent='Todavía no hay medicación.';bx.appendChild(e)}
     MEDS.forEach(m=>{const sp=document.createElement('span');sp.className='pill';sp.textContent=m.n+' · '+m.t+(m.t===1?' al día':' al día');bx.appendChild(sp)});
-    [['avon2','avon'],['avres2','avres']].forEach(([a,b])=>{const x=$(a),y=$(b);x.setAttribute('aria-checked',y.getAttribute('aria-checked')||'false');x.disabled=y.disabled;x.classList.toggle('on',y.classList.contains('on'));x.className=y.className});
+    [['avon2','avon'],['avres2','avres']].forEach(([a,b])=>{const on=$(b).getAttribute('aria-checked')==='true';pill(a+'-s',on?'on':'off',on?'Activo':'Inactivo')});
   }catch(e){}
 }
-['avon','avres'].forEach(i=>{$(i+'2').onclick=()=>$(i).click()});
 const VIEWS=['registro','estadisticas','medicacion','historial','informe','config'];
 function setView(){
   const raw=(location.hash||'').replace('#','').replace(/^avisos$/,'config-notificaciones'),pp=raw.split('-'),h=pp[0],v=VIEWS.includes(h)?h:'registro',SUBS={medicacion:'Medicación',notificaciones:'Notificaciones'},sub=v==='config'&&SUBS[pp[1]]?pp[1]:'main';
@@ -1890,7 +1889,7 @@ function renderAvisos(){
   swSet('avres',res);$('avres').disabled=!c.ok;
   $('resdet').hidden=!res;
   if(document.activeElement!==$('reshora'))$('reshora').value=resHora(aj);
-  $('reshora').disabled=!c.ok;$('avres2-d').textContent='Cada día a las '+resFmt(aj);
+  $('reshora').disabled=!c.ok;$('avres2-d').textContent='Cada día a las '+resFmt(aj);$('avon2-d').textContent=aj.minutos+' min antes de la próxima toma';
   let rn=proximoResumen(aj);if(aj.resumen_for){const d=new Date(aj.resumen_for+'T12:00:00');rn+=' Último envío: '+d.toLocaleDateString('es-ES',{day:'numeric',month:'short'})+'.'}
   $('resnext').textContent=rn;
   $('pres').disabled=!okdb;
