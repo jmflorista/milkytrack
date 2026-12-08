@@ -496,7 +496,7 @@ html{overscroll-behavior-y:contain}
   <h2 class="ch">Notificaciones</h2>
   <p class="sub">Avisos en este móvil.</p>
   <div class="srow mrow"><div class="t" id="avon2-l">Avisar antes de la toma</div><button type="button" class="sw" id="avon2" role="switch" aria-checked="false" aria-labelledby="avon2-l"></button></div>
-  <div class="srow mrow"><div class="t" id="avres2-l">Resumen de ayer a las 9:30</div><button type="button" class="sw" id="avres2" role="switch" aria-checked="false" aria-labelledby="avres2-l"></button></div>
+  <div class="srow mrow"><div class="t" id="avres2-l">Resumen diario a las 9:30</div><button type="button" class="sw" id="avres2" role="switch" aria-checked="false" aria-labelledby="avres2-l"></button></div>
   <a class="clink" href="#config-notificaciones"><span>Más opciones</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>
 </div>
 
@@ -540,14 +540,14 @@ html{overscroll-behavior-y:contain}
   <h2 class="ch">Resumen diario</h2>
   <p class="sub">Cada mañana, un resumen del día anterior.</p>
   <div class="srow">
-    <div><div class="t" id="avres-l">Resumen de ayer a las 9:30</div><div class="d">Ml y tomas, comparación con los 7 días anteriores, intervalos y medicación.</div></div>
+    <div><div class="t" id="avres-l">Resumen diario a las 9:30</div><div class="d">Ml y tomas del día anterior, comparación con los 7 días previos, intervalos y medicación.</div></div>
     <button type="button" class="sw" id="avres" role="switch" aria-checked="false" aria-labelledby="avres-l"></button>
   </div>
   <p class="avsub" id="rexl" style="margin:12px 0 6px">Así llegará</p>
   <div class="avex" id="rex" style="margin-top:0"></div>
   <div class="avdet" id="resdet" hidden>
     <div class="note" id="resnext" style="text-align:left;margin:0"></div>
-    <button class="avbtn" type="button" id="pres">Enviar el resumen de ayer ahora</button>
+    <button class="avbtn" type="button" id="pres">Enviar el resumen ahora</button>
     <div class="note" id="rst" role="status" style="text-align:left;margin-top:8px"></div>
   </div>
 </div>
@@ -1395,7 +1395,7 @@ function localBackend(){
 }
 
 const SB_URL='https://sprugeomabcgzipewmun.supabase.co',SB_KEY='sb_publishable_h3ydo1wcBZm3TQs2mPDkrQ_Ela-Rv6e',LSM2='tomas-leche-meds-v1';
-const APP_V='v29';let sb=null,rt=null,rtT=null,lastSync=null;
+const APP_V='v30';let sb=null,rt=null,rtT=null,lastSync=null;
 let AJ={activo:false,minutos:10,avisar_pasada:false,resumen:true,meds_cfg:null,next_at:null,next_label:null,last_ml:null},AJok=false,NEXT=null,lastPushed='';
 function syncNote(){const t=lastSync?lastSync.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit',second:'2-digit'}):'—';setNote('Sincronizado a las '+t+' · '+items.length+' tomas, '+meds.length+' dosis · '+APP_V,true)}
 function saveCache(){try{localStorage.setItem(LS,JSON.stringify(items));localStorage.setItem(LSM2,JSON.stringify(meds))}catch(e){}}
