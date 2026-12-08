@@ -9,13 +9,13 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="theme-color" content="#fff7f0">
+<meta name="theme-color" content="#f6f4ee">
 <meta name="color-scheme" content="light dark">
 <script>try{var t=localStorage.getItem("mt_theme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <style>
-:root{--bg:#fff7f0;--card:#fff;--ink:#4a3b38;--mut:#85706b;--acc:#f4a68a;--acct:#b85a3e;--onacc:#3d2a24;--line:#f3e3d8;--day:#f4c16a;--night:#6c84b8;--soft:#fbe3d6;--okbg:#e8f3e4;--okfg:#4b6b45;--offbg:#f3eae3;--warnbg:#fbe9c8;--warnfg:#7a5410;--infobg:#dcebf7;--infofg:#2f5b7c;--swoff:#e5d3c8;--err:#d9534f;--warn:#d9a23a;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1b1412;--card:#261d1a;--ink:#f3e6df;--mut:#b09c95;--acc:#e8967a;--acct:#f4a68a;--onacc:#2a1810;--line:#3a2d28;--night:#9db4e8;--soft:#6b4a3d;--okbg:#2a3a2a;--okfg:#bfe2c1;--offbg:#33292a;--warnbg:#3e3317;--warnfg:#f1d58f;--infobg:#1f2d42;--infofg:#aac6ee;--swoff:#4d3f39;--err:#ee7b77;--warn:#e6b85c;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#1b1412;--card:#261d1a;--ink:#f3e6df;--mut:#b09c95;--acc:#e8967a;--acct:#f4a68a;--onacc:#2a1810;--line:#3a2d28;--night:#9db4e8;--soft:#6b4a3d;--okbg:#2a3a2a;--okfg:#bfe2c1;--offbg:#33292a;--warnbg:#3e3317;--warnfg:#f1d58f;--infobg:#1f2d42;--infofg:#aac6ee;--swoff:#4d3f39;--err:#ee7b77;--warn:#e6b85c;color-scheme:dark}
+:root{--bg:#f6f4ee;--card:#fff;--ink:#2e3a33;--mut:#667068;--acc:#6f9a7b;--acct:#4b7358;--onacc:#1d2a22;--line:#e3dfd3;--day:#f2b84b;--night:#3b4a8c;--soft:#b9d3c1;--okbg:#dcebe0;--okfg:#2f5a3d;--offbg:#ece9df;--warnbg:#fbe9c8;--warnfg:#7a5410;--infobg:#e7eef8;--infofg:#2c4a73;--swoff:#cfcabb;--err:#d9534f;--warn:#d9a23a;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#131915;--card:#1c241f;--ink:#e8ede9;--mut:#9aa89f;--acc:#6f9a7b;--acct:#8fc29d;--onacc:#0f1a12;--line:#2b362e;--night:#8c9be8;--soft:#3f5f4b;--okbg:#25402e;--okfg:#bfe2c9;--offbg:#2a332d;--warnbg:#3e3317;--warnfg:#f1d58f;--infobg:#1f2d42;--infofg:#aac6ee;--swoff:#46514a;--err:#ee7b77;--warn:#e6b85c;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#131915;--card:#1c241f;--ink:#e8ede9;--mut:#9aa89f;--acc:#6f9a7b;--acct:#8fc29d;--onacc:#0f1a12;--line:#2b362e;--night:#8c9be8;--soft:#3f5f4b;--okbg:#25402e;--okfg:#bfe2c9;--offbg:#2a332d;--warnbg:#3e3317;--warnfg:#f1d58f;--infobg:#1f2d42;--infofg:#aac6ee;--swoff:#46514a;--err:#ee7b77;--warn:#e6b85c;color-scheme:dark}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif}
 main{max-width:520px;margin:0 auto;padding:20px max(16px,env(safe-area-inset-right,0px)) 40px max(16px,env(safe-area-inset-left,0px))}
@@ -127,7 +127,7 @@ h3.mini{font-size:.8rem;font-weight:500;color:var(--mut);margin:16px 0 4px}
 .next{border-radius:14px}
 .tabs a i{display:grid;place-items:center;width:min(56px,100%);height:30px;margin:0 auto 2px;border-radius:15px;font-style:normal}
 .tabs a svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.tabs a.on i{background:color-mix(in srgb,var(--acc) 26%,transparent)}
+.tabs a.on i{background:rgba(111,154,123,.24)}
 body:not([data-view="registro"]):not([data-view="historial"]) #note{display:none}
 .chips{display:flex;gap:8px;flex-wrap:wrap}
 .chips button{min-height:38px;padding:6px 16px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:.85rem;cursor:pointer}
@@ -238,7 +238,7 @@ body:not([data-sub="notificaciones"]) #avdemo,body:not([data-sub="notificaciones
 .med .go{flex:none;padding:10px 14px;min-height:44px;border-radius:12px;border:1.5px solid var(--acc);color:var(--acct);font:inherit;font-weight:700;font-size:.85rem;background:var(--card);cursor:pointer}
 .med .go.ok2{border-color:var(--line);color:var(--mut);background:var(--bg)}
 .pend{display:inline-block;margin-left:6px;padding:2px 8px;border-radius:999px;background:rgba(242,184,75,.3);color:var(--warnfg);font-size:.68rem;font-weight:700;vertical-align:1px}
-.pend.done{background:color-mix(in srgb,var(--acc) 26%,transparent);color:var(--acct)}
+.pend.done{background:rgba(111,154,123,.24);color:var(--acct)}
 .ok{display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;border-radius:14px;padding:12px 14px}
 .ok button{flex:none;background:none;border:0;font:inherit;font-weight:700;font-size:.9rem;color:var(--acct);padding:6px 0 6px 8px;cursor:pointer}
 #login{position:fixed;inset:0;z-index:100;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:max(16px,env(safe-area-inset-top,0px)) 16px 16px}
@@ -268,12 +268,12 @@ html{overscroll-behavior-y:contain}
 .avdemo{margin:0 0 12px;padding:10px 12px;border-radius:10px;background:var(--infobg);color:var(--infofg);font-size:.85rem}
 .avdemo[hidden]{display:none}
 .tabs a.fab{overflow:visible}
-.tabs a.fab i{width:56px;height:56px;border-radius:50%;margin:-26px auto 0;background:var(--acc);color:var(--onacc);border:4px solid var(--card);box-sizing:border-box}
+.tabs a.fab i{width:56px;height:56px;border-radius:50%;margin:-26px auto 0;background:var(--acct);color:#fff;border:4px solid var(--card);box-sizing:border-box}
 .tabs a.fab svg{width:28px;height:28px}
-.tabs a.fab.on i{background:var(--acc)}
-.tabs a.fab,.tabs a.fab.on{color:var(--onacc)}
+.tabs a.fab.on i{background:var(--acct)}
+.tabs a.fab,.tabs a.fab.on{color:var(--card)}
 .tabs{align-items:center}
-.tabs a:not(.fab).on{flex:0 0 auto;display:flex;align-items:center;gap:5px;height:38px;padding:0 11px 0 8px;margin:0 1px;border-radius:19px;background:color-mix(in srgb,var(--acc) 26%,transparent)}
+.tabs a:not(.fab).on{flex:0 0 auto;display:flex;align-items:center;gap:5px;height:38px;padding:0 11px 0 8px;margin:0 1px;border-radius:19px;background:rgba(111,154,123,.24)}
 .tabs a:not(.fab).on i{background:none;width:auto;height:auto;margin:0}
 .tabs a:not(.fab).on::after{content:attr(data-l);font-size:.72rem;font-weight:600;color:var(--acct);line-height:1}
 @media (max-width:350px){.tabs a:not(.fab).on{padding:0 8px 0 6px;gap:3px}.tabs a:not(.fab).on::after{font-size:.66rem}}
@@ -299,7 +299,7 @@ html{overscroll-behavior-y:contain}
   </div>
   <div class="sum"><b id="sum1">Hoy</b><span id="sum2"></span></div>
   <div class="strip" id="strip"></div>
-  <p class="snote" id="stripnote" hidden>Cada bola es una toma, con su hora. En coral, el tiempo desde la toma anterior (horas:minutos)</p>
+  <p class="snote" id="stripnote" hidden>Cada bola es una toma, con su hora. En verde, el tiempo desde la toma anterior (horas:minutos)</p>
   <div class="note" id="today" hidden></div>
 </div>
 
@@ -386,7 +386,7 @@ html{overscroll-behavior-y:contain}
     <p class="sub">Tiempo desde la toma anterior · una marca por toma</p>
     <div class="legend" style="margin:12px 0 2px"><span style="color:var(--acc)">■</span> Zona habitual (±30 min) &nbsp; <span style="color:var(--day)">●</span> Fuera de lo normal</div>
     <svg id="c8" viewBox="0 0 360 250" role="img" aria-label="Tiempo entre tomas"></svg>
-    <div class="note">Día = tomas entre las 08:00 y las 21:00; noche = el resto. La zona sombreada se calcula por separado para cada una. Intervalos de más de 12 h no se cuentan.</div>
+    <div class="note">Día = tomas entre las 08:00 y las 21:00; noche = el resto. La zona verde se calcula por separado para cada una. Intervalos de más de 12 h no se cuentan.</div>
   </div>
 
   <div class="card" id="ivcard2" hidden>
@@ -1161,7 +1161,7 @@ function renderStats(){
     for(const k of full)for(const it of g[k])if(!it.comp){const b=fr(it);mo[b]+=oF(it);mn[b]++}
     const hab=mo.map((s,i)=>mn[i]?s/mn[i]:null),dg=$('dvgrid');dg.textContent='';
     const clk=o=>{const m=Math.round(1380+o)%1440;return pad(Math.floor(m/60))+':'+pad(m%60)};
-    const sg=v=>v>0?'+':v<0?'−':'',col=d=>{const a=.12+Math.min(Math.abs(d)/60,1)*.4;return d>0?'rgba(244,198,176,'+Math.min(.45+a,1)+')':d<0?'rgba(184,90,62,'+a+')':'transparent'};
+    const sg=v=>v>0?'+':v<0?'−':'',col=d=>{const a=.12+Math.min(Math.abs(d)/60,1)*.4;return d>0?'rgba(185,211,193,'+Math.min(.45+a,1)+')':d<0?'rgba(75,115,88,'+a+')':'transparent'};
     let sA=0,nA=0;const sF=Array(8).fill(0),nF=Array(8).fill(0);
     for(const k of full)for(const it of g[k])if(!it.comp){const b=fr(it),d=Math.abs(oF(it)-hab[b]);sA+=d;nA++;sF[b]+=d;nF[b]++}
     $('dvk').textContent=nA?'±'+Math.round(sA/nA)+' min':'–';
@@ -1443,7 +1443,7 @@ function localBackend(){
 }
 
 const SB_URL='https://sprugeomabcgzipewmun.supabase.co',SB_KEY='sb_publishable_h3ydo1wcBZm3TQs2mPDkrQ_Ela-Rv6e',LSM2='tomas-leche-meds-v1';
-const APP_V='v38';let sb=null,rt=null,rtT=null,lastSync=null;
+const APP_V='v37';let sb=null,rt=null,rtT=null,lastSync=null;
 let AJ={activo:false,minutos:10,avisar_pasada:false,resumen:true,resumen_hora:'09:30',meds_cfg:null,next_at:null,next_label:null,last_ml:null},AJok=false,NEXT=null,lastPushed='';
 function syncNote(){const t=lastSync?lastSync.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit',second:'2-digit'}):'—';setNote('Sincronizado a las '+t+' · '+items.length+' tomas, '+meds.length+' dosis · '+APP_V,true)}
 function saveCache(){try{localStorage.setItem(LS,JSON.stringify(items));localStorage.setItem(LSM2,JSON.stringify(meds))}catch(e){}}
@@ -1701,7 +1701,7 @@ function repCalc(a,b){
 }
 function repBuild(r){
   const {jsPDF}=window.jspdf,doc=new jsPDF({unit:'mm',format:'a4'}),PW=210,PH=297,M=15,CW=PW-2*M;let y=0;
-  const C={ink:[74,59,56],mut:[133,112,107],acc:[244,166,138],acct:[184,90,62],lt:[251,227,214],line:[243,227,216],bg:[255,247,240]};
+  const C={ink:[46,58,51],mut:[102,112,104],acc:[111,154,123],acct:[75,115,88],lt:[185,211,193],line:[227,223,211],bg:[246,244,238]};
   const set=(f,c)=>doc[f](c[0],c[1],c[2]),T=(s,x,yy,o)=>doc.text(Array.isArray(s)?s:String(s),x,yy,o);
   const font=(s,w,c)=>{doc.setFont('helvetica',w||'normal');doc.setFontSize(s);set('setTextColor',c||C.ink)};
   const need=h=>{if(y+h>PH-16){doc.addPage();y=M;return true}return false};
@@ -1711,7 +1711,7 @@ function repBuild(r){
   set('setFillColor',C.acct);doc.rect(0,0,PW,30,'F');
   font(20,'bold',[255,255,255]);T('Milky Track',M,14);
   font(10.5,'normal',[255,255,255]);T('Informe de alimentación y medicación',M,21);
-  font(9,'normal',[255,236,226]);T('Generado el '+dmy(repToday())+' a las '+nowParts().h,PW-M,21,{align:'right'});
+  font(9,'normal',[230,240,233]);T('Generado el '+dmy(repToday())+' a las '+nowParts().h,PW-M,21,{align:'right'});
   y=38;font(13,'bold');T('Periodo: '+dmy(r.a)+' - '+dmy(Math.min(r.b,repCur())),M,y);y+=5;
   note(r.nDays+(r.nDays===1?' día':' días')+' ('+r.nFull+(r.nFull===1?' completo':' completos')+'). Cada día va de las 23:00 a las 22:59: una toma a partir de las 23:00 cuenta en el día siguiente. Los complementos (40 ml o menos, hasta 2 h después de otra toma) suman ml pero no cuentan como toma.');
   // Resumen
@@ -1764,12 +1764,12 @@ function repBuild(r){
   {const nb=dd.length,mxx=Math.max(1,...dd.map(d=>d.ml))*1.15,hg=38;need(hg+20);const bwid=CW/nb,base=y+hg;
     set('setDrawColor',C.line);doc.setLineWidth(.3);doc.line(M,base,PW-M,base);
     dd.forEach((d,i)=>{const x=M+i*bwid+bwid*.17,w=bwid*.66,h1=d.dayMl/mxx*(hg-4),h2b=d.nightMl/mxx*(hg-4);
-      set('setFillColor',C.acc);if(h1>0)doc.rect(x,base-h1,w,h1,'F');set('setFillColor',[108,132,184]);if(h2b>0)doc.rect(x,base-h1-h2b,w,h2b,'F');
+      set('setFillColor',C.acc);if(h1>0)doc.rect(x,base-h1,w,h1,'F');set('setFillColor',[86,98,128]);if(h2b>0)doc.rect(x,base-h1-h2b,w,h2b,'F');
       if(i%ev===0){font(nb>16?5.5:7,'normal',C.mut);T(lab[i],x+w/2,base+4,{align:'center'})}});
     set('setFillColor',C.acc);doc.rect(M,base+6.3,3,1.6,'F');font(7,'normal',C.mut);T('Día (08:00-21:00)',M+4,base+7.7);
-    set('setFillColor',[108,132,184]);doc.rect(M+38,base+6.3,3,1.6,'F');T('Noche (21:00-08:00)',M+42,base+7.7);y=base+12}
+    set('setFillColor',[86,98,128]);doc.rect(M+38,base+6.3,3,1.6,'F');T('Noche (21:00-08:00)',M+42,base+7.7);y=base+12}
   h2('Intervalo entre tomas por día');
-  lineCh([{v:dd.map(d=>d.avgGap),c:C.acct,n:'Intervalo medio'},{v:dd.map(d=>d.maxGap),c:[90,125,170],n:'Intervalo más largo'}],lab,40,v=>Math.floor(v/60)+'h'+pad(Math.round(v%60)),null,ev);
+  lineCh([{v:dd.map(d=>d.avgGap),c:C.acct,n:'Intervalo medio'},{v:dd.map(d=>d.maxGap),c:[214,140,80],n:'Intervalo más largo'}],lab,40,v=>Math.floor(v/60)+'h'+pad(Math.round(v%60)),null,ev);
   note('Tiempo entre biberones consecutivos (intervalos de hasta 12 h).',7.5);
   h2('Regularidad por día');
   lineCh([{v:dd.map(d=>d.score),c:C.acct,n:'Regularidad'}],lab,36,v=>String(Math.round(v)),r.score,ev);
@@ -1785,9 +1785,9 @@ function repBuild(r){
     note(med,8.5);
     for(const m of MEDS){
       font(9,'bold');need(52);T(m.n+' · dosis por día',M,y+4);y+=5;
-      bars(r.mdays.map(d=>(d.by[m.k]||[]).length),r.mdays.map(d=>dm2(d.k)),30,r.mdays.map(d=>{const q=(d.by[m.k]||[]).length;return !d.count||q>=m.t?[123,158,108]:C.acct}),ev,r.mdays.length>24?ev:0,m.t);
+      bars(r.mdays.map(d=>(d.by[m.k]||[]).length),r.mdays.map(d=>dm2(d.k)),30,r.mdays.map(d=>{const q=(d.by[m.k]||[]).length;return !d.count||q>=m.t?C.acct:[214,140,80]}),ev,r.mdays.length>24?ev:0,m.t);
     }
-    note('Coral: faltan dosis ese día. Verde: dosis completas. La línea discontinua marca las dosis diarias previstas. El cumplimiento cuenta los días naturales desde el primer registro de medicación hasta ayer.',7.5);
+    note('Naranja: faltan dosis ese día. La línea discontinua marca las dosis diarias previstas. El cumplimiento cuenta los días naturales desde el primer registro de medicación hasta ayer.',7.5);
   }else note('Sin medicación configurada.',8.5);
   note('Informe generado a partir de los datos registrados en Milky Track. No sustituye la valoración del pediatra.',7.5);
   // Pie de página
@@ -1840,7 +1840,7 @@ function applyTheme(t){
   if(t==='dark'||t==='light')r.setAttribute('data-theme',t);else r.removeAttribute('data-theme');
   try{if(t==='auto')localStorage.removeItem('mt_theme');else localStorage.setItem('mt_theme',t)}catch(e){}
   const dark=t==='dark'||(t==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);
-  const m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',dark?'#1b1412':'#fff7f0');
+  const m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',dark?'#131915':'#f6f4ee');
   document.querySelectorAll('#thchips button').forEach(b=>{const on=b.dataset.th===t;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on?'true':'false')});
 }
 $('thchips').addEventListener('click',e=>{const b=e.target.closest('button');if(b)applyTheme(b.dataset.th)});
