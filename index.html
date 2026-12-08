@@ -459,7 +459,7 @@ html{overscroll-behavior-y:contain}
 
 <div class="card" data-view="informe">
   <h2 class="ch">Generar informe</h2>
-  <p class="sub">Elige el periodo y descarga un PDF con todas las tomas, las estadísticas y la medicación.</p>
+  <p class="sub">Elige el periodo y descarga un PDF con el resumen, los gráficos de evolución y la medicación.</p>
   <div class="chips" id="rpre">
     <button type="button" data-n="7">7 días</button>
     <button type="button" data-n="14">14 días</button>
@@ -477,7 +477,7 @@ html{overscroll-behavior-y:contain}
 
 <div class="card" data-view="informe">
   <h2 class="ch">Qué incluye el PDF</h2>
-  <p class="sub" style="margin:0">Resumen con medias, gráficos de leche por día y por franja, detalle día a día (biberones, ml, intervalos y regularidad), medicación con su cumplimiento y el listado completo de tomas del periodo.</p>
+  <p class="sub" style="margin:0">Resumen con medias y gráficos de leche por día y por franja, tomas por día, reparto día/noche, intervalos entre tomas, regularidad, tomas a lo largo del día y cumplimiento de la medicación. Sin tablas de datos.</p>
 </div>
 
 <div id="cfgnav"><a class="cback" href="#config">‹ Ajustes</a><h1 class="sptitle" id="sptitle">Ajustes y configuración</h1></div>
@@ -1427,7 +1427,7 @@ function localBackend(){
 }
 
 const SB_URL='https://sprugeomabcgzipewmun.supabase.co',SB_KEY='sb_publishable_h3ydo1wcBZm3TQs2mPDkrQ_Ela-Rv6e',LSM2='tomas-leche-meds-v1';
-const APP_V='v34';let sb=null,rt=null,rtT=null,lastSync=null;
+const APP_V='v35';let sb=null,rt=null,rtT=null,lastSync=null;
 let AJ={activo:false,minutos:10,avisar_pasada:false,resumen:true,resumen_hora:'09:30',meds_cfg:null,next_at:null,next_label:null,last_ml:null},AJok=false,NEXT=null,lastPushed='';
 function syncNote(){const t=lastSync?lastSync.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit',second:'2-digit'}):'—';setNote('Sincronizado a las '+t+' · '+items.length+' tomas, '+meds.length+' dosis · '+APP_V,true)}
 function saveCache(){try{localStorage.setItem(LS,JSON.stringify(items));localStorage.setItem(LSM2,JSON.stringify(meds))}catch(e){}}
@@ -1709,12 +1709,13 @@ function repBuild(r){
   y+=bh*3+9;
   note('Medias de días completos (si no hay ninguno, de los días con datos). Regularidad: 100 = tomas siempre a la hora habitual de su franja; 120 min o más de desviación media = 0.');
   // Gráficos
-  const bars=(vals,labels,hgt,colors,every,valEvery)=>{
-    need(hgt+16);const n=vals.length,bwid=CW/n,mx=Math.max(1,...vals)*1.15,base=y+hgt;
+  const bars=(vals,labels,hgt,colors,every,valEvery,ref)=>{
+    need(hgt+16);const n=vals.length,bwid=CW/n,mx=Math.max(1,...vals,ref||0)*1.15,base=y+hgt;
     set('setDrawColor',C.line);doc.setLineWidth(.3);doc.line(M,base,PW-M,base);
     vals.forEach((v,i)=>{const bh2=v/mx*(hgt-4),x=M+i*bwid+bwid*.17;set('setFillColor',colors[i]);if(bh2>0)doc.roundedRect(x,base-bh2,bwid*.66,Math.max(bh2,.6),.8,.8,'F');
       if(!valEvery||i%valEvery===0){font(n>16?5.5:7,'bold');T(Math.round(v),x+bwid*.33,base-bh2-1.2,{align:'center'})}
       if(!every||i%every===0){font(n>16?5.5:7,'normal',C.mut);T(labels[i],x+bwid*.33,base+4,{align:'center'})}});
+    if(ref){const yr=base-ref/mx*(hgt-4);set('setDrawColor',C.ink);doc.setLineWidth(.25);doc.setLineDashPattern([1.6,1.6],0);doc.line(M,yr,PW-M,yr);doc.setLineDashPattern([],0)}
     y=base+9};
   h2('Leche por día (ml)');
   const dd=r.days,ev=Math.ceil(dd.length/18);
@@ -1722,33 +1723,56 @@ function repBuild(r){
   note('Verde oscuro: día completo. Verde claro: día incompleto (el primero registrado o el día en curso).',7.5);
   if(r.frAvg){h2('Media de ml por franja horaria (días completos)');
     bars(r.frAvg,['23-02','02-05','05-08','08-11','11-14','14-17','17-20','20-23'],38,Array(8).fill(C.acc),0,0)}
-  // Detalle por día
-  const table=(cols,rows,hl)=>{
-    const rh=5.4,head=()=>{set('setFillColor',C.acct);doc.rect(M,y,cols.reduce((s,c)=>s+c.w,0),rh+1,'F');font(7.5,'bold',[255,255,255]);let x=M;cols.forEach(c=>{T(c.h,c.a==='r'?x+c.w-1.5:c.a==='c'?x+c.w/2:x+1.5,y+4.3,{align:c.a==='r'?'right':c.a==='c'?'center':'left'});x+=c.w});y+=rh+1};
-    need(rh*3+4);head();
-    rows.forEach((row,ri)=>{if(y+rh>PH-16){doc.addPage();y=M;head()}
-      if(ri%2===0){set('setFillColor',C.bg);doc.rect(M,y,cols.reduce((s,c)=>s+c.w,0),rh,'F')}
-      font(8,'normal');let x=M;cols.forEach((c,ci)=>{T(row[ci],c.a==='r'?x+c.w-1.5:c.a==='c'?x+c.w/2:x+1.5,y+3.8,{align:c.a==='r'?'right':c.a==='c'?'center':'left'});x+=c.w});y+=rh});
-    y+=3};
-  h2('Detalle por día');
-  table([{h:'Día',w:26},{h:'Biberones',w:22,a:'r'},{h:'Leche (ml)',w:24,a:'r'},{h:'ml por toma',w:24,a:'r'},{h:'Interv. medio',w:28,a:'r'},{h:'Interv. más largo',w:28,a:'r'},{h:'Regularidad',w:28,a:'r'}],
-    dd.map(d=>[dmy(d.k)+(d.full?'':' *'),d.n,d.ml,d.n?Math.round(d.ml/d.n):'-',fmtH(d.avgGap),fmtH(d.maxGap),d.score==null?'-':d.score]));
-  note('* Día incompleto: no cuenta en las medias.',7.5);
+  // Más gráficos
+  const lineCh=(ser,labels,hgt,fmt,mean,ev)=>{
+    const all=ser.flatMap(q=>q.v).filter(v=>v!=null);
+    if(!all.length){note('Sin datos suficientes para este gráfico.');return}
+    need(hgt+18);const n=labels.length,L0=M+12,W0=CW-12,base=y+hgt,top=y+3;
+    let mn=Math.min(...all,mean==null?Infinity:mean),mx=Math.max(...all,mean==null?-Infinity:mean);const pd=(mx-mn)*.15||1,lo=Math.max(0,mn-pd),hi=mx+pd;
+    const X=i=>L0+W0*(i+.5)/n,Y=v=>base-(base-top)*(v-lo)/(hi-lo);
+    for(let i=0;i<=4;i++){const v=lo+(hi-lo)*i/4,yy=base-(base-top)*i/4;set('setDrawColor',C.line);doc.setLineWidth(.2);doc.line(L0,yy,PW-M,yy);font(6.5,'normal',C.mut);T(fmt(v),M+10,yy+1.2,{align:'right'})}
+    if(mean!=null){set('setDrawColor',C.ink);doc.setLineWidth(.25);doc.setLineDashPattern([1.6,1.6],0);doc.line(L0,Y(mean),PW-M,Y(mean));doc.setLineDashPattern([],0)}
+    ser.forEach(q=>{
+      set('setDrawColor',q.c);set('setFillColor',q.c);doc.setLineWidth(.6);
+      for(let i=1;i<n;i++)if(q.v[i]!=null&&q.v[i-1]!=null)doc.line(X(i-1),Y(q.v[i-1]),X(i),Y(q.v[i]));
+      q.v.forEach((v,i)=>{if(v==null)return;doc.circle(X(i),Y(v),.8,'F');if(n<=16&&ser.length===1){font(6.5,'bold');T(fmt(v),X(i),Y(v)-2,{align:'center'})}});
+    });
+    labels.forEach((l,i)=>{if(i%ev===0){font(n>16?5.5:7,'normal',C.mut);T(l,X(i),base+4,{align:'center'})}});
+    if(ser.length>1){let lx=L0;ser.forEach(q=>{set('setFillColor',q.c);doc.rect(lx,base+6.3,3,1.6,'F');font(7,'normal',C.mut);T(q.n,lx+4,base+7.7);lx+=8+doc.getTextWidth(q.n)})}
+    y=base+(ser.length>1?12:9)};
+  const lab=dd.map(d=>dm2(d.k));
+  h2('Tomas por día');
+  bars(dd.map(d=>d.n),lab,36,dd.map(d=>d.full?C.acct:C.lt),ev,dd.length>24?ev:0,r.avgN);
+  note('La línea discontinua es la media de biberones al día ('+(r.avgN==null?'-':r.avgN.toFixed(1).replace('.',','))+'). Los complementos no cuentan como toma.',7.5);
+  h2('Reparto entre día y noche (ml)');
+  {const nb=dd.length,mxx=Math.max(1,...dd.map(d=>d.ml))*1.15,hg=38;need(hg+20);const bwid=CW/nb,base=y+hg;
+    set('setDrawColor',C.line);doc.setLineWidth(.3);doc.line(M,base,PW-M,base);
+    dd.forEach((d,i)=>{const x=M+i*bwid+bwid*.17,w=bwid*.66,h1=d.dayMl/mxx*(hg-4),h2b=d.nightMl/mxx*(hg-4);
+      set('setFillColor',C.acc);if(h1>0)doc.rect(x,base-h1,w,h1,'F');set('setFillColor',[86,98,128]);if(h2b>0)doc.rect(x,base-h1-h2b,w,h2b,'F');
+      if(i%ev===0){font(nb>16?5.5:7,'normal',C.mut);T(lab[i],x+w/2,base+4,{align:'center'})}});
+    set('setFillColor',C.acc);doc.rect(M,base+6.3,3,1.6,'F');font(7,'normal',C.mut);T('Día (08:00-21:00)',M+4,base+7.7);
+    set('setFillColor',[86,98,128]);doc.rect(M+38,base+6.3,3,1.6,'F');T('Noche (21:00-08:00)',M+42,base+7.7);y=base+12}
+  h2('Intervalo entre tomas por día');
+  lineCh([{v:dd.map(d=>d.avgGap),c:C.acct,n:'Intervalo medio'},{v:dd.map(d=>d.maxGap),c:[214,140,80],n:'Intervalo más largo'}],lab,40,v=>Math.floor(v/60)+'h'+pad(Math.round(v%60)),null,ev);
+  note('Tiempo entre biberones consecutivos (intervalos de hasta 12 h).',7.5);
+  h2('Regularidad por día');
+  lineCh([{v:dd.map(d=>d.score),c:C.acct,n:'Regularidad'}],lab,36,v=>String(Math.round(v)),r.score,ev);
+  note(r.score==null?'Hacen falta al menos 3 días completos para calcular la regularidad.':'100 = tomas siempre a la hora habitual. La línea discontinua es la media del periodo ('+r.score+').',7.5);
+  h2('Tomas a lo largo del día (media por día completo)');
+  {const hc=Array(24).fill(0);for(const d of r.fd)for(const it of d.bt)hc[Math.floor(mins(it.h)/60)]++;
+    bars(hc.map(v=>r.fd.length?v/r.fd.length:0),Array.from({length:24},(_,i)=>pad(i)),34,Array(24).fill(C.acc),0,0)}
+  note('Número medio de biberones que se dan en cada hora del reloj.',7.5);
   // Medicación
   h2('Medicación');
   if(MEDS.length){
     const med=MEDS.map(m=>{const c=r.cmp[m.k];return m.n+' ('+(m.t===1?'1 toma al día':m.t+' tomas al día')+'): '+(c.exp?c.got+' de '+c.exp+' dosis ('+Math.round(100*c.got/c.exp)+'%)':'sin datos de cumplimiento')}).join('   |   ');
     note(med,8.5);
-    const cw=Math.floor(150/MEDS.length);
-    table([{h:'Día',w:30},...MEDS.map(m=>({h:m.n,w:cw}))],
-      r.mdays.map(d=>[dmy(d.k),...MEDS.map(m=>{const a=d.by[m.k]||[];return (a.length?a.join(', '):'-')+((d.count&&a.length<m.t)?'  (falta '+(m.t-a.length)+')':'')})]));
+    for(const m of MEDS){
+      font(9,'bold');need(52);T(m.n+' · dosis por día',M,y+4);y+=5;
+      bars(r.mdays.map(d=>(d.by[m.k]||[]).length),r.mdays.map(d=>dm2(d.k)),30,r.mdays.map(d=>{const q=(d.by[m.k]||[]).length;return !d.count||q>=m.t?C.acct:[214,140,80]}),ev,r.mdays.length>24?ev:0,m.t);
+    }
+    note('Naranja: faltan dosis ese día. La línea discontinua marca las dosis diarias previstas. El cumplimiento cuenta los días naturales desde el primer registro de medicación hasta ayer.',7.5);
   }else note('Sin medicación configurada.',8.5);
-  note('El cumplimiento cuenta los días naturales desde el primer registro de medicación hasta ayer. El texto "(falta N)" avisa de dosis sin registrar.',7.5);
-  // Registro de tomas
-  h2('Registro de tomas');
-  const rows=[];for(const d of dd)for(const it of d.arr)rows.push([dmy(dnum(it.d)),it.h,it.q,it.comp?'Complemento':'Toma',dm2(d.k)]);
-  if(rows.length)table([{h:'Fecha',w:34},{h:'Hora',w:24,a:'c'},{h:'Leche (ml)',w:28,a:'r'},{h:'Tipo',w:44},{h:'Cuenta para el día',w:50}],rows);
-  else note('No hay tomas registradas en este periodo.');
   note('Informe generado a partir de los datos registrados en Milky Track. No sustituye la valoración del pediatra.',7.5);
   // Pie de página
   const n=doc.getNumberOfPages();
