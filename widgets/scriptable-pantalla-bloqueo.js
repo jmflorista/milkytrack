@@ -83,8 +83,8 @@ if (!d) {
     const t = (h * 60 + m + d.gap_medio_min) % 1440;
     prox = "~" + String(Math.floor(t / 60)).padStart(2, "0") + ":" + String(t % 60).padStart(2, "0");
   }
-  linea(w, "Última " + (d.ultima ? d.ultima.hora : "–") + (d.viejo ? " *" : ""));
-  linea(w, "Próxima " + (prox || "–"));
+  linea(w, "Última toma: " + (d.ultima ? d.ultima.hora : "–") + (d.viejo ? " *" : ""));
+  linea(w, "Próxima toma: " + (prox || "–"));
 }
 
 if (config.runsInWidget) {
