@@ -13,9 +13,9 @@
 <meta name="color-scheme" content="light dark">
 <script>try{var t=localStorage.getItem("mt_theme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <style>
-:root{--bg:#f6f4ee;--card:#fff;--ink:#2e3a33;--mut:#667068;--acc:#6f9a7b;--acct:#4b7358;--onacc:#1d2a22;--line:#e3dfd3;--day:#f2b84b;--night:#3b4a8c;--soft:#b9d3c1;--okbg:#dcebe0;--okfg:#2f5a3d;--offbg:#ece9df;--warnbg:#fbe9c8;--warnfg:#7a5410;--infobg:#e7eef8;--infofg:#2c4a73;--swoff:#cfcabb;--err:#d9534f;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#131915;--card:#1c241f;--ink:#e8ede9;--mut:#9aa89f;--acc:#6f9a7b;--acct:#8fc29d;--onacc:#0f1a12;--line:#2b362e;--night:#8c9be8;--soft:#3f5f4b;--okbg:#25402e;--okfg:#bfe2c9;--offbg:#2a332d;--warnbg:#3e3317;--warnfg:#f1d58f;--infobg:#1f2d42;--infofg:#aac6ee;--swoff:#46514a;--err:#ee7b77;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#131915;--card:#1c241f;--ink:#e8ede9;--mut:#9aa89f;--acc:#6f9a7b;--acct:#8fc29d;--onacc:#0f1a12;--line:#2b362e;--night:#8c9be8;--soft:#3f5f4b;--okbg:#25402e;--okfg:#bfe2c9;--offbg:#2a332d;--warnbg:#3e3317;--warnfg:#f1d58f;--infobg:#1f2d42;--infofg:#aac6ee;--swoff:#46514a;--err:#ee7b77;color-scheme:dark}
+:root{--bg:#f6f4ee;--card:#fff;--ink:#2e3a33;--mut:#667068;--acc:#6f9a7b;--acct:#4b7358;--onacc:#1d2a22;--line:#e3dfd3;--day:#f2b84b;--night:#3b4a8c;--soft:#b9d3c1;--okbg:#dcebe0;--okfg:#2f5a3d;--offbg:#ece9df;--warnbg:#fbe9c8;--warnfg:#7a5410;--infobg:#e7eef8;--infofg:#2c4a73;--swoff:#cfcabb;--err:#d9534f;--warn:#d9a23a;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#131915;--card:#1c241f;--ink:#e8ede9;--mut:#9aa89f;--acc:#6f9a7b;--acct:#8fc29d;--onacc:#0f1a12;--line:#2b362e;--night:#8c9be8;--soft:#3f5f4b;--okbg:#25402e;--okfg:#bfe2c9;--offbg:#2a332d;--warnbg:#3e3317;--warnfg:#f1d58f;--infobg:#1f2d42;--infofg:#aac6ee;--swoff:#46514a;--err:#ee7b77;--warn:#e6b85c;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#131915;--card:#1c241f;--ink:#e8ede9;--mut:#9aa89f;--acc:#6f9a7b;--acct:#8fc29d;--onacc:#0f1a12;--line:#2b362e;--night:#8c9be8;--soft:#3f5f4b;--okbg:#25402e;--okfg:#bfe2c9;--offbg:#2a332d;--warnbg:#3e3317;--warnfg:#f1d58f;--infobg:#1f2d42;--infofg:#aac6ee;--swoff:#46514a;--err:#ee7b77;--warn:#e6b85c;color-scheme:dark}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif}
 main{max-width:520px;margin:0 auto;padding:20px max(16px,env(safe-area-inset-right,0px)) 40px max(16px,env(safe-area-inset-left,0px))}
@@ -116,6 +116,7 @@ body[data-view="config"] .top .tr{display:flex;align-items:center;gap:6px}
 .cback{display:inline-block;margin:0 0 10px;font-size:.85rem;color:var(--acct);text-decoration:none}
 body[data-view="estadisticas"] .page[data-view="estadisticas"],body[data-view="medicacion"] .page[data-view="medicacion"]{display:block}
 .ch{font-size:1.05rem;font-weight:700;line-height:1.25;margin:0 0 2px;color:var(--ink)}
+.ch:not(:has(+.sub)){margin-bottom:14px}
 .sub{font-size:.8rem;line-height:1.35;color:var(--mut);margin:0 0 14px}
 .hero{background:var(--bg);border:1px solid var(--acc);border-radius:14px;padding:16px}
 .hero b{display:block;font-size:2.2rem;line-height:1.1;color:var(--acct);font-variant-numeric:tabular-nums}
@@ -273,7 +274,7 @@ html{overscroll-behavior-y:contain}
 </div>
 
 <div class="card" data-view="registro">
-  <h2>Nuevo biberón</h2>
+  <h2 class="ch">Nuevo biberón</h2>
   <div class="when"><div><b id="when1">Ahora</b><small id="when2"></small></div><button type="button" id="whenb">Cambiar</button></div>
   <div class="row whenin" id="whenin" hidden>
     <div><label for="d">Día</label><input id="d" type="date"></div>
@@ -343,6 +344,22 @@ html{overscroll-behavior-y:contain}
     <p class="note" id="mgnt" style="text-align:left;margin-top:10px"></p>
   </div>
 
+  <div class="card" id="ivcard" hidden>
+    <h2 class="ch">Intervalo de cada toma</h2>
+    <p class="sub">Tiempo desde la toma anterior · una marca por toma</p>
+    <div class="legend" style="margin:12px 0 2px"><span style="color:var(--acc)">■</span> Zona habitual (±30 min) &nbsp; <span style="color:var(--day)">●</span> Fuera de lo normal</div>
+    <svg id="c8" viewBox="0 0 360 250" role="img" aria-label="Tiempo entre tomas"></svg>
+    <div class="note">Día = tomas entre las 08:00 y las 21:00; noche = el resto. La zona verde se calcula por separado para cada una. Intervalos de más de 12 h no se cuentan.</div>
+  </div>
+
+  <div class="card" id="ivcard2" hidden>
+    <h2 class="ch">Intervalo medio por día</h2>
+    <p class="sub">Tiempo medio entre tomas de cada día · la línea discontinua es la media global</p>
+    <svg id="c9" viewBox="0 0 360 220" role="img" aria-label="Tiempo medio entre tomas de cada día"></svg>
+    <div class="note">Cada punto es el tiempo medio entre tomas de ese día (de corte a corte, como el resto de estadísticas). El de hoy aparece hueco porque aún no ha terminado.</div>
+  </div>
+
+
 <div class="card">
     <h2 class="ch">Desviación respecto a la hora habitual</h2>
     <p class="sub">Cuánto se adelanta o se atrasa cada toma frente a la media de su franja</p>
@@ -372,21 +389,6 @@ html{overscroll-behavior-y:contain}
     </div>
     <div class="legend" style="margin:12px 0 2px"><span style="color:var(--soft)">■</span> Día (08–21 h) &nbsp; <span style="color:var(--acct)">■</span> Noche (21–08 h)</div>
     <svg id="c4" viewBox="0 0 360 250" role="img" aria-label="Reparto diario entre día y noche"></svg>
-  </div>
-
-  <div class="card" id="ivcard" hidden>
-    <h2 class="ch">Tiempo entre tomas</h2>
-    <p class="sub">Tiempo desde la toma anterior · una marca por toma</p>
-    <div class="legend" style="margin:12px 0 2px"><span style="color:var(--acc)">■</span> Zona habitual (±30 min) &nbsp; <span style="color:var(--day)">●</span> Fuera de lo normal</div>
-    <svg id="c8" viewBox="0 0 360 250" role="img" aria-label="Tiempo entre tomas"></svg>
-    <div class="note">Día = tomas entre las 08:00 y las 21:00; noche = el resto. La zona verde se calcula por separado para cada una. Intervalos de más de 12 h no se cuentan.</div>
-  </div>
-
-  <div class="card" id="ivcard2" hidden>
-    <h2 class="ch">Media diaria entre tomas</h2>
-    <p class="sub">Tiempo medio entre tomas de cada día · línea discontinua = media global</p>
-    <svg id="c9" viewBox="0 0 360 220" role="img" aria-label="Tiempo medio entre tomas de cada día"></svg>
-    <div class="note">Cada punto es el tiempo medio entre tomas de ese día (de corte a corte, como el resto de estadísticas). El de hoy aparece hueco porque aún no ha terminado.</div>
   </div>
 
   <div class="card">
@@ -478,8 +480,9 @@ html{overscroll-behavior-y:contain}
 
 <div class="card" data-view="config" id="bcard">
   <h2 class="ch">Notificaciones de biberón</h2>
+  <p class="sub">Un aviso unos minutos antes de que toque la próxima toma.</p>
   <div class="srow">
-    <div><div class="t" id="avon-l">Avisar antes de la toma</div><div class="d">Una notificación unos minutos antes de la próxima toma estimada.</div></div>
+    <div><div class="t" id="avon-l">Avisar antes de la toma</div><div class="d">Usa la próxima toma estimada en Registro.</div></div>
     <button type="button" class="sw" id="avon" role="switch" aria-checked="false" aria-labelledby="avon-l"></button>
   </div>
   <div class="avdet" id="avdet" hidden>
@@ -492,8 +495,9 @@ html{overscroll-behavior-y:contain}
 
 <div class="card" data-view="config" id="rcard">
   <h2 class="ch">Notificaciones del resumen diario</h2>
+  <p class="sub">Cada mañana, un resumen del día anterior.</p>
   <div class="srow">
-    <div><div class="t" id="avres-l">Resumen de ayer a las 9:30</div><div class="d">Ml y tomas del día, comparación con los 7 días anteriores, intervalos y medicación.</div></div>
+    <div><div class="t" id="avres-l">Resumen de ayer a las 9:30</div><div class="d">Ml y tomas, comparación con los 7 días anteriores, intervalos y medicación.</div></div>
     <button type="button" class="sw" id="avres" role="switch" aria-checked="false" aria-labelledby="avres-l"></button>
   </div>
   <p class="avsub" id="rexl" style="margin:12px 0 6px">Así llegará</p>
@@ -813,8 +817,8 @@ function renderStats(){
   const ndays=kx-kmin+1,gapx=PERDAY;
   for(let k=kmin;k<=kx;k++){
     const dt=new Date(k*864e5);
-    s1.appendChild(el('text',{x:X(k),y:H1-24,'text-anchor':'middle',style:'font-size:8px'},(k===curK?'hoy':pad(dt.getUTCDate())+(gapx>=26?'/'+pad(dt.getUTCMonth()+1):''))));
-    if(g[k])s1.appendChild(el('text',{x:X(k),y:H1-10,'text-anchor':'middle',style:'fill:var(--ink);font-weight:600;font-size:8px'},g[k].filter(x=>!x.comp).length+(gapx>=46?' tomas':'')));
+    s1.appendChild(el('text',{x:X(k),y:H1-24,'text-anchor':'middle',style:'font-size:9px'},(k===curK?'hoy':pad(dt.getUTCDate())+(gapx>=26?'/'+pad(dt.getUTCMonth()+1):''))));
+    if(g[k])s1.appendChild(el('text',{x:X(k),y:H1-10,'text-anchor':'middle',style:'fill:var(--ink);font-weight:600;font-size:9px'},g[k].filter(x=>!x.comp).length+(gapx>=46?' tomas':'')));
   }
   {const ky=[];for(let k=kmin;k<=kx;k++)ky.push(k);scrollFinish(s1,Wc1,H1,L,ky)}
 
@@ -1125,16 +1129,16 @@ function renderStats(){
           const y=T0+r.b*RH;
           if(r.b%2===0)sv.appendChild(el('rect',{x:0,y:y,width:W,height:RH,style:'fill:var(--bg)'}));
           sv.appendChild(el('text',{x:6,y:y+25,style:'fill:var(--acct);font-weight:700;font-size:19px'},hab[r.b]!=null?clk(hab[r.b]):'–'));
-          sv.appendChild(el('text',{x:6,y:y+38,style:'font-size:9.5px'},pad((23+r.b*3)%24)+'–'+pad((26+r.b*3)%24)+' h'));
+          sv.appendChild(el('text',{x:6,y:y+38,style:'font-size:9px'},pad((23+r.b*3)%24)+'–'+pad((26+r.b*3)%24)+' h'));
           sv.appendChild(el('line',{x1:CX,x2:CX,y1:y+3,y2:y+RH-3,style:'stroke:var(--ink);stroke-width:1.5'}));
           const cy=y+RH/2;
           if(r.neg!=null){
             sv.appendChild(el('rect',{x:X(r.neg),y:cy-8,width:CX-X(r.neg),height:16,rx:8,style:'fill:var(--acct)'}));
-            sv.appendChild(el('text',{x:X(r.neg)-4,y:cy+4,'text-anchor':'end',style:'fill:var(--ink);font-weight:700;font-size:9.5px'},'−'+Math.round(-r.neg)+' min'));
+            sv.appendChild(el('text',{x:X(r.neg)-4,y:cy+4,'text-anchor':'end',style:'fill:var(--ink);font-weight:700;font-size:9px'},'−'+Math.round(-r.neg)+' min'));
           }
           if(r.pos!=null){
             sv.appendChild(el('rect',{x:CX,y:cy-8,width:X(r.pos)-CX,height:16,rx:8,style:'fill:var(--soft)'}));
-            sv.appendChild(el('text',{x:X(r.pos)+4,y:cy+4,style:'fill:var(--ink);font-weight:700;font-size:9.5px'},'+'+Math.round(r.pos)+' min'));
+            sv.appendChild(el('text',{x:X(r.pos)+4,y:cy+4,style:'fill:var(--ink);font-weight:700;font-size:9px'},'+'+Math.round(r.pos)+' min'));
           }
         });
         const st=rows.filter(r=>r.n&&nF[r.b]).map(r=>({b:r.b,mad:sF[r.b]/nF[r.b]}));
@@ -1326,12 +1330,12 @@ function renderMeds(){
     for(let i=0;i<nd;i++){
       const k=start+i,cx=L+i*bw+bw/2,arr=by[k]||[];
       arr.forEach((mn,s)=>{
-        sv.appendChild(el('circle',{cx:cx,cy:Y(mn/60),r:4.5,style:'fill:'+(s<M.t?(s?'var(--ink)':'var(--acc)'):'#d9534f')}));
+        sv.appendChild(el('circle',{cx:cx,cy:Y(mn/60),r:4.5,style:'fill:'+(s<M.t?(s?'var(--ink)':'var(--acc)'):'var(--err)')}));
         if(nd<=7)sv.appendChild(el('text',{x:cx,y:Y(mn/60)-8,'text-anchor':'middle',style:'fill:var(--ink)'},hhmmTxt(mn)));
       });
       const dd=new Date(k*864e5),late=k<today&&arr.length<M.t,extra=arr.length>M.t;
       sv.appendChild(el('text',{x:cx,y:H-24,'text-anchor':'middle'},(k===today?'hoy':pad(dd.getUTCDate())+'/'+pad(dd.getUTCMonth()+1))));
-      sv.appendChild(el('text',{x:cx,y:H-10,'text-anchor':'middle',style:'font-weight:600;fill:'+(late?'#d9534f':extra?'#d9a23a':'var(--ink)')},arr.length+'/'+M.t));
+      sv.appendChild(el('text',{x:cx,y:H-10,'text-anchor':'middle',style:'font-weight:600;fill:'+(late?'var(--err)':extra?'var(--warn)':'var(--ink)')},arr.length+'/'+M.t));
     }
   }
 }
@@ -1355,7 +1359,7 @@ function localBackend(){
 }
 
 const SB_URL='https://sprugeomabcgzipewmun.supabase.co',SB_KEY='sb_publishable_h3ydo1wcBZm3TQs2mPDkrQ_Ela-Rv6e',LSM2='tomas-leche-meds-v1';
-const APP_V='v26';let sb=null,rt=null,rtT=null,lastSync=null;
+const APP_V='v27';let sb=null,rt=null,rtT=null,lastSync=null;
 let AJ={activo:false,minutos:10,avisar_pasada:false,resumen:true,meds_cfg:null,next_at:null,next_label:null,last_ml:null},AJok=false,NEXT=null,lastPushed='';
 function syncNote(){const t=lastSync?lastSync.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit',second:'2-digit'}):'—';setNote('Sincronizado a las '+t+' · '+items.length+' tomas, '+meds.length+' dosis · '+APP_V,true)}
 function saveCache(){try{localStorage.setItem(LS,JSON.stringify(items));localStorage.setItem(LSM2,JSON.stringify(meds))}catch(e){}}
@@ -1421,10 +1425,10 @@ async function init(){
 }
 
 let okT=null;
-function showMsg(t,ok){const e=$('ok');e.textContent=t;e.style.borderColor=ok===true?'var(--acc)':ok==='warn'?'#d9a23a':'#d9534f';e.hidden=false;clearTimeout(okT);okT=setTimeout(()=>{e.hidden=true},4000)}
+function showMsg(t,ok){const e=$('ok');e.textContent=t;e.style.borderColor=ok===true?'var(--acc)':ok==='warn'?'var(--warn)':'var(--err)';e.hidden=false;clearTimeout(okT);okT=setTimeout(()=>{e.hidden=true},4000)}
 function toast(t,undo,warn){
   const e=$('ok'),sp=document.createElement('span'),bt=document.createElement('button');
-  e.textContent='';sp.textContent=t;e.style.borderColor=warn?'#d9a23a':'var(--line)';e.appendChild(sp);
+  e.textContent='';sp.textContent=t;e.style.borderColor=warn?'var(--warn)':'var(--line)';e.appendChild(sp);
   if(undo){bt.type='button';bt.textContent='Deshacer';bt.onclick=async()=>{bt.disabled=true;try{await undo();showMsg('Registro deshecho',true)}catch(x){showMsg('No se pudo deshacer.',false)}};e.appendChild(bt)}
   e.hidden=false;clearTimeout(okT);okT=setTimeout(()=>{e.hidden=true},8000);
 }
@@ -1502,7 +1506,7 @@ async function saveFile(name,blob){
   if(dl){await dl.save({filename:name,data:blob});return}
   const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);
 }
-function bkMsg(t,warn){const m=$('bkmsg');m.textContent=t;m.style.color=warn?'#a8741a':'var(--acct)'}
+function bkMsg(t,warn){const m=$('bkmsg');m.textContent=t;m.style.color=warn?'var(--warnfg)':'var(--acct)'}
 function backupData(){
   return{app:'milky-track',version:1,exported:new Date().toISOString(),
     items:items.map(x=>({id:x.id,d:x.d,h:x.h,q:x.q})),
@@ -1688,7 +1692,7 @@ function repSync(){
   $('rgo').disabled=!(r.nB||nm);
   if(!(r.nB||nm))s.textContent='No hay registros en este periodo.';
 }
-function repMsg(t,warn){const m=$('rmsg');m.textContent=t;m.style.color=warn?'#a8741a':'var(--acct)'}
+function repMsg(t,warn){const m=$('rmsg');m.textContent=t;m.style.color=warn?'var(--warnfg)':'var(--acct)'}
 document.querySelectorAll('#rpre button').forEach(x=>x.addEventListener('click',()=>{
   const cur=repCur(),first=repFirst();if(first==null)return;const n=Number(x.dataset.n);
   $('rfrom').value=iso(n?Math.max(first,cur-(n-1)):first);$('rto').value=iso(cur);repSync()}));
