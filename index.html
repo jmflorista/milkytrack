@@ -408,6 +408,14 @@ html{overscroll-behavior-y:contain}
     <div id="dvgrid" hidden></div>
   </div>
 
+  <div class="card" id="rkcard" hidden>
+    <h2 class="ch">Reloj de tomas habituales</h2>
+    <p class="sub">Dónde cae cada toma de hoy frente a su hora y su ventana habituales</p>
+    <svg id="rksvg" viewBox="0 0 360 330" role="img" aria-label="Reloj de 24 horas con las tomas habituales y las de hoy"></svg>
+    <div class="dvleg"><span><i style="background:none;border:2px solid var(--acct)"></i>Hora habitual</span><span><i style="background:var(--acc);opacity:.5"></i>Ventana habitual</span><span><i style="background:var(--acct);border-radius:50%"></i>Toma de hoy</span></div>
+    <div class="note" id="rkins" style="margin:10px 0 0"></div>
+  </div>
+
   <div class="card" id="rgcard">
     <h2 class="ch">Regularidad del horario</h2>
     <p class="sub">Cuánto se parece cada día a su horario habitual · días completos</p>
@@ -1232,6 +1240,37 @@ function renderStats(){
         }
       }
     }
+    {
+      const rk=$('rksvg'),ri=$('rkins');rk.textContent='';ri.textContent='';
+      $('rkcard').hidden=!nA;
+      if(nA){
+        const CX=180,CY=165,R=118,TW=22,clkM=o=>(1380+o+1440)%1440,ang=m=>m/1440*2*Math.PI-Math.PI/2,P=(r,m)=>[CX+r*Math.cos(ang(m)),CY+r*Math.sin(ang(m))];
+        const arc=(m1,m2,r,st)=>{const a=P(r,m1),b=P(r,m2),sp=((m2-m1)%1440+1440)%1440;return el('path',{d:'M'+a[0]+' '+a[1]+' A'+r+' '+r+' 0 '+(sp>720?1:0)+' 1 '+b[0]+' '+b[1],fill:'none',style:st,'stroke-linecap':'round'})};
+        rk.appendChild(el('circle',{cx:CX,cy:CY,r:R,fill:'none',style:'stroke:var(--line);stroke-width:'+TW}));
+        rk.appendChild(arc(1260,480,R,'stroke:var(--night);stroke-width:'+TW+';opacity:.16;stroke-linecap:butt'));
+        [0,360,720,1080].forEach(m=>{const q=P(R+TW/2+14,m);rk.appendChild(el('text',{x:q[0],y:q[1]+4,'text-anchor':'middle',style:'font-size:10px'},pad(m/60)+'h'))});
+        const av2=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null,rows=dvs.map((a,b)=>({b,n:a.length,neg:av2(a.filter(o=>o.d<0).map(o=>o.d)),pos:av2(a.filter(o=>o.d>0).map(o=>o.d)),td:(a.find(o=>o.k===curK)||{}).d}));
+        const nowM=mins(nowParts().h),nowO=(nowM-1380+1440)%1440,today=g[curK]||[];
+        const covered=Array(8).fill(false);for(const it of today)if(!it.comp)covered[fr(it)]=true;
+        let nx=null;for(let b=0;b<8;b++)if(hab[b]!=null&&!covered[b]&&hab[b]>=nowO-20&&(nx==null||hab[b]<hab[nx]))nx=b;
+        rows.forEach(r=>{if(hab[r.b]==null)return;const hm=clkM(hab[r.b]);
+          if(r.neg!=null||r.pos!=null)rk.appendChild(arc(hm+(r.neg||0),hm+(r.pos||0)+(r.neg==null?0:0),R,'stroke:var(--acc);stroke-width:'+TW+';opacity:.5'));
+        });
+        rows.forEach(r=>{if(hab[r.b]==null)return;const hm=clkM(hab[r.b]),q=P(R,hm),lb=P(R-TW-8,hm),isN=r.b===nx;
+          rk.appendChild(el('circle',{cx:q[0],cy:q[1],r:11,style:'fill:var(--card);stroke:var(--acct);stroke-width:'+(isN?3:2)+(isN?';stroke-dasharray:3 3':'')}));
+          rk.appendChild(el('text',{x:lb[0],y:lb[1]+3,'text-anchor':'middle',style:'font-size:10px;font-weight:700;fill:var(--acct)'},clk(hab[r.b])));
+        });
+        for(const it of today)if(!it.comp){const q=P(R,mins(it.h));rk.appendChild(el('circle',{cx:q[0],cy:q[1],r:6,style:'fill:var(--acct);stroke:var(--card);stroke-width:2'}))}
+        const n1=P(R-TW/2-6,nowM),n2=P(R+TW/2+6,nowM);rk.appendChild(el('line',{x1:n1[0],y1:n1[1],x2:n2[0],y2:n2[1],style:'stroke:var(--ink);stroke-width:2.5','stroke-linecap':'round'}));
+        const ncov=covered.filter(Boolean).length,tt=(x,y,st,t)=>rk.appendChild(el('text',{x:CX,y:y,'text-anchor':'middle',style:st},t));
+        tt(0,CY-14,'font-size:30px;font-weight:700;fill:var(--acct)',ncov+' de 8');
+        tt(0,CY+3,'font-size:10px','franjas con toma hoy');
+        if(nx!=null){const dm=Math.max(0,Math.round(hab[nx]-nowO));tt(0,CY+30,'font-size:10px','Próxima habitual');tt(0,CY+50,'font-size:18px;font-weight:700;fill:var(--ink)',clk(hab[nx]));tt(0,CY+65,'font-size:10px',dm>0?'en '+(dm>=60?Math.floor(dm/60)+' h '+pad(dm%60)+' min':dm+' min'):'ahora');}
+        else tt(0,CY+34,'font-size:11px;font-weight:600','Día completo');
+        const td=rows.map(r=>r.td).filter(v=>v!=null);
+        if(td.length){const m=Math.round(td.reduce((x,y)=>x+y,0)/td.length);ri.textContent=Math.abs(m)<3?'Hoy las tomas van a su hora habitual.':'Hoy las tomas van de media '+Math.abs(m)+' min '+(m<0?'adelantadas':'atrasadas')+' respecto a su hora habitual.'}
+      }
+    }
     if(nA){
       const tb2=document.createElement('table'),h1=document.createElement('tr'),t0=document.createElement('th');
       tb2.className='g';t0.textContent='Día';h1.appendChild(t0);
@@ -1443,7 +1482,7 @@ function localBackend(){
 }
 
 const SB_URL='https://sprugeomabcgzipewmun.supabase.co',SB_KEY='sb_publishable_h3ydo1wcBZm3TQs2mPDkrQ_Ela-Rv6e',LSM2='tomas-leche-meds-v1';
-const APP_V='v37';let sb=null,rt=null,rtT=null,lastSync=null;
+const APP_V='v40';let sb=null,rt=null,rtT=null,lastSync=null;
 let AJ={activo:false,minutos:10,avisar_pasada:false,resumen:true,resumen_hora:'09:30',meds_cfg:null,next_at:null,next_label:null,last_ml:null},AJok=false,NEXT=null,lastPushed='';
 function syncNote(){const t=lastSync?lastSync.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit',second:'2-digit'}):'—';setNote('Sincronizado a las '+t+' · '+items.length+' tomas, '+meds.length+' dosis · '+APP_V,true)}
 function saveCache(){try{localStorage.setItem(LS,JSON.stringify(items));localStorage.setItem(LSM2,JSON.stringify(meds))}catch(e){}}
