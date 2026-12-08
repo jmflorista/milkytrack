@@ -1042,8 +1042,9 @@ function renderStats(){
     }
     vd.forEach((x,i)=>{
       const bx=L+i*bw4+bw4*0.15,bwd=bw4*0.7,cx=bx+bwd/2,t2=x.dm+x.nm,hn=Y4(0)-Y4(x.nm),hd=Y4(x.nm)-Y4(t2);
-      s4.appendChild(el('rect',{x:bx,y:Y4(x.nm),width:bwd,height:hn,style:'fill:var(--acct)'}));
-      s4.appendChild(el('rect',{x:bx,y:Y4(t2),width:bwd,height:hd,rx:3,style:'fill:var(--soft)'}));
+      {const rp=(y,h,t,b)=>{const r=Math.min(3,h/2),x1=bx+bwd,y2=y+h;return el('path',{d:'M'+(bx+(t?r:0))+' '+y+'H'+(x1-(t?r:0))+(t?'Q'+x1+' '+y+' '+x1+' '+(y+r):'')+'V'+(y2-(b?r:0))+(b?'Q'+x1+' '+y2+' '+(x1-r)+' '+y2:'')+'H'+(bx+(b?r:0))+(b?'Q'+bx+' '+y2+' '+bx+' '+(y2-r):'')+'V'+(y+(t?r:0))+(t?'Q'+bx+' '+y+' '+(bx+r)+' '+y:'')+'Z',style:''})};
+        if(hn>0){const e=rp(Y4(x.nm),hn,hd<=0,true);e.setAttribute('style','fill:var(--acct)');s4.appendChild(e)}
+        if(hd>0){const e=rp(Y4(t2),hd,true,hn<=0);e.setAttribute('style','fill:var(--soft)');s4.appendChild(e)}}
       if(hn>=12)s4.appendChild(el('text',{x:cx,y:(Y4(0)+Y4(x.nm))/2+3,'text-anchor':'middle',style:'fill:var(--card);font-weight:600;font-size:10px'},x.nm));
       if(hd>=12)s4.appendChild(el('text',{x:cx,y:(Y4(x.nm)+Y4(t2))/2+3,'text-anchor':'middle',style:'fill:var(--ink);font-weight:600;font-size:10px'},x.dm));
       const dt2=new Date(x.k*864e5);
@@ -1482,7 +1483,7 @@ function localBackend(){
 }
 
 const SB_URL='https://sprugeomabcgzipewmun.supabase.co',SB_KEY='sb_publishable_h3ydo1wcBZm3TQs2mPDkrQ_Ela-Rv6e',LSM2='tomas-leche-meds-v1';
-const APP_V='v42';let sb=null,rt=null,rtT=null,lastSync=null;
+const APP_V='v43';let sb=null,rt=null,rtT=null,lastSync=null;
 let AJ={activo:false,minutos:10,avisar_pasada:false,resumen:true,resumen_hora:'09:30',meds_cfg:null,next_at:null,next_label:null,last_ml:null},AJok=false,NEXT=null,lastPushed='';
 function syncNote(){const t=lastSync?lastSync.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit',second:'2-digit'}):'—';setNote('Sincronizado a las '+t+' · '+items.length+' tomas, '+meds.length+' dosis · '+APP_V,true)}
 function saveCache(){try{localStorage.setItem(LS,JSON.stringify(items));localStorage.setItem(LSM2,JSON.stringify(meds))}catch(e){}}
