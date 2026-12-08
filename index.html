@@ -380,7 +380,11 @@ html{overscroll-behavior-y:contain}
     <div class="legend" style="margin:12px 0 2px"><span style="color:var(--acc)">■</span> Zona habitual (±30 min) &nbsp; <span style="color:var(--day)">●</span> Fuera de lo normal</div>
     <svg id="c8" viewBox="0 0 360 250" role="img" aria-label="Tiempo entre tomas"></svg>
     <div class="note">Día = tomas entre las 08:00 y las 21:00; noche = el resto. La zona verde se calcula por separado para cada una. Intervalos de más de 12 h no se cuentan.</div>
-    <h3 class="mini" style="margin-top:18px">Media diaria entre tomas <small style="font-weight:500">· línea discontinua = media global</small></h3>
+  </div>
+
+  <div class="card" id="ivcard2" hidden>
+    <h2 class="ch">Media diaria entre tomas</h2>
+    <p class="sub">Tiempo medio entre tomas de cada día · línea discontinua = media global</p>
     <svg id="c9" viewBox="0 0 360 220" role="img" aria-label="Tiempo medio entre tomas de cada día"></svg>
     <div class="note">Cada punto es el tiempo medio entre tomas de ese día (de corte a corte, como el resto de estadísticas). El de hoy aparece hueco porque aún no ha terminado.</div>
   </div>
@@ -958,7 +962,7 @@ function renderStats(){
     const nwI=new Date(),nowI=dnum(nowParts().d)*1440+nwI.getHours()*60+nwI.getMinutes(),pts=[];
     for(let i=1;i<bl.length;i++){const gp=bl[i].t-bl[i-1].t;if(gp>0&&gp<=720)pts.push({g:gp,t:bl[i].t,d:dnum(bl[i].d),h:bl[i].h,n:(mins(bl[i].h)>=1260||mins(bl[i].h)<480)})}
     const med=a=>{if(!a.length)return null;const q=a.slice().sort((x,y)=>x-y),m=q.length>>1;return q.length%2?q[m]:(q[m-1]+q[m])/2};
-    cd.hidden=pts.length<4;
+    cd.hidden=pts.length<4;$('ivcard2').hidden=true;
     if(pts.length>=4){
       const rec=pts.filter(x=>x.t>=nowI-14*1440),all=med(pts.map(x=>x.g)),md=rec.filter(x=>!x.n).map(x=>x.g),mn=rec.filter(x=>x.n).map(x=>x.g);
       const mD=md.length>=4?med(md):all,mN=mn.length>=4?med(mn):all;
@@ -984,9 +988,11 @@ function renderStats(){
       scrollFinish(s8,Wc8,H8,L,pts.map(p=>p.d));
       // Media diaria entre tomas
       const s9=$('c9');s9.textContent='';
+      $('ivcard2').hidden=true;
       const dg={};for(const p of pts){const k=Math.floor((p.t-c)/1440);(dg[k]=dg[k]||[]).push(p.g)}
       const dk=Object.keys(dg).map(Number).sort((x,y)=>x-y).filter(k=>dg[k].length>=2),dv=dk.map(k=>dg[k].reduce((t,x)=>t+x,0)/dg[k].length);
       if(dk.length>=2){
+        $('ivcard2').hidden=false;
         const gm=dv.reduce((t,x)=>t+x,0)/dv.length,H9=220,B9=26,T9=24,mx9=Math.max(...dv),mn9=Math.min(...dv),lo=Math.max(0,Math.floor((mn9-20)/30)*30),hi=Math.ceil((mx9+20)/30)*30,Y9=v=>H9-B9-(H9-B9-T9)*(v-lo)/(hi-lo),Wc9=Math.max(360,L+R+dk.length*PERDAY),st9=hi-lo>240?60:30;
         const f9=v=>Math.floor(Math.round(v)/60)+'h'+pad(Math.round(v)%60);
         for(let v=lo;v<=hi;v+=st9){
@@ -1349,7 +1355,7 @@ function localBackend(){
 }
 
 const SB_URL='https://sprugeomabcgzipewmun.supabase.co',SB_KEY='sb_publishable_h3ydo1wcBZm3TQs2mPDkrQ_Ela-Rv6e',LSM2='tomas-leche-meds-v1';
-const APP_V='v25';let sb=null,rt=null,rtT=null,lastSync=null;
+const APP_V='v26';let sb=null,rt=null,rtT=null,lastSync=null;
 let AJ={activo:false,minutos:10,avisar_pasada:false,resumen:true,meds_cfg:null,next_at:null,next_label:null,last_ml:null},AJok=false,NEXT=null,lastPushed='';
 function syncNote(){const t=lastSync?lastSync.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit',second:'2-digit'}):'—';setNote('Sincronizado a las '+t+' · '+items.length+' tomas, '+meds.length+' dosis · '+APP_V,true)}
 function saveCache(){try{localStorage.setItem(LS,JSON.stringify(items));localStorage.setItem(LSM2,JSON.stringify(meds))}catch(e){}}
