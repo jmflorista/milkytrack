@@ -1,0 +1,96 @@
+// Milky Track · widget de pantalla de bloqueo para Scriptable (iOS 16 o superior)
+// Muestra cómo va el día: ml y tomas, comparación con lo habitual a esta hora y la última toma.
+
+const ENDPOINT = "https://sprugeomabcgzipewmun.supabase.co/functions/v1/enviar-push";
+const SECRET = "PEGA_AQUI_TU_CLAVE"; // Supabase → Table Editor → push_cfg → cron_secret. No la compartas.
+
+const fm = FileManager.local();
+const CACHE = fm.joinPath(fm.documentsDirectory(), "milkytrack-estado.json");
+
+async function cargar() {
+  try {
+    const r = new Request(ENDPOINT);
+    r.method = "POST";
+    r.headers = { "Content-Type": "application/json", "x-cron-secret": SECRET };
+    r.body = JSON.stringify({ action: "estado" });
+    r.timeoutInterval = 15;
+    const j = await r.loadJSON();
+    if (j.error || j.ml == null) throw new Error(j.error || "sin datos");
+    fm.writeString(CACHE, JSON.stringify(j));
+    return j;
+  } catch (e) {
+    if (fm.fileExists(CACHE)) return Object.assign(JSON.parse(fm.readString(CACHE)), { viejo: true });
+    return null;
+  }
+}
+
+const sg = (v) => (v > 0 ? "+" : v < 0 ? "−" : "");
+const hh = (m) => Math.floor(m / 60) + "h" + String(Math.round(m) % 60).padStart(2, "0");
+
+function anillo(progreso, texto) {
+  const S = 100, c = S / 2, rad = 40, ctx = new DrawContext();
+  ctx.size = new Size(S, S);
+  ctx.opaque = false;
+  ctx.setLineWidth(9);
+  ctx.setStrokeColor(new Color("#ffffff", 0.28));
+  ctx.strokeEllipse(new Rect(c - rad, c - rad, rad * 2, rad * 2));
+  const p = Math.max(0.02, Math.min(1, progreso)), n = Math.max(2, Math.round(60 * p));
+  const trazo = new Path();
+  for (let i = 0; i <= n; i++) {
+    const a = -Math.PI / 2 + (2 * Math.PI * p * i) / n;
+    const pt = new Point(c + rad * Math.cos(a), c + rad * Math.sin(a));
+    if (i === 0) trazo.move(pt); else trazo.addLine(pt);
+  }
+  ctx.addPath(trazo);
+  ctx.setStrokeColor(Color.white());
+  ctx.strokePath();
+  ctx.setTextAlignedCenter();
+  ctx.setTextColor(Color.white());
+  ctx.setFont(Font.boldSystemFont(texto.length > 3 ? 24 : 28));
+  ctx.drawTextInRect(texto, new Rect(0, 33, S, 34));
+  return ctx.getImage();
+}
+
+function linea(w, texto, negrita) {
+  const t = w.addText(texto);
+  t.font = negrita ? Font.boldSystemFont(14) : Font.systemFont(12);
+  t.lineLimit = 1;
+  t.minimumScaleFactor = 0.7;
+  return t;
+}
+
+const d = await cargar();
+const familia = config.widgetFamily || "accessoryRectangular";
+const w = new ListWidget();
+w.refreshAfterDate = new Date(Date.now() + 15 * 60 * 1000);
+
+if (!d) {
+  linea(w, "Milky Track", true);
+  linea(w, "Sin datos todavía");
+} else if (familia === "accessoryInline") {
+  w.addText("🍼 " + d.ml + " ml · " + d.tomas + (d.tomas === 1 ? " toma" : " tomas") +
+    (d.dif_ml != null ? " · " + sg(d.dif_ml) + Math.abs(d.dif_ml) : ""));
+} else if (familia === "accessoryCircular") {
+  const ref = d.tipico_dia_ml || d.esperado_ml || 1;
+  const img = w.addImage(anillo(d.ml / ref, String(d.ml)));
+  img.centerAlignImage();
+} else {
+  linea(w, "🍼 " + d.ml + " ml · " + d.tomas + (d.tomas === 1 ? " toma" : " tomas"), true);
+  linea(w, d.esperado_ml != null
+    ? "A esta hora " + d.esperado_ml + " (" + sg(d.dif_ml) + Math.abs(d.dif_ml) + ")"
+    : "Día típico: " + (d.tipico_dia_ml || "–") + " ml");
+  linea(w, d.ultima
+    ? "Última " + d.ultima.hora + " · hace " + hh(d.ultima.hace_min) + (d.viejo ? " *" : "")
+    : "Aún sin tomas");
+}
+
+if (config.runsInWidget) {
+  Script.setWidget(w);
+} else if (familia === "accessoryCircular") {
+  await w.presentAccessoryCircular();
+} else if (familia === "accessoryInline") {
+  await w.presentAccessoryInline();
+} else {
+  await w.presentAccessoryRectangular();
+}
+Script.complete();
