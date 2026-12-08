@@ -272,6 +272,14 @@ html{overscroll-behavior-y:contain}
 .tabs a.fab svg{width:28px;height:28px}
 .tabs a.fab.on i{background:var(--acct)}
 .tabs a.fab,.tabs a.fab.on{color:var(--card)}
+.tabs{align-items:center}
+.tabs a:not(.fab).on{flex:0 0 auto;display:flex;align-items:center;gap:5px;height:38px;padding:0 11px 0 8px;margin:0 1px;border-radius:19px;background:rgba(111,154,123,.24)}
+.tabs a:not(.fab).on i{background:none;width:auto;height:auto;margin:0}
+.tabs a:not(.fab).on::after{content:attr(data-l);font-size:.72rem;font-weight:600;color:var(--acct);line-height:1}
+@media (max-width:350px){.tabs a:not(.fab).on{padding:0 8px 0 6px;gap:3px}.tabs a:not(.fab).on::after{font-size:.66rem}}
+.tabs a:not(.fab):not(.on){flex:1 0 34px;padding-left:0;padding-right:0;overflow:visible}
+.tabs .tg{flex:1;min-width:0;display:flex;align-items:center;justify-content:space-around}
+.tabs a.fab{flex:0 0 64px}
 </style><script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 </head>
 <body data-view="registro"><div id="ptr" role="status" aria-live="polite"></div>
@@ -590,11 +598,15 @@ html{overscroll-behavior-y:contain}
 <div class="note" id="note"></div>
 </main>
 <nav class="tabs" id="tabs">
-  <a href="#estadisticas" data-t="estadisticas" aria-label="Tomas" title="Tomas"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V10M12 20V4M19 20v-7"/></svg></i></a>
-  <a href="#medicacion" data-t="medicacion" aria-label="Medicación" title="Medicación"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 20.5a4.95 4.95 0 0 1-7-7l10-10a4.95 4.95 0 0 1 7 7z"/><path d="M8.5 8.5l7 7"/></svg></i></a>
+<div class="tg">
+  <a href="#estadisticas" data-t="estadisticas" data-l="Tomas" aria-label="Tomas" title="Tomas"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V10M12 20V4M19 20v-7"/></svg></i></a>
+  <a href="#medicacion" data-t="medicacion" data-l="Medicación" aria-label="Medicación" title="Medicación"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 20.5a4.95 4.95 0 0 1-7-7l10-10a4.95 4.95 0 0 1 7 7z"/><path d="M8.5 8.5l7 7"/></svg></i></a>
+</div>
   <a class="fab" href="#registro" data-t="registro" aria-label="Registro" title="Registro"><i><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg></i></a>
-  <a href="#historial" data-t="historial" aria-label="Datos" title="Datos"><i><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16"/></svg></i></a>
-  <a href="#config" data-t="config" aria-label="Ajustes y configuración" title="Ajustes y configuración"><i><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></i></a>
+<div class="tg">
+  <a href="#historial" data-t="historial" data-l="Datos" aria-label="Datos" title="Datos"><i><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16"/></svg></i></a>
+  <a href="#config" data-t="config" data-l="Ajustes" aria-label="Ajustes y configuración" title="Ajustes y configuración"><i><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></i></a>
+</div>
 </nav>
 <script>
 const $=id=>document.getElementById(id);
@@ -1431,7 +1443,7 @@ function localBackend(){
 }
 
 const SB_URL='https://sprugeomabcgzipewmun.supabase.co',SB_KEY='sb_publishable_h3ydo1wcBZm3TQs2mPDkrQ_Ela-Rv6e',LSM2='tomas-leche-meds-v1';
-const APP_V='v36';let sb=null,rt=null,rtT=null,lastSync=null;
+const APP_V='v37';let sb=null,rt=null,rtT=null,lastSync=null;
 let AJ={activo:false,minutos:10,avisar_pasada:false,resumen:true,resumen_hora:'09:30',meds_cfg:null,next_at:null,next_label:null,last_ml:null},AJok=false,NEXT=null,lastPushed='';
 function syncNote(){const t=lastSync?lastSync.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit',second:'2-digit'}):'—';setNote('Sincronizado a las '+t+' · '+items.length+' tomas, '+meds.length+' dosis · '+APP_V,true)}
 function saveCache(){try{localStorage.setItem(LS,JSON.stringify(items));localStorage.setItem(LSM2,JSON.stringify(meds))}catch(e){}}
