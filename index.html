@@ -336,7 +336,14 @@ html{overscroll-behavior-y:contain}
   <div class="card">
     <h2 class="ch">Evolución de la cantidad diaria</h2>
     <p class="sub" id="avgline"></p>
-    <svg id="c1" viewBox="0 0 360 290" role="img" aria-label="Evolución de la cantidad diaria"></svg>
+    <svg id="c1" viewBox="0 0 360 276" role="img" aria-label="Evolución de la cantidad diaria"></svg>
+  </div>
+
+  <div class="card">
+    <h2 class="ch">Tomas por día</h2>
+    <p class="sub" id="ntline"></p>
+    <svg id="c10" viewBox="0 0 360 200" role="img" aria-label="Número de tomas de cada día"></svg>
+    <div class="note">Número de biberones de cada día (sin contar los complementos). La línea discontinua es la media de los días completos; el de hoy aparece hueco porque aún no ha terminado.</div>
   </div>
 
   <div class="card">
@@ -816,7 +823,7 @@ function renderStats(){
   renderStrip(tk,tk?tot(curK):0,null);
   // Gráfico 1: evolución de la cantidad diaria (últimos 30 días)
   const W=360,H=220,L=36,R=12,T=14,B=26;
-  const s1=$('c1'),H1=290,B1=44,fk=full.slice().sort((a,b)=>a-b),kmax=fk[fk.length-1],kx=g[curK]&&!fk.includes(curK)?Math.max(kmax,curK):kmax,kmin=Math.max(fk[0],kx-89),vis=fk.filter(k=>k>=kmin),vt=vis.filter(k=>k>=kmax-29),Wc1=Math.max(360,48+(kx-kmin+1)*PERDAY);
+  const s1=$('c1'),H1=276,B1=30,fk=full.slice().sort((a,b)=>a-b),kmax=fk[fk.length-1],kx=g[curK]&&!fk.includes(curK)?Math.max(kmax,curK):kmax,kmin=Math.max(fk[0],kx-89),vis=fk.filter(k=>k>=kmin),vt=vis.filter(k=>k>=kmax-29),Wc1=Math.max(360,48+(kx-kmin+1)*PERDAY);
   const vals=vis.map(tot);
   let tm=null,tb0=0;
   if(vt.length>=3){
@@ -836,7 +843,7 @@ function renderStats(){
   }
   const X=k=>L+PERDAY*(k-kmin+.5),Y=v=>H1-B1-(H1-B1-T)*(v-y0)/(y1-y0);
   const avg=nMl/full.length;
-  $('avgline').textContent='Media: '+Math.round(avg)+' ml/día · Fecha del día y, debajo en negrita, nº de tomas del día';
+  $('avgline').textContent='Media: '+Math.round(avg)+' ml/día';
   $('trk').textContent=tm!=null?(tm>=0?'+':'−')+Math.abs(Math.round(tm))+' ml/día':'–';
   $('trks').textContent=tm!=null?'Tendencia diaria de la ingesta · sobre '+vt.length+' días completos':'Tendencia diaria (hacen falta 3 días completos)';
   if(vis.length>1)s1.appendChild(el('polyline',{points:vis.map(k=>X(k)+','+Y(tot(k))).join(' '),style:'fill:none;stroke:var(--acc);stroke-width:2'}));
@@ -854,10 +861,34 @@ function renderStats(){
   const ndays=kx-kmin+1,gapx=PERDAY;
   for(let k=kmin;k<=kx;k++){
     const dt=new Date(k*864e5);
-    s1.appendChild(el('text',{x:X(k),y:H1-24,'text-anchor':'middle',style:'font-size:9px'},(k===curK?'hoy':pad(dt.getUTCDate())+(gapx>=26?'/'+pad(dt.getUTCMonth()+1):''))));
-    if(g[k])s1.appendChild(el('text',{x:X(k),y:H1-10,'text-anchor':'middle',style:'fill:var(--ink);font-weight:600;font-size:9px'},g[k].filter(x=>!x.comp).length+(gapx>=46?' tomas':'')));
+    s1.appendChild(el('text',{x:X(k),y:H1-10,'text-anchor':'middle',style:'font-size:9px'},(k===curK?'hoy':pad(dt.getUTCDate())+(gapx>=26?'/'+pad(dt.getUTCMonth()+1):''))));
   }
   {const ky=[];for(let k=kmin;k<=kx;k++)ky.push(k);scrollFinish(s1,Wc1,H1,L,ky)}
+
+  // Gráfico: número de tomas por día
+  {
+    const s10=$('c10'),H10=200,B10=26,T10=22,nb=k=>g[k].filter(x=>!x.comp).length,dk10=[];
+    for(let k=kmin;k<=kx;k++)if(g[k])dk10.push(k);
+    s10.textContent='';
+    if(dk10.length){
+      const cv=dk10.map(nb),mx10=Math.max(...cv),top10=mx10+1,Y10=v=>H10-B10-(H10-B10-T10)*v/top10,Wc10=Math.max(360,48+(kx-kmin+1)*PERDAY),X10=k=>L+PERDAY*(k-kmin+.5);
+      const mean=nBot/full.length,bwid=Math.min(24,PERDAY*.6);
+      $('ntline').textContent='Media: '+mean.toFixed(1).replace('.',',')+' tomas/día';
+      for(let v=0;v<=top10;v+=top10>10?2:1){
+        s10.appendChild(el('line',{x1:L,x2:Wc10-R,y1:Y10(v),y2:Y10(v),style:'stroke:var(--line);stroke-width:1'}));
+        s10.appendChild(el('text',{x:L-6,y:Y10(v)+3,'text-anchor':'end'},v));
+      }
+      s10.appendChild(el('line',{x1:L,x2:Wc10-R,y1:Y10(mean),y2:Y10(mean),style:'stroke:var(--ink);stroke-width:1.2;stroke-dasharray:4 4;opacity:.6'}));
+      dk10.forEach((k,i)=>{
+        const x=X10(k),v=cv[i],hoy=!fk.includes(k),dt=new Date(k*864e5);
+        s10.appendChild(el('rect',{x:x-bwid/2,y:Y10(v),width:bwid,height:Y10(0)-Y10(v),rx:3,style:hoy?'fill:none;stroke:var(--acc);stroke-width:2':'fill:var(--acc)'}));
+        s10.appendChild(el('text',{x:x,y:Y10(v)-6,'text-anchor':'middle',style:'fill:var(--ink);font-weight:600;font-size:9px'},v));
+        s10.appendChild(el('text',{x:x,y:H10-8,'text-anchor':'middle',style:'font-size:9px'},k===curK?'hoy':pad(dt.getUTCDate())+(PERDAY>=26?'/'+pad(dt.getUTCMonth()+1):'')));
+      });
+      const ky10=[];for(let k=kmin;k<=kx;k++)ky10.push(k);
+      scrollFinish(s10,Wc10,H10,L,ky10);
+    }
+  }
 
   // Gráfico 2: tomas medias por franja de 3 h
   const s2=$('c2'),H2=240,B2=26,R2=14,cnt=Array(8).fill(0);
@@ -1396,7 +1427,7 @@ function localBackend(){
 }
 
 const SB_URL='https://sprugeomabcgzipewmun.supabase.co',SB_KEY='sb_publishable_h3ydo1wcBZm3TQs2mPDkrQ_Ela-Rv6e',LSM2='tomas-leche-meds-v1';
-const APP_V='v33';let sb=null,rt=null,rtT=null,lastSync=null;
+const APP_V='v34';let sb=null,rt=null,rtT=null,lastSync=null;
 let AJ={activo:false,minutos:10,avisar_pasada:false,resumen:true,resumen_hora:'09:30',meds_cfg:null,next_at:null,next_label:null,last_ml:null},AJok=false,NEXT=null,lastPushed='';
 function syncNote(){const t=lastSync?lastSync.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit',second:'2-digit'}):'—';setNote('Sincronizado a las '+t+' · '+items.length+' tomas, '+meds.length+' dosis · '+APP_V,true)}
 function saveCache(){try{localStorage.setItem(LS,JSON.stringify(items));localStorage.setItem(LSM2,JSON.stringify(meds))}catch(e){}}
