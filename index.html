@@ -88,14 +88,14 @@ button:active,.tabs a:active{transform:scale(.97)}
 .add{min-height:52px;border-radius:14px;font-size:1.05rem}
 .quick button{min-height:44px;font-size:1rem}
 .card[data-view]{display:none}
-body[data-view="registro"] .card[data-view="registro"],body[data-view="estadisticas"] .card[data-view="estadisticas"],body[data-view="medicacion"] .card[data-view="medicacion"],body[data-view="historial"] .card[data-view="historial"],body[data-view="informe"] .card[data-view="informe"],body[data-sub="main"] .card[data-sub="main"],body[data-sub="apariencia"] .card[data-sub="apariencia"],body[data-sub="medicacion"] .card[data-sub="medicacion"],body[data-sub="notificaciones"] .card[data-sub="notificaciones"]{display:block}
+body[data-view="registro"] .card[data-view="registro"],body[data-view="estadisticas"] .card[data-view="estadisticas"],body[data-view="medicacion"] .card[data-view="medicacion"],body[data-view="historial"] .card[data-view="historial"],body[data-view="informe"] .card[data-view="informe"],body[data-sub="main"] .card[data-sub="main"],body[data-sub="medicacion"] .card[data-sub="medicacion"],body[data-sub="notificaciones"] .card[data-sub="notificaciones"]{display:block}
 .tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;background:var(--card);border-top:1px solid var(--line);padding:6px max(4px,env(safe-area-inset-right,0px)) calc(8px + max(env(safe-area-inset-bottom,0px),16px)) max(4px,env(safe-area-inset-left,0px))}
 .tabs a{flex:1;min-width:0;text-align:center;text-decoration:none;color:var(--mut);font-size:.68rem;line-height:1.2;padding:4px 2px;border-radius:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tabs a span{display:block;font-size:1.35rem;line-height:1.15}
 .tabs a.on{color:var(--acct);font-weight:600}
 @media (max-width:430px){.tabs a{font-size:.62rem;padding:4px 0;letter-spacing:-.01em}}
 @media (max-width:350px){.tabs a{font-size:.54rem;padding:4px 0;letter-spacing:-.01em}}
-main{padding-bottom:calc(var(--tabsh,86px) + 28px)}
+main{padding-bottom:calc(var(--tabsh,76px) + 28px)}
 .page{display:none}
 .scw{position:relative}
 .scr{overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none;overscroll-behavior-x:contain}
@@ -163,20 +163,22 @@ table.dt button{background:none;border:0;color:var(--mut);font-size:1.1rem;paddi
 .bkrow{display:flex;gap:10px;flex-wrap:wrap}
 .bk{flex:1;min-width:140px;min-height:48px;border-radius:14px;border:1.5px solid var(--acc);background:var(--card);color:var(--acct);font:inherit;font-weight:700;cursor:pointer;padding:0 14px}
 .bk:disabled{opacity:.5}
+/* ---- Tabs solo iconos ---- */
+.tabs a{padding:2px 2px;font-size:0}
+.tabs a i{height:36px;width:min(60px,100%);margin:0 auto;border-radius:18px}
+.tabs a svg{width:24px;height:24px}
 /* ---- Conf estilo Ajustes ---- */
 #cfgnav{display:none;margin:0 2px 14px}
 body[data-view="config"] #cfgnav{display:block}
 body[data-sub="main"] #cfgnav .cback{display:none}
 #cfgnav .cback{display:inline-flex;align-items:center;gap:2px;min-height:44px;margin:-8px 0 0 -4px;padding:0 4px;font-size:1rem}
-.sptitle{font-size:1.9rem;line-height:1.15;font-weight:700;margin:0}
-.igrp{padding:0;overflow:hidden}
-.irow{display:flex;align-items:center;gap:10px;min-height:54px;padding:0 16px;color:var(--ink);text-decoration:none;border-top:1px solid var(--line);font-size:1rem}
-.irow:first-child{border-top:0}
-.irow:active{background:var(--bg)}
-.irow .iv{margin-left:auto;color:var(--mut);font-size:.95rem;text-align:right}
-.irow svg{flex:none;width:18px;height:18px;stroke:var(--mut);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;opacity:.7}
-.igrp.gap{margin-top:0}
-#thcard>.ch,#cfgcard>.ch{display:none}
+.sptitle{font-size:1.7rem;line-height:1.15;font-weight:700;margin:0}
+#cfgcard>.ch{display:none}
+.pill{display:inline-block;padding:5px 12px;border-radius:999px;background:var(--okbg);color:var(--okfg);font-size:.8rem;margin:0 6px 6px 0}
+.mrow{padding:12px 0;border-top:1px solid var(--line)}
+.mrow:first-of-type{border-top:0;padding-top:4px}
+.clink{display:flex;justify-content:space-between;align-items:center;min-height:44px;margin-top:6px;padding-top:6px;border-top:1px solid var(--line);color:var(--acct);font-weight:600;text-decoration:none}
+.clink svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 body:not([data-sub="notificaciones"]) #avdemo,body:not([data-sub="notificaciones"]) #avwarn{display:none!important}
 /* ---- KPIs iguales ---- */
 #kpi3{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px}
@@ -471,23 +473,33 @@ html{overscroll-behavior-y:contain}
   <p class="sub" style="margin:0">Resumen con medias, gráficos de leche por día y por franja, detalle día a día (biberones, ml, intervalos y regularidad), medicación con su cumplimiento y el listado completo de tomas del periodo.</p>
 </div>
 
-<div id="cfgnav"><a class="cback" href="#config">‹ Conf</a><h1 class="sptitle" id="sptitle">Conf</h1></div>
+<div id="cfgnav"><a class="cback" href="#config">‹ Ajustes</a><h1 class="sptitle" id="sptitle">Ajustes y configuración</h1></div>
 
-<div class="card igrp" data-view="config" data-sub="main">
-  <a class="irow" href="#config-apariencia"><span>Apariencia</span><span class="iv" id="cv-th">Automático</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>
-  <a class="irow" href="#config-medicacion"><span>Medicación</span><span class="iv" id="cv-med">–</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>
-  <a class="irow" href="#config-notificaciones"><span>Notificaciones</span><span class="iv" id="cv-not">–</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>
-</div>
-
-<div class="card" data-view="config" data-sub="apariencia" id="thcard">
+<div class="card" data-view="config" data-sub="main" id="thcard">
   <h2 class="ch">Apariencia</h2>
-  <p class="sub">Tema de la app en este móvil. «Automático» sigue el modo claro u oscuro del teléfono.</p>
+  <p class="sub">Tema de la app en este móvil. «Automático» sigue al teléfono.</p>
   <div class="chips" id="thchips" role="group" aria-label="Tema">
     <button type="button" data-th="auto">Automático</button>
     <button type="button" data-th="light">Claro</button>
     <button type="button" data-th="dark">Oscuro</button>
   </div>
 </div>
+
+<div class="card" data-view="config" data-sub="main" id="cfgsum">
+  <h2 class="ch">Medicación</h2>
+  <p class="sub">Aparece en Registro, Medicación e Informe.</p>
+  <div id="cfgpills"></div>
+  <a class="clink" href="#config-medicacion"><span>Editar medicación</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>
+</div>
+
+<div class="card" data-view="config" data-sub="main" id="notsum">
+  <h2 class="ch">Notificaciones</h2>
+  <p class="sub">Avisos en este móvil.</p>
+  <div class="srow mrow"><div class="t" id="avon2-l">Avisar antes de la toma</div><button type="button" class="sw" id="avon2" role="switch" aria-checked="false" aria-labelledby="avon2-l"></button></div>
+  <div class="srow mrow"><div class="t" id="avres2-l">Resumen de ayer a las 9:30</div><button type="button" class="sw" id="avres2" role="switch" aria-checked="false" aria-labelledby="avres2-l"></button></div>
+  <a class="clink" href="#config-notificaciones"><span>Más opciones</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>
+</div>
+
 
 <div class="card" data-view="config" data-sub="medicacion" id="cfgcard">
   <h2 class="ch">Medicación</h2>
@@ -565,12 +577,12 @@ html{overscroll-behavior-y:contain}
 <div class="note" id="note"></div>
 </main>
 <nav class="tabs" id="tabs">
-  <a href="#registro" data-t="registro"><i><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg></i>Registro</a>
-  <a href="#estadisticas" data-t="estadisticas"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V10M12 20V4M19 20v-7"/></svg></i>Tomas</a>
-  <a href="#medicacion" data-t="medicacion"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 20.5a4.95 4.95 0 0 1-7-7l10-10a4.95 4.95 0 0 1 7 7z"/><path d="M8.5 8.5l7 7"/></svg></i>Medicación</a>
-  <a href="#historial" data-t="historial"><i><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16"/></svg></i>Datos</a>
-  <a href="#informe" data-t="informe"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></svg></i>Informe</a>
-  <a href="#config" data-t="config"><i><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></i>Conf</a>
+  <a href="#registro" data-t="registro" aria-label="Registro" title="Registro"><i><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg></i></a>
+  <a href="#estadisticas" data-t="estadisticas" aria-label="Tomas" title="Tomas"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V10M12 20V4M19 20v-7"/></svg></i></a>
+  <a href="#medicacion" data-t="medicacion" aria-label="Medicación" title="Medicación"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 20.5a4.95 4.95 0 0 1-7-7l10-10a4.95 4.95 0 0 1 7 7z"/><path d="M8.5 8.5l7 7"/></svg></i></a>
+  <a href="#historial" data-t="historial" aria-label="Datos" title="Datos"><i><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16"/></svg></i></a>
+  <a href="#informe" data-t="informe" aria-label="Informe" title="Informe"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></svg></i></a>
+  <a href="#config" data-t="config" aria-label="Ajustes y configuración" title="Ajustes y configuración"><i><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></i></a>
 </nav>
 <script>
 const $=id=>document.getElementById(id);
@@ -1383,7 +1395,7 @@ function localBackend(){
 }
 
 const SB_URL='https://sprugeomabcgzipewmun.supabase.co',SB_KEY='sb_publishable_h3ydo1wcBZm3TQs2mPDkrQ_Ela-Rv6e',LSM2='tomas-leche-meds-v1';
-const APP_V='v28';let sb=null,rt=null,rtT=null,lastSync=null;
+const APP_V='v29';let sb=null,rt=null,rtT=null,lastSync=null;
 let AJ={activo:false,minutos:10,avisar_pasada:false,resumen:true,meds_cfg:null,next_at:null,next_label:null,last_ml:null},AJok=false,NEXT=null,lastPushed='';
 function syncNote(){const t=lastSync?lastSync.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit',second:'2-digit'}):'—';setNote('Sincronizado a las '+t+' · '+items.length+' tomas, '+meds.length+' dosis · '+APP_V,true)}
 function saveCache(){try{localStorage.setItem(LS,JSON.stringify(items));localStorage.setItem(LSM2,JSON.stringify(meds))}catch(e){}}
@@ -1480,24 +1492,25 @@ $('add').onclick=async()=>{
 $('dfilter').onclick=e=>{const b=e.target.closest('button');if(!b)return;hfilter=b.dataset.f;renderData()};
 function cfgMain(){
   try{
-    const th=document.documentElement.dataset.theme,tv=th==='dark'?'Oscuro':th==='light'?'Claro':'Automático';$('cv-th').textContent=tv;
-    const n=document.querySelectorAll('#cfglist .crow').length;$('cv-med').textContent=n===1?'1 medicina':n+' medicinas';
-    const a=$('avon').getAttribute('aria-checked')==='true',r=$('avres').getAttribute('aria-checked')==='true';
-    $('cv-not').textContent=a&&r?'Biberón y resumen':a?'Biberón':r?'Resumen':'Desactivadas';
+    const bx=$('cfgpills');bx.textContent='';
+    if(!MEDS.length){const e=document.createElement('p');e.className='sub';e.style.margin='0 0 6px';e.textContent='Todavía no hay medicación.';bx.appendChild(e)}
+    MEDS.forEach(m=>{const sp=document.createElement('span');sp.className='pill';sp.textContent=m.n+' · '+m.t+(m.t===1?' al día':' al día');bx.appendChild(sp)});
+    [['avon2','avon'],['avres2','avres']].forEach(([a,b])=>{const x=$(a),y=$(b);x.setAttribute('aria-checked',y.getAttribute('aria-checked')||'false');x.disabled=y.disabled;x.classList.toggle('on',y.classList.contains('on'));x.className=y.className});
   }catch(e){}
 }
+['avon','avres'].forEach(i=>{$(i+'2').onclick=()=>$(i).click()});
 const VIEWS=['registro','estadisticas','medicacion','historial','informe','config'];
 function setView(){
-  const raw=(location.hash||'').replace('#','').replace(/^avisos$/,'config-notificaciones'),pp=raw.split('-'),h=pp[0],v=VIEWS.includes(h)?h:'registro',SUBS={apariencia:'Apariencia',medicacion:'Medicación',notificaciones:'Notificaciones'},sub=v==='config'&&SUBS[pp[1]]?pp[1]:'main';
+  const raw=(location.hash||'').replace('#','').replace(/^avisos$/,'config-notificaciones'),pp=raw.split('-'),h=pp[0],v=VIEWS.includes(h)?h:'registro',SUBS={medicacion:'Medicación',notificaciones:'Notificaciones'},sub=v==='config'&&SUBS[pp[1]]?pp[1]:'main';
   document.body.dataset.view=v;document.body.dataset.sub=sub;
-  $('sptitle').textContent=sub==='main'?'Conf':SUBS[sub];
+  $('sptitle').textContent=sub==='main'?'Ajustes y configuración':SUBS[sub];
   cfgMain();
   requestAnimationFrame(()=>requestAnimationFrame(snapScr));
   document.querySelectorAll('#tabs a').forEach(a=>{const on=a.dataset.t===v;a.classList.toggle('on',on);if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
   window.scrollTo(0,0);
 }
 window.addEventListener('hashchange',setView);
-try{const mo=new MutationObserver(cfgMain);mo.observe($('cfglist'),{childList:true,subtree:true});['avon','avres'].forEach(i=>mo.observe($(i),{attributes:true,attributeFilter:['aria-checked']}));mo.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']})}catch(e){}
+try{const mo=new MutationObserver(cfgMain);mo.observe($('cfglist'),{childList:true,subtree:true});['avon','avres'].forEach(i=>mo.observe($(i),{attributes:true,attributeFilter:['aria-checked','class','disabled']}))}catch(e){}
 setInterval(()=>{try{renderStats()}catch(e){}try{renderMeds()}catch(e){}try{renderHome()}catch(e){}},60000);
 $('medchecks').addEventListener('change',renderBtn);
 
