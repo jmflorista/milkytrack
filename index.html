@@ -496,7 +496,7 @@ html{overscroll-behavior-y:contain}
   <h2 class="ch">Notificaciones</h2>
   <p class="sub">Avisos en este móvil.</p>
   <div class="srow mrow"><div class="t" id="avon2-l">Avisar antes de la toma</div><button type="button" class="sw" id="avon2" role="switch" aria-checked="false" aria-labelledby="avon2-l"></button></div>
-  <div class="srow mrow"><div class="t" id="avres2-l">Resumen diario a las 9:30</div><button type="button" class="sw" id="avres2" role="switch" aria-checked="false" aria-labelledby="avres2-l"></button></div>
+  <div class="srow mrow"><div><div class="t" id="avres2-l">Resumen diario</div><div class="d" id="avres2-d"></div></div><button type="button" class="sw" id="avres2" role="switch" aria-checked="false" aria-labelledby="avres2-l"></button></div>
   <a class="clink" href="#config-notificaciones"><span>Más opciones</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>
 </div>
 
@@ -538,11 +538,12 @@ html{overscroll-behavior-y:contain}
 
 <div class="card" data-view="config" data-sub="notificaciones" id="rcard">
   <h2 class="ch">Resumen diario</h2>
-  <p class="sub">Cada mañana, un resumen del día anterior.</p>
+  <p class="sub">Un resumen del día anterior a la hora que elijas.</p>
   <div class="srow">
-    <div><div class="t" id="avres-l">Resumen diario a las 9:30</div><div class="d">Ml y tomas del día anterior, comparación con los 7 días previos, intervalos y medicación.</div></div>
+    <div><div class="t" id="avres-l">Enviar el resumen</div><div class="d">Ml y tomas del día anterior, comparación con los 7 días previos, intervalos y medicación.</div></div>
     <button type="button" class="sw" id="avres" role="switch" aria-checked="false" aria-labelledby="avres-l"></button>
   </div>
+  <div class="srow" style="margin-top:14px;padding-top:14px;border-top:1px solid var(--line)"><label class="t" for="reshora" style="margin:0;font-size:1rem;color:var(--ink)">Hora del envío</label><input type="time" id="reshora" step="300" style="width:auto;min-width:110px"></div>
   <p class="avsub" id="rexl" style="margin:12px 0 6px">Así llegará</p>
   <div class="avex" id="rex" style="margin-top:0"></div>
   <div class="avdet" id="resdet" hidden>
@@ -1395,8 +1396,8 @@ function localBackend(){
 }
 
 const SB_URL='https://sprugeomabcgzipewmun.supabase.co',SB_KEY='sb_publishable_h3ydo1wcBZm3TQs2mPDkrQ_Ela-Rv6e',LSM2='tomas-leche-meds-v1';
-const APP_V='v30';let sb=null,rt=null,rtT=null,lastSync=null;
-let AJ={activo:false,minutos:10,avisar_pasada:false,resumen:true,meds_cfg:null,next_at:null,next_label:null,last_ml:null},AJok=false,NEXT=null,lastPushed='';
+const APP_V='v31';let sb=null,rt=null,rtT=null,lastSync=null;
+let AJ={activo:false,minutos:10,avisar_pasada:false,resumen:true,resumen_hora:'09:30',meds_cfg:null,next_at:null,next_label:null,last_ml:null},AJok=false,NEXT=null,lastPushed='';
 function syncNote(){const t=lastSync?lastSync.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit',second:'2-digit'}):'—';setNote('Sincronizado a las '+t+' · '+items.length+' tomas, '+meds.length+' dosis · '+APP_V,true)}
 function saveCache(){try{localStorage.setItem(LS,JSON.stringify(items));localStorage.setItem(LSM2,JSON.stringify(meds))}catch(e){}}
 async function fetchAll(t){let out=[],from=0;for(;;){const r=await sb.from(t).select('*').order('id').range(from,from+999);if(r.error)throw r.error;out=out.concat(r.data);if(r.data.length<1000)break;from+=1000}return out}
@@ -1843,15 +1844,17 @@ function pill(id,cls,txt){const e=$(id);e.className='pill '+cls;e.textContent=tx
 function avCtx(){
   const okdb=!!(sb&&backend&&backend.kind==='db');
   if(okdb)return{okdb:true,aj:AJ,ok:AJok,ps:PS};
-  if(!DEMO){const t=Math.floor((Date.now()+35*60000)/60000)*60000;DEMO={activo:true,minutos:10,avisar_pasada:false,resumen:true,resumen_for:null,next_at:new Date(t).toISOString(),next_label:hhmm(t),last_ml:90}}
+  if(!DEMO){const t=Math.floor((Date.now()+35*60000)/60000)*60000;DEMO={activo:true,minutos:10,avisar_pasada:false,resumen:true,resumen_hora:'09:30',resumen_for:null,next_at:new Date(t).toISOString(),next_label:hhmm(t),last_ml:90}}
   return{okdb:false,aj:DEMO,ok:true,ps:{ok:true,standalone:true,perm:'granted',sub:true,n:1}};
 }
+const resHora=aj=>{const m=/^(\d\d):(\d\d)/.exec(String(aj.resumen_hora||'09:30'));return m?m[1]+':'+m[2]:'09:30'};
+const resFmt=aj=>{const h=resHora(aj);return Number(h.slice(0,2))+':'+h.slice(3)};
 function proximoResumen(aj){
   const n=new Date(),min=n.getHours()*60+n.getMinutes(),hoy=n.getFullYear()+'-'+pad(n.getMonth()+1)+'-'+pad(n.getDate());
-  const enviado=aj.resumen_for===hoy;
-  if(!enviado&&min<570)return'Próximo envío: hoy a las 9:30.';
-  if(!enviado&&min<720)return'Se enviará en cuanto se revise, en menos de un minuto.';
-  return'Próximo envío: mañana a las 9:30.';
+  const h=resHora(aj),rm=Number(h.slice(0,2))*60+Number(h.slice(3)),enviado=aj.resumen_for===hoy,f=resFmt(aj);
+  if(!enviado&&min<rm)return'Próximo envío: hoy a las '+f+'.';
+  if(!enviado&&min<rm+150)return'Se enviará en cuanto se revise, en menos de un minuto.';
+  return'Próximo envío: mañana a las '+f+'.';
 }
 const RES_SAMPLE={title:'Resumen del sáb, 5 dic',body:'🍼 610 ml en 8 tomas (media 76 ml)\n📈 +45 ml (+8 %) frente a los 7 días anteriores (565 ml)\n⏱ Intervalo medio 2:50 (antes 3:05) · máximo 4:10\n💊 Deltius 1/1 · AERO Net 2/2'};
 let RES_EX=null,RES_LOADING=false;
@@ -1886,6 +1889,8 @@ function renderAvisos(){
   // resumen diario
   swSet('avres',res);$('avres').disabled=!c.ok;
   $('resdet').hidden=!res;
+  if(document.activeElement!==$('reshora'))$('reshora').value=resHora(aj);
+  $('reshora').disabled=!c.ok;$('avres2-d').textContent='Cada día a las '+resFmt(aj);
   let rn=proximoResumen(aj);if(aj.resumen_for){const d=new Date(aj.resumen_for+'T12:00:00');rn+=' Último envío: '+d.toLocaleDateString('es-ES',{day:'numeric',month:'short'})+'.'}
   $('resnext').textContent=rn;
   $('pres').disabled=!okdb;
@@ -1919,10 +1924,11 @@ async function saveAj(patch){
   if(!AJok){renderAvisos();return}
   const prev=Object.assign({},AJ);Object.assign(AJ,patch);renderAvisos();
   const r=await sb.from('ajustes').upsert(Object.assign({id:1},patch));
-  if(r.error){AJ=prev;renderAvisos();$('avst').textContent='No se pudo guardar: '+r.error.message}
+  if(r.error){AJ=prev;renderAvisos();{const m=String(r.error.message||'');(/resumen_hora/.test(m)?$('rst'):$('avst')).textContent=/resumen_hora/.test(m)?'Falta actualizar Supabase: ejecuta el SQL config-resumen-hora.':'No se pudo guardar: '+m}}
 }
 $('avon').onclick=()=>saveAj({activo:!avCtx().aj.activo});
 $('avres').onclick=()=>saveAj({resumen:!avCtx().aj.resumen});
+$('reshora').onchange=()=>{const v=$('reshora').value;if(/^\d\d:\d\d$/.test(v))saveAj({resumen_hora:v});else $('reshora').value=resHora(avCtx().aj)};
 $('avmin').onclick=e=>{const b=e.target.closest('button');if(b)saveAj({minutos:Number(b.dataset.m)})};
 window.addEventListener('hashchange',()=>{if(/^#(config|avisos)/.test(location.hash))refreshPush()});
 
