@@ -80,7 +80,9 @@ if (!d) {
     ? "A esta hora " + d.esperado_ml + " (" + sg(d.dif_ml) + Math.abs(d.dif_ml) + ")"
     : "Día típico: " + (d.tipico_dia_ml || "–") + " ml");
   linea(w, d.ultima
-    ? "Última " + d.ultima.hora + " · hace " + hh(d.ultima.hace_min) + (d.viejo ? " *" : "")
+    ? (d.proxima
+      ? "Últ. " + d.ultima.hora + " · Próx. " + d.proxima
+      : "Última " + d.ultima.hora + " · hace " + hh(d.ultima.hace_min)) + (d.viejo ? " *" : "")
     : "Aún sin tomas");
 }
 
