@@ -77,14 +77,23 @@ if (!d) {
 } else {
   linea(w, "🍼 " + d.ml + " ml · " + d.tomas + (d.tomas === 1 ? " toma" : " tomas"), true);
   // Próxima: la prevista por la app; si no hay, última + intervalo medio de hoy (~)
-  let prox = d.proxima;
+  let prox = d.proxima, est = false;
   if (!prox && d.ultima && d.gap_medio_min) {
     const [h, m] = d.ultima.hora.split(":").map(Number);
     const t = (h * 60 + m + d.gap_medio_min) % 1440;
-    prox = "~" + String(Math.floor(t / 60)).padStart(2, "0") + ":" + String(t % 60).padStart(2, "0");
+    prox = String(Math.floor(t / 60)).padStart(2, "0") + ":" + String(t % 60).padStart(2, "0");
+    est = true;
+  }
+  let falta = "";
+  const mt = prox && /(\d{1,2}):(\d{2})/.exec(prox);
+  if (mt) {
+    const ahora = new Date();
+    let dif = Number(mt[1]) * 60 + Number(mt[2]) - (ahora.getHours() * 60 + ahora.getMinutes());
+    if (dif < -720) dif += 1440;
+    falta = dif <= 0 ? " (ya toca)" : " (" + hh(dif) + ")";
   }
   linea(w, "Última toma: " + (d.ultima ? d.ultima.hora : "–") + (d.viejo ? " *" : ""));
-  linea(w, "Próxima toma: " + (prox || "–"));
+  linea(w, "Próxima toma: " + (prox ? (est ? "~" : "") + prox + falta : "–"));
 }
 
 if (config.runsInWidget) {
