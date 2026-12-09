@@ -106,6 +106,10 @@ main{padding-bottom:calc(var(--tabsh,76px) + 28px)}
 body[data-view="config"] .top .tr{display:flex;align-items:center;gap:6px}
 .crow{display:flex;align-items:center;gap:6px;padding:10px 0;border-top:1px solid var(--line);flex-wrap:wrap}
 .crow:first-child{border-top:0}
+.crow .mreg{flex:1 0 100%;padding:2px 2px 0;font-size:.9rem;color:var(--mut)}
+.crow .mreg .sw{width:44px;height:26px}
+.crow .mreg .sw::after{width:20px;height:20px}
+.crow .mreg .sw[aria-checked="true"]::after{transform:translateX(18px)}
 .crow input[type=text]{flex:1 1 90px;min-width:0;font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
 .cstep{display:flex;align-items:center;gap:6px}
 .cstep button{width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:1.1rem;cursor:pointer;padding:0}
@@ -532,10 +536,6 @@ html{overscroll-behavior-y:contain}
 <div class="card" data-view="config" data-sub="medicacion" id="cfgcard">
   <h2 class="ch">Medicación</h2>
   <p class="sub">Es la que aparece en Registro, en la pestaña Medicación, en el Informe y en el resumen diario. Se guarda en tu cuenta y se ve igual en todos los móviles.</p>
-  <div class="srow" style="margin-bottom:10px">
-    <div><div class="t" id="mreg-l">Mostrar en Registro</div><div class="d">Muestra las casillas de medicación al guardar un biberón.</div></div>
-    <button type="button" class="sw" id="mreg" role="switch" aria-checked="true" aria-labelledby="mreg-l"></button>
-  </div>
   <div id="cfglist"></div>
   <button class="avbtn" id="cfgadd" type="button">+ Añadir medicación</button>
   <div class="cst" id="cfgst"></div>
@@ -643,7 +643,7 @@ function renderWhen(){
 }
 function lastQ(){let b=null;for(const i of items)if(!b||(i.d+i.h)>(b.d+b.h))b=i;return b}
 function renderBtn(){
-  const q=Number($('q').value)||0,sel=MEDS.filter(m=>$(m.cb).checked),b=$('add');
+  const q=Number($('q').value)||0,sel=MEDS.filter(m=>$(m.cb)&&$(m.cb).checked),b=$('add');
   b.textContent=q>0&&sel.length?'Guardar biberón y medicación':q>0?'Guardar biberón':sel.length?'Guardar medicación':'Guardar';
 }
 let qInit=false;
@@ -656,7 +656,7 @@ function renderHome(){
   const td=nowParts().d;
   for(const m of MEDS){
     const n=meds.filter(r=>r.med===m.k&&r.d===td).length;
-    $('ms_'+m.k).textContent='('+tomasTxt(m.t)+') · hoy '+n+'/'+m.t;
+    const ms=$('ms_'+m.k);if(ms)ms.textContent='('+tomasTxt(m.t)+') · hoy '+n+'/'+m.t;
   }
   renderBtn();
 }
@@ -1351,18 +1351,20 @@ function normMeds(a){
     if(!x||typeof x.k!=='string'||!/^[a-z0-9_]{1,40}$/.test(x.k)||seen.has(x.k))continue;
     const n=String(x.n==null?'':x.n).trim().slice(0,40),t=Math.round(Number(x.t));
     if(!n||!(t>=1&&t<=6))continue;
-    seen.add(x.k);out.push({k:x.k,n,t});
+    seen.add(x.k);out.push(x.reg===false?{k:x.k,n,t,reg:false}:{k:x.k,n,t});
   }
   return out;
 }
-function setMeds(a){MEDS=(a||MEDS_DEF).map(m=>({k:m.k,n:m.n,t:m.t,cb:'m_'+m.k,box:'mbox_'+m.k,svg:'msvg_'+m.k}))}
+const medPlain=m=>m.reg===false?{k:m.k,n:m.n,t:m.t,reg:false}:{k:m.k,n:m.n,t:m.t};
+function setMeds(a){MEDS=(a||MEDS_DEF).map(m=>({k:m.k,n:m.n,t:m.t,reg:m.reg!==false,cb:'m_'+m.k,box:'mbox_'+m.k,svg:'msvg_'+m.k}))}
 function loadMedsLocal(){let c=null;try{c=normMeds(JSON.parse(localStorage.getItem(LSMC)))}catch(e){}setMeds(c)}
 loadMedsLocal();
 function buildMedUI(){
   const was=new Set(MEDS.filter(m=>$(m.cb)&&$(m.cb).checked).map(m=>m.k));
   const mc=$('medchecks');mc.textContent='';
+  const vis=MEDS.filter(m=>m.reg);$('medlab').hidden=!vis.length&&!!MEDS.length;mc.hidden=!vis.length&&!!MEDS.length;
   if(!MEDS.length){const e=document.createElement('div');e.className='hint';e.textContent='No hay medicación configurada (pestaña Conf).';mc.appendChild(e)}
-  for(const m of MEDS){
+  for(const m of vis){
     const l=document.createElement('label'),i=document.createElement('input'),sp=document.createElement('span'),sm=document.createElement('small');
     l.className='chk';i.type='checkbox';i.id=m.cb;i.checked=was.has(m.k);sm.id='ms_'+m.k;
     sp.appendChild(document.createTextNode(m.n+' '));sp.appendChild(sm);l.append(i,sp);mc.appendChild(l);
@@ -1377,8 +1379,8 @@ function buildMedUI(){
 }
 function applyMeds(list){
   setMeds(list);
-  try{localStorage.setItem(LSMC,JSON.stringify(MEDS.map(m=>({k:m.k,n:m.n,t:m.t}))))}catch(e){}
-  buildMedUI();applyRegMed();render();renderConfig();
+  try{localStorage.setItem(LSMC,JSON.stringify(MEDS.map(medPlain)))}catch(e){}
+  buildMedUI();renderBtn();render();renderConfig();
 }
 const durTxt=m=>{m=Math.round(Math.abs(m));return m>=60?Math.floor(m/60)+' h '+pad(m%60)+' min':m+' min'};
 const hhmmTxt=m=>{m=Math.round(m);return pad(Math.floor(m/60))+':'+pad(m%60)};
@@ -1487,7 +1489,7 @@ function localBackend(){
 }
 
 const SB_URL='https://sprugeomabcgzipewmun.supabase.co',SB_KEY='sb_publishable_h3ydo1wcBZm3TQs2mPDkrQ_Ela-Rv6e',LSM2='tomas-leche-meds-v1';
-const APP_V='v44';let sb=null,rt=null,rtT=null,lastSync=null;
+const APP_V='v45';let sb=null,rt=null,rtT=null,lastSync=null;
 let AJ={activo:false,minutos:10,avisar_pasada:false,resumen:true,resumen_hora:'09:30',meds_cfg:null,next_at:null,next_label:null,last_ml:null},AJok=false,NEXT=null,lastPushed='';
 function syncNote(){const t=lastSync?lastSync.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit',second:'2-digit'}):'—';setNote('Sincronizado a las '+t+' · '+items.length+' tomas, '+meds.length+' dosis · '+APP_V,true)}
 function saveCache(){try{localStorage.setItem(LS,JSON.stringify(items));localStorage.setItem(LSM2,JSON.stringify(meds))}catch(e){}}
@@ -1496,7 +1498,7 @@ async function loadRemote(){
   const [a,b]=await Promise.all([fetchAll('tomas'),fetchAll('meds')]);
   items=a.map(r=>({id:r.id,d:r.d,h:r.h,q:r.q}));
   meds=b.map(r=>({id:r.id,type:'med',d:r.d,h:r.h,med:r.med}));
-  try{const r=await sb.from('ajustes').select('*').eq('id',1).maybeSingle();if(!r.error){AJok=true;if(r.data){AJ=Object.assign(AJ,r.data);if(typeof AJ.meds_registro==='boolean'&&AJ.meds_registro!==REGMED){REGMED=AJ.meds_registro;try{localStorage.setItem('mt_meds_reg',REGMED?'1':'0')}catch(e){}applyRegMed()}const mc=normMeds(AJ.meds_cfg);if(mc&&JSON.stringify(mc)!==JSON.stringify(MEDS.map(m=>({k:m.k,n:m.n,t:m.t})))){setMeds(mc);try{localStorage.setItem(LSMC,JSON.stringify(mc))}catch(e){}buildMedUI();renderConfig()}}}else AJok=false}catch(e){AJok=false}
+  try{const r=await sb.from('ajustes').select('*').eq('id',1).maybeSingle();if(!r.error){AJok=true;if(r.data){AJ=Object.assign(AJ,r.data);const mc=normMeds(AJ.meds_cfg);if(mc&&JSON.stringify(mc)!==JSON.stringify(MEDS.map(medPlain))){setMeds(mc);try{localStorage.setItem(LSMC,JSON.stringify(mc))}catch(e){}buildMedUI();renderConfig()}}}else AJok=false}catch(e){AJok=false}
   saveCache();lastSync=new Date();render();renderAvisos();if(backend&&backend.kind==='db'){syncNote();refreshPush()}
 }
 async function sbWrite(t,row){const r=await sb.from(t).upsert(row);if(r.error)throw r.error}
@@ -1562,7 +1564,7 @@ function toast(t,undo,warn){
 }
 $('add').onclick=async()=>{
   if(!whenManual)resetForm();
-  const q=Number($('q').value),d=$('d').value,h=$('h').value,sel=MEDS.filter(m=>$(m.cb).checked);
+  const q=Number($('q').value),d=$('d').value,h=$('h').value,sel=MEDS.filter(m=>$(m.cb)&&$(m.cb).checked);
   if(!d||!h||(!(q>0)&&!sel.length)){showMsg('Indica una cantidad o marca una medicación.',false);return}
   const btn=$('add');btn.disabled=true;
   try{
@@ -1575,7 +1577,7 @@ $('add').onclick=async()=>{
     }
     if(sel.length)parts.push(sel.map(m=>m.n).join(' y '));
     toast('✓ '+parts.join(' + ')+' · '+h+(warn.length?' — ojo: '+warn.join('; '):''),async()=>{for(const u of undo)await u()},warn.length>0);
-    MEDS.forEach(m=>{$(m.cb).checked=false});
+    MEDS.forEach(m=>{const c=$(m.cb);if(c)c.checked=false});
     whenManual=false;$('whenin').hidden=true;$('whenb').textContent='Cambiar';renderWhen();renderBtn();
   }
   catch(e){showMsg('No se pudo guardar. Inténtalo de nuevo.',false)}
@@ -1895,7 +1897,7 @@ applyTheme(themePref());
 let cfgT=null;
 function cfgMsg(t,err){const e=$('cfgst');e.textContent=t||'';e.className='cst'+(err?' err':'')}
 async function cfgSave(list){
-  const prev=MEDS.map(m=>({k:m.k,n:m.n,t:m.t})),clean=normMeds(list);
+  const prev=MEDS.map(medPlain),clean=normMeds(list);
   if(!clean)return;
   applyMeds(clean);
   if(sb&&backend&&backend.kind==='db'&&AJok){
@@ -1909,26 +1911,7 @@ async function cfgSave(list){
   }else cfgMsg(sb?'Guardado solo en este móvil.':'Guardado en este navegador ✓');
   clearTimeout(cfgT);cfgT=setTimeout(()=>{if(!/error|falta/i.test($('cfgst').className))cfgMsg('')},4000);
 }
-const medsCur=()=>MEDS.map(m=>({k:m.k,n:m.n,t:m.t}));
-let REGMED=true;
-try{REGMED=localStorage.getItem('mt_meds_reg')!=='0'}catch(e){}
-function applyRegMed(){
-  $('medlab').hidden=!REGMED;$('medchecks').hidden=!REGMED;
-  if(!REGMED)MEDS.forEach(m=>{const c=$(m.cb);if(c)c.checked=false});
-  $('mreg').setAttribute('aria-checked',REGMED?'true':'false');
-  renderBtn();
-}
-$('mreg').onclick=async()=>{
-  REGMED=!REGMED;
-  try{localStorage.setItem('mt_meds_reg',REGMED?'1':'0')}catch(e){}
-  applyRegMed();
-  if(sb&&backend&&backend.kind==='db'&&AJok){
-    const r=await sb.from('ajustes').upsert({id:1,meds_registro:REGMED});
-    if(r.error){cfgMsg(/meds_registro/.test(r.error.message||'')?'Guardado solo en este móvil: falta ejecutar el SQL config-meds-registro en Supabase.':'No se pudo guardar: '+r.error.message,true);return}
-    AJ.meds_registro=REGMED;cfgMsg('Guardado en tu cuenta ✓');
-  }else cfgMsg(sb?'Guardado solo en este móvil.':'Guardado en este navegador ✓');
-  clearTimeout(cfgT);cfgT=setTimeout(()=>{if(!/error|falta/i.test($('cfgst').className))cfgMsg('')},4000);
-};
+const medsCur=()=>MEDS.map(medPlain);
 function medKey(n){
   let b=n.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'_').replace(/^_+|_+$/g,'').slice(0,30)||'med',k=b,i=2;
   while(MEDS.some(m=>m.k===k))k=b+'_'+i++;
@@ -1952,14 +1935,19 @@ function renderConfig(){
       if(del.dataset.arm!=='1'){del.dataset.arm='1';del.textContent='¿Quitar?';del.style.color='var(--acc)';del.style.fontWeight='600';setTimeout(()=>{if(del.isConnected){del.dataset.arm='';del.textContent='Quitar';del.style.color='';del.style.fontWeight=''}},3000);return}
       cfgSave(medsCur().filter(x=>x.k!==m.k));
     };
-    row.append(inp,st,del);box.appendChild(row);
+    row.append(inp,st,del);
+    const tg=document.createElement('div'),tl=document.createElement('div'),sw=document.createElement('button');
+    tg.className='srow mreg';tl.textContent='Mostrar en Registro';tl.id='mrl_'+m.k;
+    sw.type='button';sw.className='sw';sw.setAttribute('role','switch');sw.setAttribute('aria-checked',m.reg?'true':'false');sw.setAttribute('aria-labelledby',tl.id);
+    sw.onclick=()=>cfgSave(medsCur().map(x=>x.k===m.k?(m.reg?{...x,reg:false}:(({reg,...r})=>r)(x)):x));
+    tg.append(tl,sw);row.appendChild(tg);box.appendChild(row);
   });
 }
 $('cfgadd').onclick=()=>{
   const n='Nueva medicación';
   cfgSave(medsCur().concat([{k:medKey(n),n,t:1}])).then(()=>{const ins=$('cfglist').querySelectorAll('input[type=text]');const l=ins[ins.length-1];if(l){l.focus();l.select()}});
 };
-buildMedUI();applyRegMed();renderConfig();
+buildMedUI();renderConfig();
 
 // ---------- Avisos ----------
 function hhmm(d){return new Date(d).toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'})}
