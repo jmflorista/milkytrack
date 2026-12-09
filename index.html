@@ -315,7 +315,7 @@ html{overscroll-behavior-y:contain}
   <div class="qchips" id="quick"></div>
   <div class="qchips" id="quick2" style="margin-top:-6px"></div>
   <div class="hint" id="qhint"></div>
-  <div class="lab" style="margin-bottom:8px">Medicación</div>
+  <div class="lab" id="medlab" style="margin-bottom:8px">Medicación</div>
   <div class="meds" id="medchecks" style="margin-top:0"></div>
   <button class="add" id="add">Guardar biberón</button>
 </div>
@@ -532,6 +532,10 @@ html{overscroll-behavior-y:contain}
 <div class="card" data-view="config" data-sub="medicacion" id="cfgcard">
   <h2 class="ch">Medicación</h2>
   <p class="sub">Es la que aparece en Registro, en la pestaña Medicación, en el Informe y en el resumen diario. Se guarda en tu cuenta y se ve igual en todos los móviles.</p>
+  <div class="srow" style="margin-bottom:10px">
+    <div><div class="t" id="mreg-l">Mostrar en Registro</div><div class="d">Muestra las casillas de medicación al guardar un biberón.</div></div>
+    <button type="button" class="sw" id="mreg" role="switch" aria-checked="true" aria-labelledby="mreg-l"></button>
+  </div>
   <div id="cfglist"></div>
   <button class="avbtn" id="cfgadd" type="button">+ Añadir medicación</button>
   <div class="cst" id="cfgst"></div>
@@ -1374,7 +1378,7 @@ function buildMedUI(){
 function applyMeds(list){
   setMeds(list);
   try{localStorage.setItem(LSMC,JSON.stringify(MEDS.map(m=>({k:m.k,n:m.n,t:m.t}))))}catch(e){}
-  buildMedUI();renderBtn();render();renderConfig();
+  buildMedUI();applyRegMed();render();renderConfig();
 }
 const durTxt=m=>{m=Math.round(Math.abs(m));return m>=60?Math.floor(m/60)+' h '+pad(m%60)+' min':m+' min'};
 const hhmmTxt=m=>{m=Math.round(m);return pad(Math.floor(m/60))+':'+pad(m%60)};
@@ -1483,7 +1487,7 @@ function localBackend(){
 }
 
 const SB_URL='https://sprugeomabcgzipewmun.supabase.co',SB_KEY='sb_publishable_h3ydo1wcBZm3TQs2mPDkrQ_Ela-Rv6e',LSM2='tomas-leche-meds-v1';
-const APP_V='v43';let sb=null,rt=null,rtT=null,lastSync=null;
+const APP_V='v44';let sb=null,rt=null,rtT=null,lastSync=null;
 let AJ={activo:false,minutos:10,avisar_pasada:false,resumen:true,resumen_hora:'09:30',meds_cfg:null,next_at:null,next_label:null,last_ml:null},AJok=false,NEXT=null,lastPushed='';
 function syncNote(){const t=lastSync?lastSync.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit',second:'2-digit'}):'—';setNote('Sincronizado a las '+t+' · '+items.length+' tomas, '+meds.length+' dosis · '+APP_V,true)}
 function saveCache(){try{localStorage.setItem(LS,JSON.stringify(items));localStorage.setItem(LSM2,JSON.stringify(meds))}catch(e){}}
@@ -1492,7 +1496,7 @@ async function loadRemote(){
   const [a,b]=await Promise.all([fetchAll('tomas'),fetchAll('meds')]);
   items=a.map(r=>({id:r.id,d:r.d,h:r.h,q:r.q}));
   meds=b.map(r=>({id:r.id,type:'med',d:r.d,h:r.h,med:r.med}));
-  try{const r=await sb.from('ajustes').select('*').eq('id',1).maybeSingle();if(!r.error){AJok=true;if(r.data){AJ=Object.assign(AJ,r.data);const mc=normMeds(AJ.meds_cfg);if(mc&&JSON.stringify(mc)!==JSON.stringify(MEDS.map(m=>({k:m.k,n:m.n,t:m.t})))){setMeds(mc);try{localStorage.setItem(LSMC,JSON.stringify(mc))}catch(e){}buildMedUI();renderConfig()}}}else AJok=false}catch(e){AJok=false}
+  try{const r=await sb.from('ajustes').select('*').eq('id',1).maybeSingle();if(!r.error){AJok=true;if(r.data){AJ=Object.assign(AJ,r.data);if(typeof AJ.meds_registro==='boolean'&&AJ.meds_registro!==REGMED){REGMED=AJ.meds_registro;try{localStorage.setItem('mt_meds_reg',REGMED?'1':'0')}catch(e){}applyRegMed()}const mc=normMeds(AJ.meds_cfg);if(mc&&JSON.stringify(mc)!==JSON.stringify(MEDS.map(m=>({k:m.k,n:m.n,t:m.t})))){setMeds(mc);try{localStorage.setItem(LSMC,JSON.stringify(mc))}catch(e){}buildMedUI();renderConfig()}}}else AJok=false}catch(e){AJok=false}
   saveCache();lastSync=new Date();render();renderAvisos();if(backend&&backend.kind==='db'){syncNote();refreshPush()}
 }
 async function sbWrite(t,row){const r=await sb.from(t).upsert(row);if(r.error)throw r.error}
@@ -1906,6 +1910,25 @@ async function cfgSave(list){
   clearTimeout(cfgT);cfgT=setTimeout(()=>{if(!/error|falta/i.test($('cfgst').className))cfgMsg('')},4000);
 }
 const medsCur=()=>MEDS.map(m=>({k:m.k,n:m.n,t:m.t}));
+let REGMED=true;
+try{REGMED=localStorage.getItem('mt_meds_reg')!=='0'}catch(e){}
+function applyRegMed(){
+  $('medlab').hidden=!REGMED;$('medchecks').hidden=!REGMED;
+  if(!REGMED)MEDS.forEach(m=>{const c=$(m.cb);if(c)c.checked=false});
+  $('mreg').setAttribute('aria-checked',REGMED?'true':'false');
+  renderBtn();
+}
+$('mreg').onclick=async()=>{
+  REGMED=!REGMED;
+  try{localStorage.setItem('mt_meds_reg',REGMED?'1':'0')}catch(e){}
+  applyRegMed();
+  if(sb&&backend&&backend.kind==='db'&&AJok){
+    const r=await sb.from('ajustes').upsert({id:1,meds_registro:REGMED});
+    if(r.error){cfgMsg(/meds_registro/.test(r.error.message||'')?'Guardado solo en este móvil: falta ejecutar el SQL config-meds-registro en Supabase.':'No se pudo guardar: '+r.error.message,true);return}
+    AJ.meds_registro=REGMED;cfgMsg('Guardado en tu cuenta ✓');
+  }else cfgMsg(sb?'Guardado solo en este móvil.':'Guardado en este navegador ✓');
+  clearTimeout(cfgT);cfgT=setTimeout(()=>{if(!/error|falta/i.test($('cfgst').className))cfgMsg('')},4000);
+};
 function medKey(n){
   let b=n.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'_').replace(/^_+|_+$/g,'').slice(0,30)||'med',k=b,i=2;
   while(MEDS.some(m=>m.k===k))k=b+'_'+i++;
@@ -1936,7 +1959,7 @@ $('cfgadd').onclick=()=>{
   const n='Nueva medicación';
   cfgSave(medsCur().concat([{k:medKey(n),n,t:1}])).then(()=>{const ins=$('cfglist').querySelectorAll('input[type=text]');const l=ins[ins.length-1];if(l){l.focus();l.select()}});
 };
-buildMedUI();renderConfig();
+buildMedUI();applyRegMed();renderConfig();
 
 // ---------- Avisos ----------
 function hhmm(d){return new Date(d).toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'})}
