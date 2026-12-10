@@ -145,7 +145,7 @@ table.dt td.r{overflow-wrap:anywhere}
 table.dt small{display:block;color:var(--mut);font-size:.68rem;line-height:1.2}
 table.dt button{background:none;border:0;color:var(--mut);font-size:1.1rem;padding:6px 8px;cursor:pointer;white-space:nowrap}
 .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
-.ok{position:fixed;left:50%;transform:translateX(-50%);width:calc(100% - 24px);max-width:496px;bottom:calc(78px + env(safe-area-inset-bottom,0px));z-index:30;margin:0;background:var(--card);box-shadow:0 6px 20px rgba(0,0,0,.18)}
+.ok{position:fixed;left:50%;transform:translateX(-50%);width:calc(100% - 24px);max-width:496px;bottom:calc(78px + env(safe-area-inset-bottom,0px));z-index:30;translate:0 var(--tby,0px);margin:0;background:var(--card);box-shadow:0 6px 20px rgba(0,0,0,.18)}
 
 .rghero{display:flex;align-items:center;gap:16px;margin:4px 0 8px}
 .rghero svg{width:96px!important;height:96px!important;flex:none}
@@ -276,7 +276,7 @@ html{overscroll-behavior-y:contain}
 .tabs a.fab svg{width:28px;height:28px}
 .tabs a.fab.on i{background:var(--acct)}
 .tabs a.fab,.tabs a.fab.on{color:var(--card)}
-.tabs{align-items:center}
+.tabs{align-items:center;transform:translate3d(0,var(--tby,0px),0);-webkit-transform:translate3d(0,var(--tby,0px),0);will-change:transform}
 .tabs a:not(.fab){flex:1 0 40px;padding-left:0;padding-right:0;overflow:visible}
 .tabs a:not(.fab) i{width:40px;height:40px;border-radius:50%}
 .tabs a:not(.fab).on i{background:rgba(111,154,123,.24)}
@@ -1487,7 +1487,7 @@ function localBackend(){
 }
 
 const SB_URL='https://sprugeomabcgzipewmun.supabase.co',SB_KEY='sb_publishable_h3ydo1wcBZm3TQs2mPDkrQ_Ela-Rv6e',LSM2='tomas-leche-meds-v1';
-const APP_V='v47';let sb=null,rt=null,rtT=null,lastSync=null;
+const APP_V='v48';let sb=null,rt=null,rtT=null,lastSync=null;
 let AJ={activo:false,minutos:10,avisar_pasada:false,resumen:true,resumen_hora:'09:30',meds_cfg:null,next_at:null,next_label:null,last_ml:null},AJok=false,NEXT=null,lastPushed='';
 function syncNote(){const t=lastSync?lastSync.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit',second:'2-digit'}):'—';setNote('Sincronizado a las '+t+' · '+items.length+' tomas, '+meds.length+' dosis · '+APP_V,true)}
 function saveCache(){try{localStorage.setItem(LS,JSON.stringify(items));localStorage.setItem(LSM2,JSON.stringify(meds))}catch(e){}}
@@ -2138,6 +2138,21 @@ async function refreshApp(){
   if(/[?&]r=/.test(location.search))try{history.replaceState(null,'',location.pathname)}catch(e){}
 })();
 
+(function(){/* Mantiene la barra inferior pegada al borde visible (iOS a veces deja el viewport desfasado) */
+  const t=$('tabs'),v=window.visualViewport,R=document.documentElement;let q=0;
+  function pin(){q=0;if(!t)return;R.style.setProperty('--tby','0px');
+    const bottom=t.getBoundingClientRect().bottom,want=v?(v.offsetTop+v.height):window.innerHeight,dy=Math.round(want-bottom);
+    if(Math.abs(dy)>1&&Math.abs(dy)<2000)R.style.setProperty('--tby',dy+'px')}
+  const sch=()=>{if(!q)q=requestAnimationFrame(pin)};
+  if(v){v.addEventListener('resize',sch);v.addEventListener('scroll',sch)}
+  window.addEventListener('scroll',sch,{passive:true});window.addEventListener('resize',sch);
+  window.addEventListener('orientationchange',()=>setTimeout(pin,300));
+  window.addEventListener('pageshow',()=>{pin();setTimeout(pin,400)});
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden){pin();setTimeout(pin,400)}});
+  document.addEventListener('touchend',()=>{setTimeout(pin,60);setTimeout(pin,500)},{passive:true});
+  document.addEventListener('hashchange',sch);
+  setInterval(pin,2000);pin();
+})();
 
 init();
 setView();
