@@ -478,11 +478,7 @@ html{overscroll-behavior-y:contain}
   <div id="medcards"></div>
   
 
-  <div class="card">
-    <h2 class="ch">Últimos registros</h2>
-    <p class="sub">Las 10 dosis más recientes</p>
-    <div id="medlist"></div>
-  </div>
+
 
 </div>
 
@@ -1378,7 +1374,7 @@ function buildMedUI(){
   for(const m of MEDS){
     const c=document.createElement('div'),h=document.createElement('h2'),p=document.createElement('p'),b=document.createElement('div'),g=document.createElement('div');
     c.className='card';h.className='ch';h.textContent=m.n;p.className='sub';p.textContent=tomasTxt(m.t);
-    b.className='next';b.id=m.box;g.className='gridwrap';g.id=m.svg;c.append(h,p,b,g);cs.appendChild(c);
+    b.className='next';b.id=m.box;g.className='gridwrap';g.id=m.svg;g.hidden=true;c.append(h,p,b,g);cs.appendChild(c);
   }
 }
 function applyMeds(list){
@@ -1435,25 +1431,6 @@ function renderMedGrid(today){
 function renderMeds(){
   const nw=new Date(),today=dnum(nowParts().d),nowAbs=today*1440+nw.getHours()*60+nw.getMinutes();
   try{renderMedGrid(today)}catch(e){}
-  const list=$('medlist');list.textContent='';
-  const recent=[...meds].sort((a,b)=>(b.d+b.h).localeCompare(a.d+a.h)).slice(0,10);
-  if(!recent.length){const e=document.createElement('div');e.className='empty';e.textContent='Todavía no hay medicación registrada.';list.appendChild(e)}
-  for(const r of recent){
-    const row=document.createElement('div'),t1=document.createElement('div'),q1=document.createElement('div'),x=document.createElement('button'),mm=MEDS.find(z=>z.k===r.med);
-    row.className='item';t1.className='t';q1.className='q';
-    t1.textContent=r.h;q1.textContent=(mm?mm.n:r.med)+' · '+r.d.split('-').reverse().slice(0,2).join('/');
-    x.textContent='✕';x.title='Eliminar';x.setAttribute('aria-label','Eliminar medicación');
-    x.onclick=async()=>{
-      if(x.dataset.arm!=='1'){
-        x.dataset.arm='1';x.textContent='¿Eliminar?';x.style.color='var(--acc)';x.style.fontWeight='600';
-        setTimeout(()=>{if(x.isConnected){x.dataset.arm='';x.textContent='✕';x.style.color='';x.style.fontWeight=''}},3000);
-        return;
-      }
-      x.disabled=true;
-      try{await backend.delMed(r.id)}catch(e){x.disabled=false;x.textContent='Error'}
-    };
-    row.append(t1,q1,x);list.appendChild(row);
-  }
   for(const M of MEDS){
     const rec=meds.filter(r=>r.med===M.k),box=$(M.box),sv=$(M.svg);
     box.textContent='';sv.textContent='';
@@ -1515,7 +1492,7 @@ function localBackend(){
 }
 
 const SB_URL='https://sprugeomabcgzipewmun.supabase.co',SB_KEY='sb_publishable_h3ydo1wcBZm3TQs2mPDkrQ_Ela-Rv6e',LSM2='tomas-leche-meds-v1';
-const APP_V='v50';let sb=null,rt=null,rtT=null,lastSync=null;
+const APP_V='v51';let sb=null,rt=null,rtT=null,lastSync=null;
 let AJ={activo:false,minutos:10,avisar_pasada:false,resumen:true,resumen_hora:'09:30',meds_cfg:null,next_at:null,next_label:null,last_ml:null},AJok=false,NEXT=null,lastPushed='';
 function syncNote(){const t=lastSync?lastSync.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit',second:'2-digit'}):'—';setNote('Sincronizado a las '+t+' · '+items.length+' tomas, '+meds.length+' dosis · '+APP_V,true)}
 function saveCache(){try{localStorage.setItem(LS,JSON.stringify(items));localStorage.setItem(LSM2,JSON.stringify(meds))}catch(e){}}
