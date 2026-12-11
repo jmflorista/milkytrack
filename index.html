@@ -469,8 +469,14 @@ html{overscroll-behavior-y:contain}
 
 <div class="page" id="medcard" data-view="medicacion">
 
+  <div class="card" id="medgridcard" hidden>
+    <h2 class="ch">Cumplimiento diario</h2>
+    <p class="sub">Cada columna es un día y cada círculo una dosis, con su hora.</p>
+    <svg id="medgridsvg" viewBox="0 0 360 200" role="img" aria-label="Cumplimiento diario de la medicación"></svg>
+    <div class="note" style="text-align:left;margin:8px 0 0">Círculo de color = dosis dada con su hora · ✕ rojo = falta · +1 amarillo = dosis de más · línea discontinua = pendiente de hoy.</div>
+  </div>
   <div id="medcards"></div>
-  <div class="note" style="text-align:left;margin:0 2px 12px">Cada fila es un día (el más reciente arriba). Verde = dosis dada, con su hora; rojo = dosis que faltó; amarillo = dosis de más; «·» = pendiente de hoy. Se cuenta por día natural. La lista de medicinas se cambia en la pestaña Conf.</div>
+  
 
   <div class="card">
     <h2 class="ch">Últimos registros</h2>
@@ -1382,8 +1388,53 @@ function applyMeds(list){
 }
 const durTxt=m=>{m=Math.round(Math.abs(m));return m>=60?Math.floor(m/60)+' h '+pad(m%60)+' min':m+' min'};
 const hhmmTxt=m=>{m=Math.round(m);return pad(Math.floor(m/60))+':'+pad(m%60)};
+function renderMedGrid(today){
+  const card=$('medgridcard'),sv=$('medgridsvg');if(!card||!sv)return;
+  sv.textContent='';
+  const rows=[];
+  MEDS.forEach((M,mi)=>{
+    const by={};let first=null;
+    for(const r of meds){if(r.med!==M.k)continue;const k=dnum(r.d);(by[k]=by[k]||[]).push(mins(r.h));if(first==null||k<first)first=k}
+    for(const k in by)by[k].sort((a,b)=>a-b);
+    for(let q=0;q<M.t;q++)rows.push({M:M,mi:mi,q:q,by:by,first:first,sub:M.t>1?(q+1)+'.ª dosis':'1 al día'});
+  });
+  if(!rows.length||!meds.some(r=>MEDS.some(M=>M.k===r.med))){card.hidden=true;return}
+  card.hidden=false;
+  let f0=today;for(const r of rows)if(r.first!=null&&r.first<f0)f0=r.first;
+  const start=Math.max(Math.min(f0,today-9),today-120),nd=today-start+1;
+  const L=62,R=12,T=8,B=26,RH=40,H=T+rows.length*RH+B,Wc=Math.max(360,L+R+nd*PERDAY);
+  const col=['var(--acct)','var(--night)','var(--mut)'];
+  rows.forEach((r,ri)=>{
+    const cy=T+ri*RH+RH/2;
+    if(ri)sv.appendChild(el('line',{x1:L,x2:Wc-R,y1:T+ri*RH,y2:T+ri*RH,style:'stroke:var(--line);stroke-width:1'}));
+    sv.appendChild(el('text',{x:L-6,y:cy-1,'text-anchor':'end',style:'fill:var(--ink);font-weight:600;font-size:10px'},r.M.n));
+    sv.appendChild(el('text',{x:L-6,y:cy+11,'text-anchor':'end',style:'fill:var(--mut);font-size:9px'},r.sub));
+  });
+  for(let i=0;i<nd;i++){
+    const k=start+i,cx=L+i*PERDAY+PERDAY/2,dd=new Date(k*864e5);
+    rows.forEach((r,ri)=>{
+      const cy=T+ri*RH+RH/2,arr=r.by[k]||[],v=arr[r.q],c=col[r.mi%col.length];
+      if(r.first!=null&&k<r.first||r.first==null&&k<today){sv.appendChild(el('circle',{cx:cx,cy:cy,r:2,style:'fill:var(--line)'}));return}
+      if(v!=null){
+        sv.appendChild(el('circle',{cx:cx,cy:cy,r:13,style:'fill:'+c}));
+        sv.appendChild(el('text',{x:cx,y:cy+3,'text-anchor':'middle',style:'fill:var(--card);font-weight:600;font-size:8px'},hhmmTxt(v)));
+        if(r.q===r.M.t-1&&arr.length>r.M.t){
+          sv.appendChild(el('circle',{cx:cx+10,cy:cy-10,r:6.5,style:'fill:var(--warn)'}));
+          sv.appendChild(el('text',{x:cx+10,y:cy-7.2,'text-anchor':'middle',style:'fill:#3a2a00;font-weight:700;font-size:8px'},'+'+(arr.length-r.M.t)));
+        }
+      }else if(k<today){
+        sv.appendChild(el('circle',{cx:cx,cy:cy,r:13,style:'fill:var(--err)'}));
+        sv.appendChild(el('text',{x:cx,y:cy+4,'text-anchor':'middle',style:'fill:var(--card);font-weight:700;font-size:12px'},'✕'));
+      }else sv.appendChild(el('circle',{cx:cx,cy:cy,r:13,style:'fill:none;stroke:var(--mut);stroke-width:1.2;stroke-dasharray:3 3'}));
+    });
+    sv.appendChild(el('text',{x:cx,y:H-8,'text-anchor':'middle',style:k===today?'fill:var(--ink);font-weight:600':''},k===today?'hoy':pad(dd.getUTCDate())+'/'+pad(dd.getUTCMonth()+1)));
+  }
+  const ky=[];for(let k=start;k<=today;k++)ky.push(k);
+  scrollFinish(sv,Wc,H,L,ky);
+}
 function renderMeds(){
   const nw=new Date(),today=dnum(nowParts().d),nowAbs=today*1440+nw.getHours()*60+nw.getMinutes();
+  try{renderMedGrid(today)}catch(e){}
   const list=$('medlist');list.textContent='';
   const recent=[...meds].sort((a,b)=>(b.d+b.h).localeCompare(a.d+a.h)).slice(0,10);
   if(!recent.length){const e=document.createElement('div');e.className='empty';e.textContent='Todavía no hay medicación registrada.';list.appendChild(e)}
@@ -1422,29 +1473,6 @@ function renderMeds(){
     if(avgs.length)parts.push('hora habitual: '+avgs.join(' · '));
     m1.textContent=parts.join(' · ');
     box.append(b1,s1,m1);
-    sv.textContent='';
-    if(rec.length){
-      const start=Math.max(first,today-13),tb=document.createElement('table'),hr=document.createElement('tr'),h0=document.createElement('th');
-      tb.className='g';h0.textContent='Día';hr.appendChild(h0);
-      for(let s=0;s<M.t;s++){const th=document.createElement('th');th.textContent=M.t>1?(s+1)+'.ª dosis':'Dosis';hr.appendChild(th)}
-      tb.appendChild(hr);
-      for(let k=today;k>=start;k--){
-        const arr=by[k]||[],tr=document.createElement('tr'),td0=document.createElement('td'),sm=document.createElement('small'),dd=new Date(k*864e5);
-        td0.className='d';td0.textContent=(k===today?'hoy ':'')+pad(dd.getUTCDate())+'/'+pad(dd.getUTCMonth()+1);
-        sm.textContent=arr.length+'/'+M.t;td0.appendChild(sm);tr.appendChild(td0);
-        for(let s=0;s<M.t;s++){
-          const td=document.createElement('td');
-          if(arr[s]!=null){
-            td.className='dg';td.textContent='✓ '+hhmmTxt(arr[s]);
-            if(s===M.t-1&&arr.length>M.t){td.className='ex';td.textContent+=' +'+arr.slice(M.t).map(z=>hhmmTxt(z)).join(' +')}
-          }else if(k<today){td.className='fl';td.textContent='✗ falta'}
-          else{td.className='n';td.textContent='·'}
-          tr.appendChild(td);
-        }
-        tb.appendChild(tr);
-      }
-      sv.appendChild(tb);
-    }
     continue;
     const W=360,H=230,L=36,R=12,T=14,B=44,start=Math.max(first,today-13),nd=today-start+1,bw=(W-L-R)/nd,Y=h=>H-B-(H-B-T)*h/24;
     for(let h=0;h<=24;h+=3){
@@ -1487,7 +1515,7 @@ function localBackend(){
 }
 
 const SB_URL='https://sprugeomabcgzipewmun.supabase.co',SB_KEY='sb_publishable_h3ydo1wcBZm3TQs2mPDkrQ_Ela-Rv6e',LSM2='tomas-leche-meds-v1';
-const APP_V='v49';let sb=null,rt=null,rtT=null,lastSync=null;
+const APP_V='v50';let sb=null,rt=null,rtT=null,lastSync=null;
 let AJ={activo:false,minutos:10,avisar_pasada:false,resumen:true,resumen_hora:'09:30',meds_cfg:null,next_at:null,next_label:null,last_ml:null},AJok=false,NEXT=null,lastPushed='';
 function syncNote(){const t=lastSync?lastSync.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit',second:'2-digit'}):'—';setNote('Sincronizado a las '+t+' · '+items.length+' tomas, '+meds.length+' dosis · '+APP_V,true)}
 function saveCache(){try{localStorage.setItem(LS,JSON.stringify(items));localStorage.setItem(LSM2,JSON.stringify(meds))}catch(e){}}
