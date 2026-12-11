@@ -801,7 +801,7 @@ let HM_N=10;
 function updRange(r){
   const keys=r._keys||[],lab=r.parentElement.previousElementSibling;
   if(!lab||!keys.length)return;
-  const ppd=PERDAY*r.clientWidth/360,i0=Math.max(0,Math.min(keys.length-1,Math.floor(r.scrollLeft/ppd+.15))),i1=Math.min(keys.length-1,i0+9);
+  const ppd=(r._pd||PERDAY)*r.clientWidth/360,i0=Math.max(0,Math.min(keys.length-1,Math.floor(r.scrollLeft/ppd+.15))),i1=Math.min(keys.length-1,i0+(r._vis||10)-1);
   lab.textContent=dlab(keys[i0])+' – '+dlab(keys[i1]);
 }
 function snapScr(){
@@ -1398,35 +1398,36 @@ function renderMedGrid(today){
   card.hidden=false;
   let f0=today;for(const r of rows)if(r.first!=null&&r.first<f0)f0=r.first;
   const start=Math.max(Math.min(f0,today-9),today-120),nd=today-start+1;
-  const L=62,R=12,T=8,B=26,RH=40,H=T+rows.length*RH+B,Wc=Math.max(360,L+R+nd*PERDAY);
+  const L=66,R=12,T=10,B=28,RH=54,CW=42,H=T+rows.length*RH+B,Wc=Math.max(360,L+R+nd*CW);
   const col=['var(--acct)','var(--night)','var(--mut)'];
   rows.forEach((r,ri)=>{
     const cy=T+ri*RH+RH/2;
     if(ri)sv.appendChild(el('line',{x1:L,x2:Wc-R,y1:T+ri*RH,y2:T+ri*RH,style:'stroke:var(--line);stroke-width:1'}));
-    sv.appendChild(el('text',{x:L-6,y:cy-1,'text-anchor':'end',style:'fill:var(--ink);font-weight:600;font-size:10px'},r.M.n));
-    sv.appendChild(el('text',{x:L-6,y:cy+11,'text-anchor':'end',style:'fill:var(--mut);font-size:9px'},r.sub));
+    sv.appendChild(el('text',{x:L-6,y:cy-1,'text-anchor':'end',style:'fill:var(--ink);font-weight:600;font-size:11px'},r.M.n));
+    sv.appendChild(el('text',{x:L-6,y:cy+11,'text-anchor':'end',style:'fill:var(--mut);font-size:10px'},r.sub));
   });
   for(let i=0;i<nd;i++){
-    const k=start+i,cx=L+i*PERDAY+PERDAY/2,dd=new Date(k*864e5);
+    const k=start+i,cx=L+i*CW+CW/2,dd=new Date(k*864e5);
     rows.forEach((r,ri)=>{
       const cy=T+ri*RH+RH/2,arr=r.by[k]||[],v=arr[r.q],c=col[r.mi%col.length];
-      if(r.first!=null&&k<r.first||r.first==null&&k<today){sv.appendChild(el('circle',{cx:cx,cy:cy,r:2,style:'fill:var(--line)'}));return}
+      if(r.first!=null&&k<r.first||r.first==null&&k<today){sv.appendChild(el('circle',{cx:cx,cy:cy,r:2.5,style:'fill:var(--line)'}));return}
       if(v!=null){
-        sv.appendChild(el('circle',{cx:cx,cy:cy,r:13,style:'fill:'+c}));
-        sv.appendChild(el('text',{x:cx,y:cy+3,'text-anchor':'middle',style:'fill:var(--card);font-weight:600;font-size:8px'},hhmmTxt(v)));
+        sv.appendChild(el('circle',{cx:cx,cy:cy,r:18,style:'fill:'+c}));
+        sv.appendChild(el('text',{x:cx,y:cy+3.8,'text-anchor':'middle',style:'fill:var(--card);font-weight:600;font-size:10.5px'},hhmmTxt(v)));
         if(r.q===r.M.t-1&&arr.length>r.M.t){
-          sv.appendChild(el('circle',{cx:cx+10,cy:cy-10,r:6.5,style:'fill:var(--warn)'}));
-          sv.appendChild(el('text',{x:cx+10,y:cy-7.2,'text-anchor':'middle',style:'fill:#3a2a00;font-weight:700;font-size:8px'},'+'+(arr.length-r.M.t)));
+          sv.appendChild(el('circle',{cx:cx+14,cy:cy-14,r:8.5,style:'fill:var(--warn)'}));
+          sv.appendChild(el('text',{x:cx+14,y:cy-10.9,'text-anchor':'middle',style:'fill:#3a2a00;font-weight:700;font-size:10px'},'+'+(arr.length-r.M.t)));
         }
       }else if(k<today){
-        sv.appendChild(el('circle',{cx:cx,cy:cy,r:13,style:'fill:var(--err)'}));
-        sv.appendChild(el('text',{x:cx,y:cy+4,'text-anchor':'middle',style:'fill:var(--card);font-weight:700;font-size:12px'},'✕'));
-      }else sv.appendChild(el('circle',{cx:cx,cy:cy,r:13,style:'fill:none;stroke:var(--mut);stroke-width:1.2;stroke-dasharray:3 3'}));
+        sv.appendChild(el('circle',{cx:cx,cy:cy,r:18,style:'fill:var(--err)'}));
+        sv.appendChild(el('text',{x:cx,y:cy+5.5,'text-anchor':'middle',style:'fill:var(--card);font-weight:700;font-size:16px'},'✕'));
+      }else sv.appendChild(el('circle',{cx:cx,cy:cy,r:18,style:'fill:none;stroke:var(--mut);stroke-width:1.4;stroke-dasharray:3 3'}));
     });
-    sv.appendChild(el('text',{x:cx,y:H-8,'text-anchor':'middle',style:k===today?'fill:var(--ink);font-weight:600':''},k===today?'hoy':pad(dd.getUTCDate())+'/'+pad(dd.getUTCMonth()+1)));
+    sv.appendChild(el('text',{x:cx,y:H-9,'text-anchor':'middle',style:k===today?'fill:var(--ink);font-weight:600':''},k===today?'hoy':pad(dd.getUTCDate())+'/'+pad(dd.getUTCMonth()+1)));
   }
   const ky=[];for(let k=start;k<=today;k++)ky.push(k);
   scrollFinish(sv,Wc,H,L,ky);
+  {const sr=sv.parentElement;sr._pd=CW;sr._vis=Math.round((360-L)/CW);updRange(sr)}
 }
 function renderMeds(){
   const nw=new Date(),today=dnum(nowParts().d),nowAbs=today*1440+nw.getHours()*60+nw.getMinutes();
@@ -1492,7 +1493,7 @@ function localBackend(){
 }
 
 const SB_URL='https://sprugeomabcgzipewmun.supabase.co',SB_KEY='sb_publishable_h3ydo1wcBZm3TQs2mPDkrQ_Ela-Rv6e',LSM2='tomas-leche-meds-v1';
-const APP_V='v51';let sb=null,rt=null,rtT=null,lastSync=null;
+const APP_V='v52';let sb=null,rt=null,rtT=null,lastSync=null;
 let AJ={activo:false,minutos:10,avisar_pasada:false,resumen:true,resumen_hora:'09:30',meds_cfg:null,next_at:null,next_label:null,last_ml:null},AJok=false,NEXT=null,lastPushed='';
 function syncNote(){const t=lastSync?lastSync.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit',second:'2-digit'}):'—';setNote('Sincronizado a las '+t+' · '+items.length+' tomas, '+meds.length+' dosis · '+APP_V,true)}
 function saveCache(){try{localStorage.setItem(LS,JSON.stringify(items));localStorage.setItem(LSM2,JSON.stringify(meds))}catch(e){}}
