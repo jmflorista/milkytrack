@@ -219,6 +219,7 @@ body:not([data-sub="notificaciones"]) #avdemo,body:not([data-sub="notificaciones
 .strip{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:8px 2px}
 .sl{text-align:center;font-size:.54rem;color:var(--mut);white-space:nowrap}
 .sg{margin-top:2px;font-size:.54rem;font-weight:700;color:var(--acct);white-space:nowrap;min-height:1em;letter-spacing:-.01em}
+.sl .est{font-style:italic;opacity:.85}
 .snote{margin:8px 0 0;font-size:.75rem;color:var(--mut);text-align:center}
 .sd{margin:0 auto 5px;width:min(30px,100%);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font-size:.66rem;font-weight:700;box-sizing:border-box}
 .sd.f{background:var(--acc);color:var(--onacc)}
@@ -307,7 +308,7 @@ body[data-view="medicacion"] #medcards{min-width:0}
   </div>
   <div class="sum"><b id="sum1">Hoy</b><span id="sum2"></span></div>
   <div class="strip" id="strip"></div>
-  <p class="snote" id="stripnote" hidden>Cada bola es una toma, con su hora. En verde, el tiempo desde la toma anterior (horas:minutos)</p>
+  <p class="snote" id="stripnote" hidden>Cada bola es una toma, con su hora. En verde, el tiempo desde la toma anterior (horas:minutos). Bajo los círculos vacíos, la hora estimada de las siguientes tomas.</p>
   <div class="note" id="today" hidden></div>
 </div>
 
@@ -788,14 +789,20 @@ function renderStrip(tk,ml,ty){
   $('sum2').textContent=ml+' ml'+(ty!=null&&ty>0?' · normal a esta hora: '+Math.round(ty):'');
   const st=$('strip');st.textContent='';
   const n=Math.max(10,bx.length);
+  // Horas estimadas de las siguientes tomas (mismo criterio que «Próxima toma estimada»)
+  const est=[],hx=t=>{const m=((Math.round(t)%1440)+1440)%1440;return pad(Math.floor(m/60))+':'+pad(m%60)};
+  {const gs=Array(8).fill(0),gn=Array(8).fill(0);let aS=0,aN=0;
+   for(let k=0;k<all.length-1;k++){const gap=all[k+1].t-all[k].t;if(gap>480)continue;const b=fr(all[k]);gs[b]+=gap;gn[b]++;aS+=gap;aN++}
+   if(all.length&&aN){let t=all[all.length-1].t;
+     for(let j=0;j<n;j++){const lb=fr({h:hx(t)}),gp=gn[lb]>=3?gs[lb]/gn[lb]:aS/aN;t+=Math.round(gp);est.push(hx(t))}}}
   for(let i=0;i<n;i++){
     const w=document.createElement('div'),d=document.createElement('div'),lb=document.createElement('div'),g=document.createElement('div');
     w.className='sl';g.className='sg';
     if(i<bx.length){
       d.className='sd f';d.textContent=bx[i].q;lb.textContent=bx[i].h;
       const m=gp[bx[i].t];if(m!=null){const r=Math.round(m);g.textContent=Math.floor(r/60)+':'+pad(r%60)}
-    }else if(i===bx.length){d.className='sd n';d.textContent='próx.'}
-    else{d.className='sd p';d.textContent='·'}
+    }else if(i===bx.length){d.className='sd n';d.textContent='próx.';if(est[0]){lb.textContent=est[0];lb.className='est'}}
+    else{d.className='sd p';d.textContent='·';const e=est[i-bx.length];if(e){lb.textContent=e;lb.className='est'}}
     w.append(d,lb,g);st.appendChild(w);
   }
   $('stripnote').hidden=!bx.length;
@@ -1499,7 +1506,7 @@ function localBackend(){
 }
 
 const SB_URL='https://sprugeomabcgzipewmun.supabase.co',SB_KEY='sb_publishable_h3ydo1wcBZm3TQs2mPDkrQ_Ela-Rv6e',LSM2='tomas-leche-meds-v1';
-const APP_V='v53';let sb=null,rt=null,rtT=null,lastSync=null;
+const APP_V='v54';let sb=null,rt=null,rtT=null,lastSync=null;
 let AJ={activo:false,minutos:10,avisar_pasada:false,resumen:true,resumen_hora:'09:30',meds_cfg:null,next_at:null,next_label:null,last_ml:null},AJok=false,NEXT=null,lastPushed='';
 function syncNote(){const t=lastSync?lastSync.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit',second:'2-digit'}):'—';setNote('Sincronizado a las '+t+' · '+items.length+' tomas, '+meds.length+' dosis · '+APP_V,true)}
 function saveCache(){try{localStorage.setItem(LS,JSON.stringify(items));localStorage.setItem(LSM2,JSON.stringify(meds))}catch(e){}}
