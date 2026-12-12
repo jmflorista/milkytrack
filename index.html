@@ -282,6 +282,12 @@ html{overscroll-behavior-y:contain}
 .tabs a:not(.fab).on i{background:rgba(111,154,123,.24)}
 .tabs .tg{flex:1;min-width:0;display:flex;align-items:center;justify-content:space-around}
 .tabs a.fab{flex:0 0 64px}
+/* Medicación en horizontal: gráfico a la izquierda, resumen a la derecha */
+@media (orientation:landscape) and (min-width:600px){
+body[data-view="medicacion"] main{max-width:980px}
+body[data-view="medicacion"] .page[data-view="medicacion"]{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:0 16px;align-items:start}
+body[data-view="medicacion"] #medcards{min-width:0}
+}
 </style><script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 </head>
 <body data-view="registro"><div id="ptr" role="status" aria-live="polite"></div>
@@ -1493,7 +1499,7 @@ function localBackend(){
 }
 
 const SB_URL='https://sprugeomabcgzipewmun.supabase.co',SB_KEY='sb_publishable_h3ydo1wcBZm3TQs2mPDkrQ_Ela-Rv6e',LSM2='tomas-leche-meds-v1';
-const APP_V='v52';let sb=null,rt=null,rtT=null,lastSync=null;
+const APP_V='v53';let sb=null,rt=null,rtT=null,lastSync=null;
 let AJ={activo:false,minutos:10,avisar_pasada:false,resumen:true,resumen_hora:'09:30',meds_cfg:null,next_at:null,next_label:null,last_ml:null},AJok=false,NEXT=null,lastPushed='';
 function syncNote(){const t=lastSync?lastSync.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit',second:'2-digit'}):'—';setNote('Sincronizado a las '+t+' · '+items.length+' tomas, '+meds.length+' dosis · '+APP_V,true)}
 function saveCache(){try{localStorage.setItem(LS,JSON.stringify(items));localStorage.setItem(LSM2,JSON.stringify(meds))}catch(e){}}
