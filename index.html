@@ -298,14 +298,15 @@ body[data-view="medicacion"] #medcards{min-width:0}
 #homecard .sum{border-top:0;padding-top:0;margin-bottom:8px}
 /* Medicación en Registro: pastillas seleccionables */
 #medlab{display:none}
-#medchecks.meds{display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 14px}
-#medchecks .chk{display:inline-flex;padding:0;border:0;border-radius:0;background:none;gap:0}
+#medchecks.meds{display:flex;flex-wrap:nowrap;gap:6px;margin:2px 0 14px}
+#medchecks .chk{display:block;flex:1 1 0;min-width:0;padding:0;border:0;border-radius:0;background:none;gap:0;position:relative}
 #medchecks .chk input{position:absolute;opacity:0;width:1px;min-width:1px;height:1px;pointer-events:none}
-#medchecks .chk span{display:inline-flex;align-items:center;gap:6px;padding:9px 14px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--mut);font-size:.9rem;min-height:40px;box-sizing:border-box;transition:background .15s,border-color .15s,color .15s}
-#medchecks .chk small{font-size:.72rem;opacity:.8}
+#medchecks .chk span{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:7px 6px;border-radius:16px;border:1px solid var(--line);background:var(--bg);color:var(--mut);font-size:.82rem;line-height:1.2;min-height:46px;box-sizing:border-box;text-align:center;overflow:hidden;transition:background .15s,border-color .15s,color .15s}
+#medchecks .chk small{display:block;font-size:.66rem;opacity:.8;white-space:nowrap}
 #medchecks .chk input:checked + span{background:rgba(111,154,123,.22);border-color:var(--acc);color:var(--acct);font-weight:600}
-#medchecks .chk input:checked + span::before{content:"✓"}
+#medchecks .chk input:checked + span::before{content:"✓";position:absolute;left:7px;top:6px;font-size:.7rem}
 #medchecks .chk input:focus-visible + span{outline:3px solid var(--acct);outline-offset:2px}
+@media (max-width:360px){#medchecks .chk input:checked + span::before{display:none}#medchecks .chk input:checked + span{border-width:2px}}
 </style><script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 </head>
 <body data-view="registro"><div id="ptr" role="status" aria-live="polite"></div>
@@ -1527,7 +1528,7 @@ function localBackend(){
 }
 
 const SB_URL='https://sprugeomabcgzipewmun.supabase.co',SB_KEY='sb_publishable_h3ydo1wcBZm3TQs2mPDkrQ_Ela-Rv6e',LSM2='tomas-leche-meds-v1';
-const APP_V='v56';let sb=null,rt=null,rtT=null,lastSync=null;
+const APP_V='v57';let sb=null,rt=null,rtT=null,lastSync=null;
 let AJ={activo:false,minutos:10,avisar_pasada:false,resumen:true,resumen_hora:'09:30',meds_cfg:null,next_at:null,next_label:null,last_ml:null},AJok=false,NEXT=null,lastPushed='';
 function syncNote(){const t=lastSync?lastSync.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit',second:'2-digit'}):'—';setNote('Sincronizado a las '+t+' · '+items.length+' tomas, '+meds.length+' dosis · '+APP_V,true)}
 function saveCache(){try{localStorage.setItem(LS,JSON.stringify(items));localStorage.setItem(LSM2,JSON.stringify(meds))}catch(e){}}
