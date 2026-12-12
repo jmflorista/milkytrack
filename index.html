@@ -289,6 +289,13 @@ body[data-view="medicacion"] main{max-width:980px}
 body[data-view="medicacion"] .page[data-view="medicacion"]{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:0 16px;align-items:start}
 body[data-view="medicacion"] #medcards{min-width:0}
 }
+/* Registro v55: próxima toma compacta + bolas debajo */
+#next:not([hidden]){display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:10px 14px;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:14px}
+#next .nbig{display:block;margin:4px 0 0}
+#next .nbig b{display:block;font-size:2.2rem}
+#next .nbig span{display:block;margin-top:4px;font-size:.78rem;line-height:1.25}
+#next .pbl{flex-direction:column;align-items:flex-end;gap:2px;font-size:.72rem;margin:10px 0 0;text-align:right}
+#homecard .sum{border-top:0;padding-top:0;margin-bottom:8px}
 </style><script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 </head>
 <body data-view="registro"><div id="ptr" role="status" aria-live="polite"></div>
@@ -301,10 +308,14 @@ body[data-view="medicacion"] #medcards{min-width:0}
 
 <div class="card" id="homecard" data-view="registro">
   <div id="next" hidden>
-    <div class="lab">Próxima toma estimada</div>
-    <div class="nbig"><b id="nx1">--:--</b><span id="nx2"></span></div>
-    <div class="pbar"><i id="nxi"></i><u id="nxu"></u></div>
-    <div class="pbl"><span id="nx3"></span><span id="nx4"></span></div>
+    <div class="nxl">
+      <div class="lab">Próxima toma</div>
+      <div class="nbig"><b id="nx1">--:--</b><span id="nx2"></span></div>
+    </div>
+    <div class="nxr">
+      <div class="pbar"><i id="nxi"></i><u id="nxu"></u></div>
+      <div class="pbl"><span id="nx3"></span><span id="nx4"></span></div>
+    </div>
   </div>
   <div class="sum"><b id="sum1">Hoy</b><span id="sum2"></span></div>
   <div class="strip" id="strip"></div>
@@ -1506,7 +1517,7 @@ function localBackend(){
 }
 
 const SB_URL='https://sprugeomabcgzipewmun.supabase.co',SB_KEY='sb_publishable_h3ydo1wcBZm3TQs2mPDkrQ_Ela-Rv6e',LSM2='tomas-leche-meds-v1';
-const APP_V='v54';let sb=null,rt=null,rtT=null,lastSync=null;
+const APP_V='v55';let sb=null,rt=null,rtT=null,lastSync=null;
 let AJ={activo:false,minutos:10,avisar_pasada:false,resumen:true,resumen_hora:'09:30',meds_cfg:null,next_at:null,next_label:null,last_ml:null},AJok=false,NEXT=null,lastPushed='';
 function syncNote(){const t=lastSync?lastSync.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit',second:'2-digit'}):'—';setNote('Sincronizado a las '+t+' · '+items.length+' tomas, '+meds.length+' dosis · '+APP_V,true)}
 function saveCache(){try{localStorage.setItem(LS,JSON.stringify(items));localStorage.setItem(LSM2,JSON.stringify(meds))}catch(e){}}
