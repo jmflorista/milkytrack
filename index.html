@@ -89,13 +89,16 @@ button:active,.tabs a:active{transform:scale(.97)}
 .quick button{min-height:44px;font-size:1rem}
 .card[data-view]{display:none}
 body[data-view="registro"] .card[data-view="registro"],body[data-view="estadisticas"] .card[data-view="estadisticas"],body[data-view="medicacion"] .card[data-view="medicacion"],body[data-view="historial"] .card[data-view="historial"],body[data-view="informe"] .card[data-view="informe"],body[data-view="config"][data-sub="main"] .card[data-sub="main"],body[data-view="config"][data-sub="medicacion"] .card[data-sub="medicacion"],body[data-view="config"][data-sub="notificaciones"] .card[data-sub="notificaciones"]{display:block}
-.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;background:var(--card);border-top:1px solid var(--line);padding:6px max(4px,env(safe-area-inset-right,0px)) calc(8px + max(env(safe-area-inset-bottom,0px),16px)) max(4px,env(safe-area-inset-left,0px))}
+.tabs{position:relative;flex:none;z-index:20;display:flex;background:var(--card);border-top:1px solid var(--line);padding:6px max(4px,env(safe-area-inset-right,0px)) calc(8px + max(env(safe-area-inset-bottom,0px),16px)) max(4px,env(safe-area-inset-left,0px))}
 .tabs a{flex:1;min-width:0;text-align:center;text-decoration:none;color:var(--mut);font-size:.68rem;line-height:1.2;padding:4px 2px;border-radius:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tabs a span{display:block;font-size:1.35rem;line-height:1.15}
 .tabs a.on{color:var(--acct);font-weight:600}
 @media (max-width:430px){.tabs a{font-size:.62rem;padding:4px 0;letter-spacing:-.01em}}
 @media (max-width:350px){.tabs a{font-size:.54rem;padding:4px 0;letter-spacing:-.01em}}
-main{padding-bottom:calc(var(--tabsh,76px) + 28px)}
+html{height:100%;overflow:hidden;background:var(--bg)}
+body{position:relative;height:100%;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+#sc{flex:1 1 auto;min-height:0;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain}
+main{padding-bottom:28px}
 .page{display:none}
 .scw{position:relative}
 .scr{overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none;overscroll-behavior-x:contain}
@@ -137,7 +140,7 @@ body:not([data-view="registro"]):not([data-view="historial"]) #note{display:none
 .chips button{min-height:38px;padding:6px 16px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:.85rem;cursor:pointer}
 .chips button.on{background:var(--acc);border-color:var(--acc);color:var(--onacc);font-weight:600}
 table.dt{width:100%;border-collapse:collapse;font-size:.85rem}
-table.dt th{position:sticky;top:env(safe-area-inset-top,0px);z-index:2;background:var(--card);text-align:left;font-weight:500;color:var(--mut);font-size:.7rem;padding:8px 4px;border-bottom:1px solid var(--line)}
+table.dt th{position:sticky;top:0;z-index:2;background:var(--card);text-align:left;font-weight:500;color:var(--mut);font-size:.7rem;padding:8px 4px;border-bottom:1px solid var(--line)}
 table.dt td{padding:9px 4px;border-top:1px solid var(--line);vertical-align:middle}
 table.dt tr.nd td{border-top:2px solid var(--line)}
 table.dt .n{text-align:right;font-variant-numeric:tabular-nums}
@@ -145,7 +148,7 @@ table.dt td.r{overflow-wrap:anywhere}
 table.dt small{display:block;color:var(--mut);font-size:.68rem;line-height:1.2}
 table.dt button{background:none;border:0;color:var(--mut);font-size:1.1rem;padding:6px 8px;cursor:pointer;white-space:nowrap}
 .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
-.ok{position:fixed;left:50%;transform:translateX(-50%);width:calc(100% - 24px);max-width:496px;bottom:calc(78px + env(safe-area-inset-bottom,0px));z-index:30;translate:0 var(--tby,0px);margin:0;background:var(--card);box-shadow:0 6px 20px rgba(0,0,0,.18)}
+.ok{position:absolute;left:50%;transform:translateX(-50%);width:calc(100% - 24px);max-width:496px;bottom:calc(78px + env(safe-area-inset-bottom,0px));z-index:30;margin:0;background:var(--card);box-shadow:0 6px 20px rgba(0,0,0,.18)}
 
 .rghero{display:flex;align-items:center;gap:16px;margin:4px 0 8px}
 .rghero svg{width:96px!important;height:96px!important;flex:none}
@@ -277,7 +280,7 @@ html{overscroll-behavior-y:contain}
 .tabs a.fab svg{width:32px;height:32px;stroke:var(--card);color:var(--card)}
 .tabs a.fab.on i{background:var(--acct)}
 .tabs a.fab,.tabs a.fab.on{color:var(--card)}
-.tabs{align-items:center;transform:translate3d(0,var(--tby,0px),0);-webkit-transform:translate3d(0,var(--tby,0px),0);will-change:transform}
+.tabs{align-items:center}
 .tabs a:not(.fab){flex:1 0 40px;padding-left:0;padding-right:0;overflow:visible}
 .tabs a:not(.fab) i{width:40px;height:40px;border-radius:50%}
 .tabs a:not(.fab).on i{background:rgba(111,154,123,.24)}
@@ -314,7 +317,7 @@ body[data-view="medicacion"] #medcards{min-width:0}
 <label for="lem">Correo</label><input id="lem" type="email" autocomplete="username" required>
 <label for="lpw">Contraseña</label><input id="lpw" type="password" autocomplete="current-password" required>
 <div id="lmsg"></div><button class="add" type="submit" id="lgo">Entrar</button></form></div>
-<main>
+<div id="sc"><main>
 <div class="top"><h1>🍼 Milky Track</h1><span id="tdate"></span></div>
 
 <div class="card" id="homecard" data-view="registro">
@@ -637,7 +640,7 @@ body[data-view="medicacion"] #medcards{min-width:0}
   <div class="note" id="bkmsg" role="status" style="text-align:left;margin-top:10px"></div>
 </div>
 <div class="note" id="note"></div>
-</main>
+</main></div>
 <nav class="tabs" id="tabs">
 <div class="tg">
   <a href="#estadisticas" data-t="estadisticas" data-l="Tomas" aria-label="Tomas" title="Tomas"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V10M12 20V4M19 20v-7"/></svg></i></a>
@@ -1528,7 +1531,7 @@ function localBackend(){
 }
 
 const SB_URL='https://sprugeomabcgzipewmun.supabase.co',SB_KEY='sb_publishable_h3ydo1wcBZm3TQs2mPDkrQ_Ela-Rv6e',LSM2='tomas-leche-meds-v1';
-const APP_V='v57';let sb=null,rt=null,rtT=null,lastSync=null;
+const APP_V='v58';let sb=null,rt=null,rtT=null,lastSync=null;
 let AJ={activo:false,minutos:10,avisar_pasada:false,resumen:true,resumen_hora:'09:30',meds_cfg:null,next_at:null,next_label:null,last_ml:null},AJok=false,NEXT=null,lastPushed='';
 function syncNote(){const t=lastSync?lastSync.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit',second:'2-digit'}):'—';setNote('Sincronizado a las '+t+' · '+items.length+' tomas, '+meds.length+' dosis · '+APP_V,true)}
 function saveCache(){try{localStorage.setItem(LS,JSON.stringify(items));localStorage.setItem(LSM2,JSON.stringify(meds))}catch(e){}}
@@ -1639,7 +1642,7 @@ function setView(){
   cfgMain();
   requestAnimationFrame(()=>requestAnimationFrame(snapScr));
   document.querySelectorAll('#tabs a').forEach(a=>{const on=a.dataset.t===v;a.classList.toggle('on',on);if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
-  window.scrollTo(0,0);
+  window.scrollTo(0,0);$('sc').scrollTop=0;
 }
 window.addEventListener('hashchange',setView);
 try{const mo=new MutationObserver(cfgMain);mo.observe($('cfglist'),{childList:true,subtree:true});['avon','avres'].forEach(i=>mo.observe($(i),{attributes:true,attributeFilter:['aria-checked','class','disabled']}))}catch(e){}
@@ -2159,7 +2162,7 @@ async function refreshApp(){
 }
 (function(){
   const el=$('ptr'),TH=80;let y0=null,dy=0,busy=false;
-  const top=()=>(window.scrollY||document.documentElement.scrollTop||0)<=0;
+  const top=()=>($('sc').scrollTop||0)<=0;
   const hide=()=>{el.style.opacity=0;el.style.transform='translate(-50%,-60px)'};
   document.addEventListener('touchstart',e=>{if(busy||!$('login').hidden||e.touches.length!==1||!top()){y0=null;return}y0=e.touches[0].clientY;dy=0},{passive:true});
   document.addEventListener('touchmove',e=>{
@@ -2179,21 +2182,9 @@ async function refreshApp(){
   if(/[?&]r=/.test(location.search))try{history.replaceState(null,'',location.pathname)}catch(e){}
 })();
 
-(function(){/* Mantiene la barra inferior pegada al borde visible (iOS a veces deja el viewport desfasado) */
-  const t=$('tabs'),v=window.visualViewport,R=document.documentElement;let q=0;
-  function pin(){q=0;if(!t)return;R.style.setProperty('--tby','0px');
-    const bottom=t.getBoundingClientRect().bottom,want=v?(v.offsetTop+v.height):window.innerHeight,dy=Math.round(want-bottom);
-    if(Math.abs(dy)>1&&Math.abs(dy)<2000)R.style.setProperty('--tby',dy+'px')}
-  const sch=()=>{if(!q)q=requestAnimationFrame(pin)};
-  if(v){v.addEventListener('resize',sch);v.addEventListener('scroll',sch)}
-  window.addEventListener('scroll',sch,{passive:true});window.addEventListener('resize',sch);
-  window.addEventListener('orientationchange',()=>setTimeout(pin,300));
-  window.addEventListener('pageshow',()=>{pin();setTimeout(pin,400)});
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden){pin();setTimeout(pin,400)}});
-  document.addEventListener('touchend',()=>{setTimeout(pin,60);setTimeout(pin,500)},{passive:true});
-  document.addEventListener('hashchange',sch);
-  setInterval(pin,2000);pin();
-})();
+/* iOS: tras cerrar el teclado puede quedar la página desplazada; la devolvemos a su sitio */
+document.addEventListener('focusout',()=>{setTimeout(()=>{window.scrollTo(0,0);document.documentElement.scrollTop=0},80)});
+window.addEventListener('pageshow',()=>window.scrollTo(0,0));
 
 init();
 setView();
