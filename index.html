@@ -310,6 +310,18 @@ body[data-view="medicacion"] #medcards{min-width:0}
 #medchecks .chk input:checked + span::before{content:"✓";position:absolute;left:7px;top:6px;font-size:.7rem}
 #medchecks .chk input:focus-visible + span{outline:3px solid var(--acct);outline-offset:2px}
 @media (max-width:360px){#medchecks .chk input:checked + span::before{display:none}#medchecks .chk input:checked + span{border-width:2px}}
+
+:root{--note:#6f63d6;--noteon:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--note:#9d97ee;--noteon:#1b1838}}
+:root[data-theme="dark"]{--note:#9d97ee;--noteon:#1b1838}
+body[data-view="config"][data-sub="hitos"] .card[data-sub="hitos"]{display:block}
+.nform{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin:0 0 10px}
+.nform input{width:100%;min-width:0;font:inherit;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.hit{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.hit i{width:10px;height:10px;border-radius:50%;background:var(--note);flex:none}
+.hit .hd{flex:none;min-width:58px;font-size:.78rem;color:var(--mut)}
+.hit .ht{flex:1;min-width:0;overflow-wrap:anywhere}
+.hit button{flex:none;min-width:44px;min-height:44px;margin:-8px -8px -8px 0;border:0;background:none;color:var(--mut);font:inherit;font-size:1.1rem;cursor:pointer}
 </style><script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 </head>
 <body data-view="registro"><div id="ptr" role="status" aria-live="polite"></div>
@@ -556,6 +568,12 @@ body[data-view="medicacion"] #medcards{min-width:0}
   <a class="clink" href="#config-medicacion"><span>Editar medicación</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>
 </div>
 
+<div class="card" data-view="config" data-sub="main" id="hitsum">
+  <h2 class="ch">Hitos</h2>
+  <p class="sub" id="hitsub">Marca días importantes y se verán en los gráficos.</p>
+  <a class="clink" href="#config-hitos"><span>Gestionar hitos</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>
+</div>
+
 <div class="card" data-view="config" data-sub="main" id="notsum">
   <h2 class="ch">Notificaciones</h2>
   <p class="sub">Avisos en este móvil.</p>
@@ -564,6 +582,15 @@ body[data-view="medicacion"] #medcards{min-width:0}
   <a class="clink" href="#config-notificaciones"><span>Gestionar notificaciones</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>
 </div>
 
+
+<div class="card" data-view="config" data-sub="hitos" id="hitcard">
+  <h2 class="ch">Hitos</h2>
+  <p class="sub">Marca un día importante (vacuna, enfermedad, cambio de leche…). Aparece en los gráficos por días como una línea violeta con su nota.</p>
+  <div class="nform"><div><label for="hd">Día</label><input id="hd" type="date"></div><div><label for="ht">Nota breve</label><input id="ht" type="text" maxlength="40" placeholder="Vacuna de los 2 meses" autocomplete="off"></div></div>
+  <button class="add" id="hadd" type="button">Añadir hito</button>
+  <div class="cst" id="hst"></div>
+  <div id="hlist" style="margin-top:8px"></div>
+</div>
 
 <div class="card" data-view="config" data-sub="medicacion" id="cfgcard">
   <h2 class="ch">Medicación</h2>
@@ -702,6 +729,7 @@ function render(){
   try{repSync()}catch(e){}
   try{renderMlGap()}catch(e){}
   try{pushNext()}catch(e){}
+  try{renderHitos()}catch(e){}
   renderData();
 }
 
@@ -842,13 +870,77 @@ function updRange(r){
   const ppd=(r._pd||PERDAY)*r.clientWidth/360,i0=Math.max(0,Math.min(keys.length-1,Math.floor(r.scrollLeft/ppd+.15))),i1=Math.min(keys.length-1,i0+(r._vis||10)-1);
   lab.textContent=dlab(keys[i0])+' – '+dlab(keys[i1]);
 }
+// ---------- Hitos (notas con fecha) ----------
+const LSN='tomas-leche-notas-v1';let NOTAS=[],NOTAS_DB=false;
+try{NOTAS=JSON.parse(localStorage.getItem(LSN)||'[]').filter(n=>n&&n.d&&n.t)}catch(e){NOTAS=[]}
+function saveNotas(){try{localStorage.setItem(LSN,JSON.stringify(NOTAS))}catch(e){}}
+function drawNotes(s,Wc,H,L,keys){
+  s.querySelectorAll('.nt').forEach(n=>n.remove());
+  if(!NOTAS.length||!keys||!keys.length)return;
+  const by={};NOTAS.forEach(n=>{const k=dnum(n.d);(by[k]=by[k]||[]).push(n)});
+  const lines=el('g',{class:'nt'}),flags=el('g',{class:'nt'});let px=-1e9,pr=1;
+  keys.forEach((k,i)=>{
+    const ns=by[k];if(!ns)return;
+    const x=L+i*PERDAY+PERDAY/2,txt=ns.length>1?ns.length+' hitos':ns[0].t,lab=txt.length>9?txt.slice(0,8)+'…':txt,w=Math.max(30,lab.length*5.6+12);
+    const row=(x-px<w+6)?1-pr:0;px=x;pr=row;
+    const fy=2+row*17,rx=Math.max(L+1,Math.min(x-w/2,Wc-w-1));
+    lines.appendChild(el('line',{x1:x,x2:x,y1:fy+14,y2:H-26,style:'stroke:var(--note);stroke-width:1.5;stroke-dasharray:4 3'}));
+    const g=el('g',{style:'cursor:pointer',role:'button','aria-label':'Hito: '+ns.map(n=>n.t).join(', ')});
+    g.appendChild(el('rect',{x:rx,y:fy,width:w,height:14,rx:4,style:'fill:var(--note)'}));
+    g.appendChild(el('text',{x:rx+w/2,y:fy+10.5,'text-anchor':'middle',style:'fill:var(--noteon);font-size:10px;font-weight:600'},lab));
+    g.addEventListener('click',()=>showMsg(dlab(k)+' · '+ns.map(n=>n.t).join(' · '),true));
+    flags.appendChild(g);
+  });
+  if(lines.childNodes.length){s.insertBefore(lines,s.firstChild);s.appendChild(flags)}
+}
+async function notasPull(){
+  if(!(sb&&backend&&backend.kind==='db'))return;
+  try{
+    const a=await fetchAll('notas');NOTAS_DB=true;
+    if(!a.length&&NOTAS.length){for(const n of NOTAS)await sbWrite('notas',{id:n.id,d:n.d,t:n.t})}
+    else NOTAS=a.map(r=>({id:r.id,d:r.d,t:r.t}));
+    saveNotas();
+  }catch(e){NOTAS_DB=false}
+}
+function hitSt(t,err){const e=$('hst');if(e){e.textContent=t||'';e.style.color=err?'var(--err)':''}}
+async function hitAdd(){
+  const d=$('hd').value,t=$('ht').value.trim();
+  if(!d){hitSt('Elige el día.',true);return}
+  if(!t){hitSt('Escribe una nota breve.',true);return}
+  const n={id:'n'+Date.now(),d,t:t.slice(0,40)};
+  NOTAS.push(n);saveNotas();$('ht').value='';
+  let msg='Hito guardado en este móvil ✓';
+  if(sb&&backend&&backend.kind==='db'){
+    if(NOTAS_DB){try{await sbWrite('notas',n);msg='Hito guardado en tu cuenta ✓'}catch(e){msg='Guardado solo en este móvil.'}}
+    else msg='Guardado solo en este móvil: falta ejecutar el SQL de Hitos en Supabase.';
+  }
+  hitSt(msg);render();
+}
+async function hitDel(id){
+  NOTAS=NOTAS.filter(n=>n.id!==id);saveNotas();
+  if(NOTAS_DB){try{await sbDel('notas',id)}catch(e){}}
+  render();
+}
+function renderHitos(){
+  const l=$('hlist');if(!l)return;
+  const so=NOTAS.slice().sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:0);
+  l.textContent='';
+  so.forEach(n=>{
+    const r=document.createElement('div');r.className='hit';
+    const dot=document.createElement('i'),dd=document.createElement('span'),tt=document.createElement('span'),b=document.createElement('button');
+    dd.className='hd';dd.textContent=dlab(dnum(n.d));tt.className='ht';tt.textContent=n.t;
+    b.type='button';b.textContent='✕';b.setAttribute('aria-label','Borrar hito: '+n.t);b.onclick=()=>hitDel(n.id);
+    r.append(dot,dd,tt,b);l.appendChild(r);
+  });
+  const sub=$('hitsub');if(sub)sub.textContent=NOTAS.length?(NOTAS.length+(NOTAS.length===1?' hito marcado':' hitos marcados')+' en los gráficos.'):'Marca días importantes y se verán en los gráficos.';
+}
 function snapScr(){
   document.querySelectorAll('.scr').forEach(r=>{
     if(r.dataset.first==='1'&&r.clientWidth>0){r.scrollLeft=r.scrollWidth;if(r.scrollWidth>r.clientWidth)r.dataset.first=''}
     updRange(r);
   });
 }
-function scrollFinish(s,Wc,H,L,keys){
+function scrollFinish(s,Wc,H,L,keys,opt){
   s.setAttribute('viewBox','0 0 '+Wc+' '+H);
   s.style.width=(Wc/360*100)+'%';s.style.maxWidth='none';s.style.display='block';
   let r=s.parentElement;
@@ -866,6 +958,7 @@ function scrollFinish(s,Wc,H,L,keys){
     ax.setAttribute('viewBox','0 0 '+L+' '+H);ax.style.width=(L/360*100)+'%';
     s.querySelectorAll('text[text-anchor="end"]').forEach(t=>{if(Number(t.getAttribute('x'))<L)ax.appendChild(t.cloneNode(true))});
   }
+  if(!(opt&&opt.nonotes))try{drawNotes(s,Wc,H,L,keys)}catch(e){}
   requestAnimationFrame(snapScr);
 }
 function renderStats(){
@@ -1124,7 +1217,7 @@ function renderStats(){
         if(i%2===0)s8.appendChild(el('text',{x:x,y:H8-8,'text-anchor':'middle',style:'font-size:9px'},p.h));
       });
       
-      scrollFinish(s8,Wc8,H8,L,pts.map(p=>p.d));
+      scrollFinish(s8,Wc8,H8,L,pts.map(p=>p.d),{nonotes:true});
       // Media diaria entre tomas
       const s9=$('c9');s9.textContent='';
       $('ivcard2').hidden=true;
@@ -1464,7 +1557,7 @@ function renderMedGrid(today){
     sv.appendChild(el('text',{x:cx,y:H-9,'text-anchor':'middle',style:k===today?'fill:var(--ink);font-weight:600':''},k===today?'hoy':pad(dd.getUTCDate())+'/'+pad(dd.getUTCMonth()+1)));
   }
   const ky=[];for(let k=start;k<=today;k++)ky.push(k);
-  scrollFinish(sv,Wc,H,L,ky);
+  scrollFinish(sv,Wc,H,L,ky,{nonotes:true});
   {const sr=sv.parentElement;sr._pd=CW;sr._vis=Math.round((360-L)/CW);updRange(sr)}
 }
 function renderMeds(){
@@ -1531,7 +1624,7 @@ function localBackend(){
 }
 
 const SB_URL='https://sprugeomabcgzipewmun.supabase.co',SB_KEY='sb_publishable_h3ydo1wcBZm3TQs2mPDkrQ_Ela-Rv6e',LSM2='tomas-leche-meds-v1';
-const APP_V='v58';let sb=null,rt=null,rtT=null,lastSync=null;
+const APP_V='v59';let sb=null,rt=null,rtT=null,lastSync=null;
 let AJ={activo:false,minutos:10,avisar_pasada:false,resumen:true,resumen_hora:'09:30',meds_cfg:null,next_at:null,next_label:null,last_ml:null},AJok=false,NEXT=null,lastPushed='';
 function syncNote(){const t=lastSync?lastSync.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit',second:'2-digit'}):'—';setNote('Sincronizado a las '+t+' · '+items.length+' tomas, '+meds.length+' dosis · '+APP_V,true)}
 function saveCache(){try{localStorage.setItem(LS,JSON.stringify(items));localStorage.setItem(LSM2,JSON.stringify(meds))}catch(e){}}
@@ -1541,6 +1634,7 @@ async function loadRemote(){
   items=a.map(r=>({id:r.id,d:r.d,h:r.h,q:r.q}));
   meds=b.map(r=>({id:r.id,type:'med',d:r.d,h:r.h,med:r.med}));
   try{const r=await sb.from('ajustes').select('*').eq('id',1).maybeSingle();if(!r.error){AJok=true;if(r.data){AJ=Object.assign(AJ,r.data);const mc=normMeds(AJ.meds_cfg);if(mc&&JSON.stringify(mc)!==JSON.stringify(MEDS.map(medPlain))){setMeds(mc);try{localStorage.setItem(LSMC,JSON.stringify(mc))}catch(e){}buildMedUI();renderConfig()}}}else AJok=false}catch(e){AJok=false}
+  await notasPull();
   saveCache();lastSync=new Date();render();renderAvisos();if(backend&&backend.kind==='db'){syncNote();refreshPush()}
 }
 async function sbWrite(t,row){const r=await sb.from(t).upsert(row);if(r.error)throw r.error}
@@ -1636,14 +1730,16 @@ function cfgMain(){
 }
 const VIEWS=['registro','estadisticas','medicacion','historial','informe','config'];
 function setView(){
-  const raw=(location.hash||'').replace('#','').replace(/^avisos$/,'config-notificaciones').replace(/^informe$/,'historial'),pp=raw.split('-'),h=pp[0],v=VIEWS.includes(h)?h:'registro',SUBS={medicacion:'Medicación',notificaciones:'Notificaciones'},sub=v==='config'&&SUBS[pp[1]]?pp[1]:'main';
+  const raw=(location.hash||'').replace('#','').replace(/^avisos$/,'config-notificaciones').replace(/^informe$/,'historial'),pp=raw.split('-'),h=pp[0],v=VIEWS.includes(h)?h:'registro',SUBS={medicacion:'Medicación',hitos:'Hitos',notificaciones:'Notificaciones'},sub=v==='config'&&SUBS[pp[1]]?pp[1]:'main';
   document.body.dataset.view=v;document.body.dataset.sub=sub;
   $('sptitle').textContent=sub==='main'?'Ajustes y configuración':SUBS[sub];
   cfgMain();
   requestAnimationFrame(()=>requestAnimationFrame(snapScr));
   document.querySelectorAll('#tabs a').forEach(a=>{const on=a.dataset.t===v;a.classList.toggle('on',on);if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  if(sub==='hitos'&&!$('hd').value)$('hd').value=nowParts().d;
   window.scrollTo(0,0);$('sc').scrollTop=0;
 }
+$('hadd').onclick=hitAdd;$('ht').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();hitAdd()}});
 window.addEventListener('hashchange',setView);
 try{const mo=new MutationObserver(cfgMain);mo.observe($('cfglist'),{childList:true,subtree:true});['avon','avres'].forEach(i=>mo.observe($(i),{attributes:true,attributeFilter:['aria-checked','class','disabled']}))}catch(e){}
 setInterval(()=>{try{renderStats()}catch(e){}try{renderMeds()}catch(e){}try{renderHome()}catch(e){}},60000);
