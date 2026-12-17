@@ -515,7 +515,7 @@ body[data-view="config"][data-sub="hitos"] .card[data-sub="hitos"]{display:block
 
   <div class="card" id="medgridcard" hidden>
     <h2 class="ch">Cumplimiento diario</h2>
-    <p class="sub">Cada columna es un día y cada círculo una dosis, con su hora.</p>
+    <p class="sub">Cada columna es un día (de 01:00 a 00:59) y cada círculo una dosis, con su hora.</p>
     <svg id="medgridsvg" viewBox="0 0 360 200" role="img" aria-label="Cumplimiento diario de la medicación"></svg>
     <div class="note" style="text-align:left;margin:8px 0 0">Círculo de color = dosis dada con su hora · ✕ rojo = falta · +1 amarillo = dosis de más · línea discontinua = pendiente de hoy.</div>
   </div>
@@ -712,9 +712,9 @@ function renderHome(){
   if(l&&!qInit){setQ(l.q);qInit=true}
   if(!qInit)setQ(Number($('q').value)||70);
   $('qhint').textContent=l?'Empieza en tu última cantidad ('+l.q+' ml)':'';
-  const td=nowParts().d;
+  const td=medNowK();
   for(const m of MEDS){
-    const n=meds.filter(r=>r.med===m.k&&r.d===td).length;
+    const n=meds.filter(r=>r.med===m.k&&medK(r)===td).length;
     const ms=$('ms_'+m.k);if(ms)ms.textContent='hoy '+n+'/'+m.t;
   }
   renderBtn();
@@ -762,6 +762,7 @@ function renderData(){
     const nm=r.kind==='med'?(MEDS.find(z=>z.k===r.med)||{n:r.med}).n:r.kind==='comp'?'Complemento':'Biberón';
     c3.append(dot,document.createTextNode(nm));
     if(r.kind!=='med'&&eff(r)!==r.d){const e=eff(r).split('-'),s=document.createElement('small');s.textContent='cuenta el '+e[2]+'/'+e[1];c3.appendChild(s)}
+    if(r.kind==='med'&&medK(r)!==dnum(r.d)){const e=new Date(medK(r)*864e5),s=document.createElement('small');s.textContent='cuenta el '+pad(e.getUTCDate())+'/'+pad(e.getUTCMonth()+1);c3.appendChild(s)}
     const c4=document.createElement('td');c4.className='n';c4.textContent=r.kind==='med'?'–':r.q;
     const c5=document.createElement('td'),x=document.createElement('button');
     x.type='button';x.textContent='✕';x.title='Eliminar';x.setAttribute('aria-label','Eliminar registro');
@@ -791,6 +792,8 @@ function eff(it){
   const t=new Date(dnum(it.d)*864e5+864e5);
   return t.getUTCFullYear()+'-'+pad(t.getUTCMonth()+1)+'-'+pad(t.getUTCDate());
 }
+// Día de medicación: de 01:00 a 00:59 del día siguiente (una dosis antes de la 01:00 cuenta para el día anterior)
+const MED_CUT=60,medK=r=>dnum(r.d)-(mins(r.h)<MED_CUT?1:0),medNowK=()=>medK(nowParts()),medOff=h=>(mins(h)-MED_CUT+1440)%1440;
 // Franja de 3 h de una toma
 function fr(it){return Math.floor(((mins(it.h)-1380+1440)%1440)/180)}
 // Convierte las tomas en biberones: una toma pequeña (40 ml o menos) pegada a otra (en las 2 h siguientes) es un complemento y se suma al biberón anterior
@@ -1521,7 +1524,7 @@ function renderMedGrid(today){
   const rows=[];
   MEDS.forEach((M,mi)=>{
     const by={};let first=null;
-    for(const r of meds){if(r.med!==M.k)continue;const k=dnum(r.d);(by[k]=by[k]||[]).push(mins(r.h));if(first==null||k<first)first=k}
+    for(const r of meds){if(r.med!==M.k)continue;const k=medK(r);(by[k]=by[k]||[]).push(medOff(r.h));if(first==null||k<first)first=k}
     for(const k in by)by[k].sort((a,b)=>a-b);
     for(let q=0;q<M.t;q++)rows.push({M:M,mi:mi,q:q,by:by,first:first,sub:M.t>1?(q+1)+'.ª dosis':'1 al día'});
   });
@@ -1544,7 +1547,7 @@ function renderMedGrid(today){
       if(r.first!=null&&k<r.first||r.first==null&&k<today){sv.appendChild(el('circle',{cx:cx,cy:cy,r:2.5,style:'fill:var(--line)'}));return}
       if(v!=null){
         sv.appendChild(el('circle',{cx:cx,cy:cy,r:18,style:'fill:'+c}));
-        sv.appendChild(el('text',{x:cx,y:cy+3.8,'text-anchor':'middle',style:'fill:var(--card);font-weight:600;font-size:10.5px'},hhmmTxt(v)));
+        sv.appendChild(el('text',{x:cx,y:cy+3.8,'text-anchor':'middle',style:'fill:var(--card);font-weight:600;font-size:10.5px'},hhmmTxt((v+MED_CUT)%1440)));
         if(r.q===r.M.t-1&&arr.length>r.M.t){
           sv.appendChild(el('circle',{cx:cx+14,cy:cy-14,r:8.5,style:'fill:var(--warn)'}));
           sv.appendChild(el('text',{x:cx+14,y:cy-10.9,'text-anchor':'middle',style:'fill:#3a2a00;font-weight:700;font-size:10px'},'+'+(arr.length-r.M.t)));
@@ -1561,24 +1564,24 @@ function renderMedGrid(today){
   {const sr=sv.parentElement;sr._pd=CW;sr._vis=Math.round((360-L)/CW);updRange(sr)}
 }
 function renderMeds(){
-  const nw=new Date(),today=dnum(nowParts().d),nowAbs=today*1440+nw.getHours()*60+nw.getMinutes();
+  const nw=new Date(),cal=dnum(nowParts().d),today=medNowK(),nowAbs=cal*1440+nw.getHours()*60+nw.getMinutes();
   try{renderMedGrid(today)}catch(e){}
   for(const M of MEDS){
     const rec=meds.filter(r=>r.med===M.k),box=$(M.box),sv=$(M.svg);
     box.textContent='';sv.textContent='';
-    const by={};for(const r of rec){const k=dnum(r.d);(by[k]=by[k]||[]).push(mins(r.h))}
+    const by={};for(const r of rec){const k=medK(r);(by[k]=by[k]||[]).push(medOff(r.h))}
     for(const k in by)by[k].sort((a,b)=>a-b);
     const nToday=(by[today]||[]).length,b1=document.createElement('b'),s1=document.createElement('span'),m1=document.createElement('small');
     b1.textContent='Hoy: '+nToday+'/'+M.t+(nToday>=M.t?' ✓ completa':' · faltan '+(M.t-nToday));
     if(rec.length){
       const lr=rec.reduce((a,b)=>(a.d+a.h)>(b.d+b.h)?a:b),lt=dnum(lr.d)*1440+mins(lr.h);
-      s1.textContent='Última dosis: '+(dnum(lr.d)===today?'hoy':lr.d.split('-').reverse().slice(0,2).join('/'))+' a las '+lr.h+' (hace '+durTxt(nowAbs-lt)+')';
+      s1.textContent='Última dosis: '+(dnum(lr.d)===cal?'hoy':lr.d.split('-').reverse().slice(0,2).join('/'))+' a las '+lr.h+' (hace '+durTxt(nowAbs-lt)+')';
     }else s1.textContent='Sin dosis registradas todavía';
-    const first=rec.length?Math.min(...rec.map(r=>dnum(r.d))):today,from=Math.max(first,today-7),nd0=today-from,parts=[];
+    const first=rec.length?Math.min(...rec.map(medK)):today,from=Math.max(first,today-7),nd0=today-from,parts=[];
     let got=0;for(let k=from;k<today;k++)got+=Math.min((by[k]||[]).length,M.t);
     if(nd0>0)parts.push('Cumplimiento de los últimos '+nd0+' días: '+got+'/'+(M.t*nd0)+' dosis ('+Math.round(100*got/(M.t*nd0))+' %)');
     const avgs=[];
-    for(let s=0;s<M.t;s++){const v=Object.values(by).map(a=>a[s]).filter(z=>z!=null);if(v.length)avgs.push((M.t>1?(s+1)+'.ª ':'')+hhmmTxt(v.reduce((a,b)=>a+b,0)/v.length))}
+    for(let s=0;s<M.t;s++){const v=Object.values(by).map(a=>a[s]).filter(z=>z!=null);if(v.length)avgs.push((M.t>1?(s+1)+'.ª ':'')+hhmmTxt((v.reduce((a,b)=>a+b,0)/v.length+MED_CUT)%1440))}
     if(avgs.length)parts.push('hora habitual: '+avgs.join(' · '));
     m1.textContent=parts.join(' · ');
     box.append(b1,s1,m1);
@@ -1624,7 +1627,7 @@ function localBackend(){
 }
 
 const SB_URL='https://sprugeomabcgzipewmun.supabase.co',SB_KEY='sb_publishable_h3ydo1wcBZm3TQs2mPDkrQ_Ela-Rv6e',LSM2='tomas-leche-meds-v1';
-const APP_V='v59';let sb=null,rt=null,rtT=null,lastSync=null;
+const APP_V='v60';let sb=null,rt=null,rtT=null,lastSync=null;
 let AJ={activo:false,minutos:10,avisar_pasada:false,resumen:true,resumen_hora:'09:30',meds_cfg:null,next_at:null,next_label:null,last_ml:null},AJok=false,NEXT=null,lastPushed='';
 function syncNote(){const t=lastSync?lastSync.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit',second:'2-digit'}):'—';setNote('Sincronizado a las '+t+' · '+items.length+' tomas, '+meds.length+' dosis · '+APP_V,true)}
 function saveCache(){try{localStorage.setItem(LS,JSON.stringify(items));localStorage.setItem(LSM2,JSON.stringify(meds))}catch(e){}}
@@ -1707,7 +1710,7 @@ $('add').onclick=async()=>{
     const warn=[],parts=[],undo=[];
     if(q>0){const id=await backend.add({d,h,q});undo.push(()=>backend.del(id));parts.push('Biberón de '+q+' ml')}
     for(const m of sel){
-      const n0=meds.filter(x=>x.med===m.k&&x.d===d).length;
+      const dk=medK({d,h}),n0=meds.filter(x=>x.med===m.k&&medK(x)===dk).length;
       if(n0>=m.t)warn.push(m.n+' ya figuraba '+n0+'/'+m.t+' ese día');
       const id=await backend.addMed({med:m.k,d,h});undo.push(()=>backend.delMed(id));
     }
@@ -1840,7 +1843,7 @@ const repToday=()=>dnum(nowParts().d);
 const repCur=()=>{const n=nowParts();return Math.floor((dnum(n.d)*1440+mins(n.h)+60)/1440)};
 function repFirst(){
   const g=group(-60),ks=Object.keys(g).map(Number);
-  const mk=meds.map(m=>dnum(m.d));
+  const mk=meds.map(medK);
   const all=ks.concat(mk);return all.length?Math.min(...all):null;
 }
 function repCalc(a,b){
@@ -1868,11 +1871,11 @@ function repCalc(a,b){
   const frMl=Array(8).fill(0);for(const d of fd)for(const it of d.arr)frMl[fr(it)]+=it.q;
   const nU=use.length,totAll=days.reduce((s,d)=>s+d.ml,0),nbAll=days.reduce((s,d)=>s+d.n,0);
   const allGaps=days.reduce((s,d)=>s.concat(d.gp),[]);
-  // Medicación por día natural
-  const fromD=iso(a),toD=iso(b),mr=meds.filter(m=>m.d>=fromD&&m.d<=toD).sort((x,y)=>(x.d+x.h).localeCompare(y.d+y.h));
-  const mfirst=meds.length?Math.min(...meds.map(m=>dnum(m.d))):null,today=repToday(),mdays=[];
+  // Medicación por día de medicación (de 01:00 a 00:59)
+  const mr=meds.filter(m=>medK(m)>=a&&medK(m)<=b).sort((x,y)=>(x.d+x.h).localeCompare(y.d+y.h));
+  const mfirst=meds.length?Math.min(...meds.map(medK)):null,today=medNowK(),mdays=[];
   for(let k=a;k<=b;k++){
-    const d=iso(k),list=mr.filter(m=>m.d===d);
+    const list=mr.filter(m=>medK(m)===k);
     mdays.push({k,by:Object.fromEntries(MEDS.map(m=>[m.k,list.filter(x=>x.med===m.k).map(x=>x.h)])),count:mfirst!=null&&k>=mfirst&&k<today});
   }
   const cmp={};for(const m of MEDS){let got=0,exp=0;for(const d of mdays)if(d.count){exp+=m.t;got+=Math.min(m.t,(d.by[m.k]||[]).length)}cmp[m.k]={got,exp}}
@@ -1971,7 +1974,7 @@ function repBuild(r){
       font(9,'bold');need(52);T(m.n+' · dosis por día',M,y+4);y+=5;
       bars(r.mdays.map(d=>(d.by[m.k]||[]).length),r.mdays.map(d=>dm2(d.k)),30,r.mdays.map(d=>{const q=(d.by[m.k]||[]).length;return !d.count||q>=m.t?C.acct:[214,140,80]}),ev,r.mdays.length>24?ev:0,m.t);
     }
-    note('Naranja: faltan dosis ese día. La línea discontinua marca las dosis diarias previstas. El cumplimiento cuenta los días naturales desde el primer registro de medicación hasta ayer.',7.5);
+    note('Naranja: faltan dosis ese día. La línea discontinua marca las dosis diarias previstas. Cada día de medicación va de las 01:00 a las 00:59. El cumplimiento cuenta los días desde el primer registro de medicación hasta ayer.',7.5);
   }else note('Sin medicación configurada.',8.5);
   note('Informe generado a partir de los datos registrados en Milky Track. No sustituye la valoración del pediatra.',7.5);
   // Pie de página

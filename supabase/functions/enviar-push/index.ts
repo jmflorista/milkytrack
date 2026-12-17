@@ -82,6 +82,8 @@ const fecha = (n: number) => new Date(n * 864e5).toISOString().slice(0, 10);
 const hm = (m: number) => Math.floor(Math.round(m) / 60) + ":" + pad(Math.round(m) % 60);
 // Regla del día: desde las 23:00 una toma cuenta para el día siguiente
 const eff = (it: { d: string; h: string }) => mins(it.h) < 1380 ? it.d : fecha(dnum(it.d) + 1);
+// Día de medicación: de 01:00 a 00:59 (una dosis antes de la 01:00 cuenta para el día anterior)
+const medDia = (x: { d: string; h: string }) => mins(x.h) < 60 ? fecha(dnum(x.d) - 1) : x.d;
 type Toma = { d: string; h: string; q: number; id?: string };
 type Biberon = { q: number; t: number; comp?: boolean; d: string; h: string };
 
@@ -113,7 +115,7 @@ async function todo(tabla: string) {
 
 async function construirResumen(dia: number) {
   const tomas = (await todo("tomas")) as unknown as Toma[];
-  const medsDb = (await todo("meds")) as unknown as { d: string; med: string }[];
+  const medsDb = (await todo("meds")) as unknown as { d: string; h: string; med: string }[];
   const MEDS = await leerMeds();
   const g: Record<number, Biberon[]> = {};
   for (const b of biberones(tomas)) (g[Math.floor((b.t + 60) / 1440)] ??= []).push(b);
@@ -151,7 +153,7 @@ async function construirResumen(dia: number) {
   const ds = fecha(dia);
   const parts: string[] = []; let falta = false;
   for (const m of MEDS) {
-    const n = medsDb.filter((x) => x.d === ds && x.med === m.k).length;
+    const n = medsDb.filter((x) => medDia(x) === ds && x.med === m.k).length;
     if (n < m.t) falta = true;
     parts.push(`${m.n} ${n}/${m.t}`);
   }
@@ -285,13 +287,14 @@ Deno.serve(async (req) => {
       const m = lista.find((x) => x.k === String(body.med ?? ""));
       if (!m) return json({ error: "medicación desconocida", msg: "Medicación desconocida", validas: lista.map((x) => x.k) }, 400);
       const { d, h } = fechaHora(body);
-      const ya = await admin.from("meds").select("id,h").eq("d", d).eq("med", m.k);
+      const dia = medDia({ d, h });
+      const ya = await admin.from("meds").select("id,d,h").in("d", [d, fecha(dnum(d) - 1), fecha(dnum(d) + 1)]).eq("med", m.k);
       if (ya.error) throw new Error("meds: " + ya.error.message);
-      if ((ya.data ?? []).some((x) => x.h === h)) return json({ ok: true, duplicada: true, msg: `Ya estaba guardada: ${m.n} · ${h}` });
+      if ((ya.data ?? []).some((x) => x.d === d && x.h === h)) return json({ ok: true, duplicada: true, msg: `Ya estaba guardada: ${m.n} · ${h}` });
       const id = "m" + Date.now() + m.k;
       const r = await admin.from("meds").insert({ id, d, h, med: m.k });
       if (r.error) throw new Error("meds: " + r.error.message);
-      const n = (ya.data ?? []).length + 1;
+      const n = (ya.data ?? []).filter((x) => medDia(x) === dia).length + 1;
       return json({ ok: true, id, msg: `${m.n} guardado · ${h} (${n}/${m.t} hoy${n > m.t ? ", ojo: de más" : ""})` });
     }
     return json({ error: "acción desconocida" }, 400);
