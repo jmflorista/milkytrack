@@ -219,7 +219,12 @@ body:not([data-sub="notificaciones"]) #avdemo,body:not([data-sub="notificaciones
 .pbl{display:flex;justify-content:space-between;gap:8px;font-size:.8rem;color:var(--mut);margin:8px 0 14px}
 .sum{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;padding-top:12px;margin-bottom:10px;border-top:1px solid var(--line)}
 .sum b{font-size:.9rem}.sum span{font-size:.8rem;color:var(--mut)}
-.strip{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:8px 2px}
+.strip{display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - 18px)/10);gap:8px 2px;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none;overscroll-behavior-x:contain;padding-top:14px}
+.strip::-webkit-scrollbar{display:none}
+.sl{position:relative}
+.sl[data-tag]::before{content:attr(data-tag);position:absolute;left:0;right:0;top:-14px;font-size:.54rem;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
+.sl.ft{box-shadow:-2px 0 0 -0px var(--line)}
+.sd.o{background:var(--soft);color:var(--ink)}
 .sl{text-align:center;font-size:.54rem;color:var(--mut);white-space:nowrap}
 .sg{margin-top:2px;font-size:.54rem;font-weight:700;color:var(--acct);white-space:nowrap;min-height:1em;letter-spacing:-.01em}
 .sl .est{font-style:italic;opacity:.85}
@@ -345,7 +350,7 @@ body[data-view="config"][data-sub="hitos"] .card[data-sub="hitos"]{display:block
   </div>
   <div class="sum"><b id="sum1">Hoy</b><span id="sum2"></span></div>
   <div class="strip" id="strip"></div>
-  <p class="snote" id="stripnote" hidden>Cada bola es una toma, con su hora. En verde, el tiempo desde la toma anterior (horas:minutos). Bajo los círculos vacíos, la hora estimada de las siguientes tomas.</p>
+  <p class="snote" id="stripnote" hidden>Cada bola es una toma, con su hora. Desliza a la izquierda para ver las de ayer. En verde, el tiempo desde la toma anterior (horas:minutos). Bajo los círculos vacíos, la hora estimada de las siguientes tomas.</p>
   <div class="note" id="today" hidden></div>
 </div>
 
@@ -840,6 +845,8 @@ function axes(svg,ymax,W,H,L,R,T,B){
 function renderStrip(tk,ml,ty){
   const bx=(tk||[]).filter(x=>!x.comp).sort((a,b)=>a.t-b.t);
   const all=bottles().list.filter(x=>!x.comp).sort((a,b)=>a.t-b.t),gp={};
+  // Tomas del día anterior (mismo corte de las 23:00), para poder deslizar hacia atrás
+  const nP=nowParts(),curDK=Math.floor((dnum(nP.d)*1440+mins(nP.h)+60)/1440),pv=all.filter(x=>Math.floor((x.t+60)/1440)===curDK-1);
   for(let k=1;k<all.length;k++)gp[all[k].t]=all[k].t-all[k-1].t;
   $('sum1').textContent='Hoy: '+bx.length+(bx.length===1?' toma':' tomas');
   $('sum2').textContent=ml+' ml'+(ty!=null&&ty>0?' · normal a esta hora: '+Math.round(ty):'');
@@ -851,9 +858,18 @@ function renderStrip(tk,ml,ty){
    for(let k=0;k<all.length-1;k++){const gap=all[k+1].t-all[k].t;if(gap>480)continue;const b=fr(all[k]);gs[b]+=gap;gn[b]++;aS+=gap;aN++}
    if(all.length&&aN){let t=all[all.length-1].t;
      for(let j=0;j<n;j++){const lb=fr({h:hx(t)}),gp=gn[lb]>=3?gs[lb]/gn[lb]:aS/aN;t+=Math.round(gp);est.push(hx(t))}}}
+  const keep=st._user&&Date.now()-st._user<60000?st.scrollLeft:null;
+  const dur=m=>{const r=Math.round(m);return Math.floor(r/60)+':'+pad(r%60)};
+  pv.forEach((x,i)=>{
+    const w=document.createElement('div'),d=document.createElement('div'),lb=document.createElement('div'),g=document.createElement('div');
+    w.className='sl';g.className='sg';if(i===0)w.dataset.tag='Ayer';
+    d.className='sd o';d.textContent=x.q;lb.textContent=x.h;
+    const m=gp[x.t];if(m!=null)g.textContent=dur(m);
+    w.append(d,lb,g);st.appendChild(w);
+  });
   for(let i=0;i<n;i++){
     const w=document.createElement('div'),d=document.createElement('div'),lb=document.createElement('div'),g=document.createElement('div');
-    w.className='sl';g.className='sg';
+    w.className='sl';g.className='sg';if(i===0&&pv.length){w.dataset.tag='Hoy';w.classList.add('ft')}
     if(i<bx.length){
       d.className='sd f';d.textContent=bx[i].q;lb.textContent=bx[i].h;
       const m=gp[bx[i].t];if(m!=null){const r=Math.round(m);g.textContent=Math.floor(r/60)+':'+pad(r%60)}
@@ -861,7 +877,11 @@ function renderStrip(tk,ml,ty){
     else{d.className='sd p';d.textContent='·';const e=est[i-bx.length];if(e){lb.textContent=e;lb.className='est'}}
     w.append(d,lb,g);st.appendChild(w);
   }
-  $('stripnote').hidden=!bx.length;
+  $('stripnote').hidden=!bx.length&&!pv.length;
+  // Posición inicial: empieza en la primera toma de hoy, pero si hoy hay pocas, deja ver las últimas de ayer
+  st._snap=()=>{const c=st.children,cw=st.scrollWidth/Math.max(1,c.length);if(!c.length||!st.clientWidth)return;const ft=c[pv.length],nx=c[pv.length+bx.length];st.scrollLeft=Math.max(0,Math.min(ft.offsetLeft-st.offsetLeft,nx.offsetLeft-st.offsetLeft-3*cw))};
+  if(keep!=null)st.scrollLeft=keep;else requestAnimationFrame(st._snap);
+  if(!st._ev){st._ev=1;['touchstart','pointerdown','wheel'].forEach(e=>st.addEventListener(e,()=>{st._user=Date.now()},{passive:true}))}
 }
 function hhmm(c){const m=((c%1440)+1440)%1440;return pad(Math.floor(m/60))+':'+pad(m%60)}
 const PERDAY=(360-36-12)/10,MESES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
@@ -1627,7 +1647,7 @@ function localBackend(){
 }
 
 const SB_URL='https://sprugeomabcgzipewmun.supabase.co',SB_KEY='sb_publishable_h3ydo1wcBZm3TQs2mPDkrQ_Ela-Rv6e',LSM2='tomas-leche-meds-v1';
-const APP_V='v60';let sb=null,rt=null,rtT=null,lastSync=null;
+const APP_V='v61';let sb=null,rt=null,rtT=null,lastSync=null;
 let AJ={activo:false,minutos:10,avisar_pasada:false,resumen:true,resumen_hora:'09:30',meds_cfg:null,next_at:null,next_label:null,last_ml:null},AJok=false,NEXT=null,lastPushed='';
 function syncNote(){const t=lastSync?lastSync.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit',second:'2-digit'}):'—';setNote('Sincronizado a las '+t+' · '+items.length+' tomas, '+meds.length+' dosis · '+APP_V,true)}
 function saveCache(){try{localStorage.setItem(LS,JSON.stringify(items));localStorage.setItem(LSM2,JSON.stringify(meds))}catch(e){}}
@@ -1741,6 +1761,7 @@ function setView(){
   document.querySelectorAll('#tabs a').forEach(a=>{const on=a.dataset.t===v;a.classList.toggle('on',on);if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
   if(sub==='hitos'&&!$('hd').value)$('hd').value=nowParts().d;
   window.scrollTo(0,0);$('sc').scrollTop=0;
+  if(v==='registro'){const st=$('strip');if(st&&st._snap)requestAnimationFrame(st._snap)}
 }
 $('hadd').onclick=hitAdd;$('ht').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();hitAdd()}});
 window.addEventListener('hashchange',setView);
