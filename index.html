@@ -616,6 +616,7 @@ body[data-view="config"][data-sub="leche"] .card[data-sub="leche"]{display:block
   <p class="sub">Avisos en este móvil.</p>
   <div class="srow mrow"><div><div class="t">Avisar antes de la toma</div><div class="d" id="avon2-d"></div></div><span class="pill off" id="avon2-s">–</span></div>
   <div class="srow mrow"><div><div class="t">Resumen diario</div><div class="d" id="avres2-d"></div></div><span class="pill off" id="avres2-s">–</span></div>
+  <div class="srow mrow"><div><div class="t">Bote de leche</div><div class="d" id="avbote2-d"></div></div><span class="pill off" id="avbote2-s">–</span></div>
   <a class="clink" href="#config-notificaciones"><span>Gestionar notificaciones</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>
 </div>
 
@@ -694,6 +695,18 @@ body[data-view="config"][data-sub="leche"] .card[data-sub="leche"]{display:block
     <div class="avex" id="avex"></div>
   </div>
   <div class="note" id="avst" role="status" style="text-align:left;margin-top:12px"></div>
+</div>
+
+<div class="card" data-view="config" data-sub="notificaciones" id="bpcard">
+  <h2 class="ch">Bote de leche</h2>
+  <p class="sub">Un aviso cuando quede poca leche en el bote abierto. Llega una sola vez por bote, entre las 9:00 y las 22:00.</p>
+  <div class="srow">
+    <div><div class="t" id="avbote-l">Avisar cuando quede poco</div><div class="d" id="avbote-d"></div></div>
+    <button type="button" class="sw" id="avbote" role="switch" aria-checked="false" aria-labelledby="avbote-l"></button>
+  </div>
+  <p class="avsub" style="margin:12px 0 6px">Así llegará</p>
+  <div class="avex" id="bpex" style="margin-top:0"></div>
+  <div class="cst" id="bpst"></div>
 </div>
 
 <div class="card" data-view="config" data-sub="notificaciones" id="rcard">
@@ -1730,7 +1743,7 @@ function localBackend(){
 }
 
 const SB_URL='https://sprugeomabcgzipewmun.supabase.co',SB_KEY='sb_publishable_h3ydo1wcBZm3TQs2mPDkrQ_Ela-Rv6e',LSM2='tomas-leche-meds-v1';
-const APP_V='v72';let sb=null,rt=null,rtT=null,lastSync=null;
+const APP_V='v73';let sb=null,rt=null,rtT=null,lastSync=null;
 let AJ={activo:false,minutos:10,avisar_pasada:false,resumen:true,resumen_hora:'09:30',meds_cfg:null,next_at:null,next_label:null,last_ml:null,bote:null},AJok=false,NEXT=null,lastPushed='';
 function syncNote(){const t=lastSync?lastSync.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit',second:'2-digit'}):'—';setNote('Sincronizado a las '+t+' · '+items.length+' tomas, '+meds.length+' dosis · '+APP_V,true)}
 function saveCache(){try{localStorage.setItem(LS,JSON.stringify(items));localStorage.setItem(LSM2,JSON.stringify(meds))}catch(e){}}
@@ -1831,7 +1844,7 @@ function cfgMain(){
     const bx=$('cfgpills');bx.textContent='';
     if(!MEDS.length){const e=document.createElement('p');e.className='sub';e.style.margin='0 0 6px';e.textContent='Todavía no hay medicación.';bx.appendChild(e)}
     MEDS.forEach(m=>{const sp=document.createElement('span');sp.className='pill';sp.textContent=m.n+' · '+m.t+(m.t===1?' al día':' al día');bx.appendChild(sp)});
-    [['avon2','avon'],['avres2','avres']].forEach(([a,b])=>{const on=$(b).getAttribute('aria-checked')==='true';pill(a+'-s',on?'on':'off',on?'Activo':'Inactivo')});
+    [['avon2','avon'],['avres2','avres'],['avbote2','avbote']].forEach(([a,b])=>{const on=$(b).getAttribute('aria-checked')==='true';pill(a+'-s',on?'on':'off',on?'Activo':'Inactivo')});
   }catch(e){}
 }
 
@@ -1885,6 +1898,7 @@ function renderBote(){
   {const e=$('botebody');if(e)e.innerHTML=h}{const e=$('botebody2');if(e)e.innerHTML=boteHTML(r,true)}
   for(const id of ['botesum','botecur']){const e=$(id);if(e)e.classList.toggle('low',!!r.low)}
   const t=document.querySelector('#tabs a[data-t="config"]');if(t)t.classList.toggle('bdot',!!r.low);
+  try{botePushSync()}catch(e){}
   const ch=$('bchip');if(ch){ch.hidden=false;ch.classList.toggle('none',!r.ok);ch.classList.toggle('low',!!(r.ok&&r.low));if(!r.ok){$('bchipv').textContent='Sin bote abierto';ch.setAttribute('aria-label','Bote de leche: no hay ninguno abierto')}else{const d=r.days==null?'':' · '+(r.days<1?'menos de 1 día':'≈ '+Math.floor(r.days)+(Math.floor(r.days)===1?' día':' días'));$('bchipi').style.width=r.pct.toFixed(1)+'%';$('bchipv').textContent=fmtN(r.pct)+' %'+d;ch.setAttribute('aria-label','Bote de leche: queda el '+fmtN(r.pct)+' %'+d)}}
 }
 const pad16=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+'T'+pad(d.getHours())+':'+pad(d.getMinutes());
@@ -1932,6 +1946,25 @@ function bDel(id){
   saveBote(patch).then(boteForm);
 }
 try{renderBote()}catch(e){}
+
+// ---- Aviso push del bote (v73): la app calcula cuándo quedarán «aviso_dias» y lo guarda; Supabase envía el aviso a esa hora ----
+function renderBotePush(){
+  const c=boteCfg(),on=!!c.push,d=Number(c.aviso_dias||0),dd=d===1?'1 día':d+' días';
+  swSet('avbote',on);$('avbote').disabled=!(sb&&backend&&backend.kind==='db'&&AJok);
+  $('avbote-d').textContent='Cuando quede leche para unos '+dd+'. Los días se cambian en Leche y botes.';
+  $('avbote2-d').textContent='Cuando queden unos '+dd;
+  $('bpex').textContent='Milky Track\nQueda leche en el bote para unos '+dd+'. '+(c.reserva>0?'Tienes '+c.reserva+(c.reserva===1?' bote':' botes')+' de reserva.':'No hay botes de reserva: toca comprar.');
+  const r=boteCalc();$('bpst').textContent=on&&c.aviso_at&&r.ok?'Aviso previsto para el '+new Date(c.aviso_at).toLocaleString('es-ES',{weekday:'short',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+'.':on&&!r.ok?'Sin bote abierto: no hay aviso previsto.':'';
+}
+$('avbote').onclick=()=>{const c=boteCfg();saveBote({push:!c.push}).then(()=>{botePushSync(true);renderBotePush();try{cfgMain()}catch(e){}})};
+function botePushSync(force){
+  if(!(sb&&backend&&backend.kind==='db'&&AJok))return;
+  const c=boteCfg();if(!c.push&&!force)return;
+  const r=boteCalc(),want=r.ok&&r.days!=null?new Date(Date.now()+(r.days-Number(c.aviso_dias||0))*864e5).toISOString():null;
+  const have=c.aviso_at||null;
+  if(want===have||(want&&have&&Math.abs(new Date(want)-new Date(have))<30*60000))return;
+  saveBote({aviso_at:want});
+}
 const VIEWS=['registro','estadisticas','medicacion','historial','informe','config'];
 function setView(){
   const raw=(location.hash||'').replace('#','').replace(/^avisos$/,'config-notificaciones').replace(/^informe$/,'historial'),pp=raw.split('-'),h=pp[0],v=VIEWS.includes(h)?h:'registro',SUBS={medicacion:'Medicación',hitos:'Hitos',notificaciones:'Notificaciones',leche:'Leche y botes'},sub=v==='config'&&SUBS[pp[1]]?pp[1]:'main';
@@ -2354,6 +2387,7 @@ function renderAvisos(){
   $('resnext').textContent=rn;
   $('pres').disabled=!okdb;
   renderResEx();loadResEx();
+  try{renderBotePush()}catch(e){}
   // este móvil
   renderPhone(c);
 }
