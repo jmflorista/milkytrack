@@ -340,6 +340,9 @@ body[data-view="config"][data-sub="leche"] .card[data-sub="leche"]{display:block
 .bgrid label{font-size:.9rem}.bgrid label small{display:block;color:var(--mut);font-size:.75rem}
 .bgrid input{width:100%;min-width:0;box-sizing:border-box;font:inherit;padding:9px 8px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);text-align:center}
 .bgrid input[type=datetime-local]{grid-column:1/-1;text-align:left}
+.blog{width:100%;border-collapse:collapse;font-size:.88rem}.blog th{font-size:.7rem;letter-spacing:.04em;text-transform:uppercase;color:var(--mut);font-weight:600;text-align:left;padding:0 0 8px}
+.blog td{padding:8px 0;border-top:1px solid var(--line);vertical-align:middle}.blog .r{text-align:right}.blog td:last-child{width:40px;text-align:right}
+.blog button{width:34px;height:34px;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--err);font:inherit;font-size:1rem;cursor:pointer}
 .bstep{display:flex;align-items:center;justify-content:space-between;gap:6px}.bstep button{width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:1.1rem}.bstep b{min-width:20px;text-align:center}
 .tabs a.bdot i{position:relative}.tabs a.bdot i::after{content:"";position:absolute;top:-2px;right:-4px;width:9px;height:9px;border-radius:50%;background:var(--warn);border:2px solid var(--card)}
 </style><script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
@@ -635,6 +638,19 @@ body[data-view="config"][data-sub="leche"] .card[data-sub="leche"]{display:block
     <label for="bi">Gramos al empezar</label><input id="bi" type="number" inputmode="decimal" min="0" step="1">
   </div>
   <div class="cst" id="bst"></div>
+</div>
+
+<div class="card" data-view="config" data-sub="leche" id="botelog">
+  <h2 class="ch">Compras y botes</h2>
+  <p class="sub">Apunta aquí cada compra. Cada movimiento suma o resta botes de la reserva; si te equivocas, elimínalo con 🗑 y se deshace.</p>
+  <div class="bgrid">
+    <label for="lcd">Día de la compra</label><input id="lcd" type="date">
+    <label for="lcn">Botes comprados</label><input id="lcn" type="number" inputmode="numeric" min="1" step="1" value="1">
+  </div>
+  <button class="add" id="lcadd" type="button" style="margin-top:6px">Añadir compra</button>
+  <div class="cst" id="lcst"></div>
+  <table class="blog" style="margin-top:14px"><thead><tr><th>Fecha</th><th>Movimiento</th><th class="r">Botes</th><th></th></tr></thead><tbody id="lcb"></tbody></table>
+  <p class="sub" id="lcempty" style="margin:8px 0 0">Todavía no hay movimientos.</p>
 </div>
 
 <div class="card" data-view="config" data-sub="hitos" id="hitcard">
@@ -1715,7 +1731,7 @@ function localBackend(){
 }
 
 const SB_URL='https://sprugeomabcgzipewmun.supabase.co',SB_KEY='sb_publishable_h3ydo1wcBZm3TQs2mPDkrQ_Ela-Rv6e',LSM2='tomas-leche-meds-v1';
-const APP_V='v65';let sb=null,rt=null,rtT=null,lastSync=null;
+const APP_V='v66';let sb=null,rt=null,rtT=null,lastSync=null;
 let AJ={activo:false,minutos:10,avisar_pasada:false,resumen:true,resumen_hora:'09:30',meds_cfg:null,next_at:null,next_label:null,last_ml:null,bote:null},AJok=false,NEXT=null,lastPushed='';
 function syncNote(){const t=lastSync?lastSync.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit',second:'2-digit'}):'—';setNote('Sincronizado a las '+t+' · '+items.length+' tomas, '+meds.length+' dosis · '+APP_V,true)}
 function saveCache(){try{localStorage.setItem(LS,JSON.stringify(items));localStorage.setItem(LSM2,JSON.stringify(meds))}catch(e){}}
@@ -1822,7 +1838,7 @@ function cfgMain(){
 
 // ---- Bote de leche (v65): cuánto queda y cuándo se acaba ----
 const LSB='milky-bote-v1';
-const BOTE_DEF={g_bote:800,g_cacito:4.5,ml_cacito:30,ml_extra:0,aviso_dias:2,reserva:0,abierto:null,g_ini:null};
+const BOTE_DEF={g_bote:800,g_cacito:4.5,ml_cacito:30,ml_extra:0,aviso_dias:2,reserva:0,abierto:null,g_ini:null,log:[]};
 function boteCfg(){
   let c=AJ&&AJ.bote&&typeof AJ.bote==='object'?AJ.bote:null;
   if(!c){try{c=JSON.parse(localStorage.getItem(LSB)||'null')}catch(e){c=null}}
@@ -1869,7 +1885,8 @@ function boteForm(){
   const c=boteCfg();
   $('bg').value=c.g_bote;$('bc').value=c.g_cacito;$('bm').value=c.ml_cacito;$('bx').value=c.ml_extra;$('ba').value=c.aviso_dias;$('brv').textContent=c.reserva;
   $('bo').value=c.abierto?c.abierto.slice(0,16):'';$('bi').value=c.abierto?(c.g_ini!=null?c.g_ini:c.g_bote):'';
-  renderBote();
+  if(!$('lcd').value)$('lcd').value=nowParts().d;
+  renderBote();renderBLog();
 }
 async function saveBote(patch){
   const c=Object.assign(boteCfg(),patch);
@@ -1885,9 +1902,29 @@ function bnum(id,min){const v=Number(String($(id).value).replace(',','.'));retur
 [['bg','g_bote',1],['bc','g_cacito',0.1],['bm','ml_cacito',1],['bx','ml_extra',0],['ba','aviso_dias',0]].forEach(([id,k,mn])=>{$(id).onchange=()=>{const v=bnum(id,mn);if(v==null){boteForm();return}saveBote({[k]:v})}});
 $('bi').onchange=()=>{const v=bnum('bi',0);if(v==null){boteForm();return}saveBote({g_ini:v})};
 $('bo').onchange=()=>{const v=$('bo').value;if(!v){boteForm();return}const c=boteCfg();saveBote({abierto:v,g_ini:c.g_ini!=null?c.g_ini:c.g_bote}).then(boteForm)};
-$('brm').onclick=()=>{const c=boteCfg();saveBote({reserva:Math.max(0,c.reserva-1)}).then(boteForm)};
-$('brp').onclick=()=>{const c=boteCfg();saveBote({reserva:c.reserva+1}).then(boteForm)};
-$('bnew').onclick=()=>{const c=boteCfg();if(c.abierto&&!confirm('¿Empezar un bote nuevo ahora?'+(c.reserva>0?' Se restará uno de la reserva.':'')))return;saveBote({abierto:pad16(new Date()),g_ini:c.g_bote,reserva:c.abierto?Math.max(0,c.reserva-1):c.reserva}).then(boteForm)};
+function bLog(c,e){const l=Array.isArray(c.log)?c.log.slice():[];l.push(Object.assign({id:'b'+Date.now()+Math.random().toString(36).slice(2,6)},e));return l}
+$('brm').onclick=()=>{const c=boteCfg();if(c.reserva<1)return;saveBote({reserva:c.reserva-1,log:bLog(c,{t:pad16(new Date()),k:'ajuste',n:-1})}).then(boteForm)};
+$('brp').onclick=()=>{const c=boteCfg();saveBote({reserva:c.reserva+1,log:bLog(c,{t:pad16(new Date()),k:'ajuste',n:1})}).then(boteForm)};
+$('bnew').onclick=()=>{const c=boteCfg();if(c.abierto&&!confirm('¿Empezar un bote nuevo ahora?'+(c.reserva>0?' Se restará uno de la reserva.':'')))return;const n=c.abierto&&c.reserva>0?-1:0,t=pad16(new Date());saveBote({abierto:t,g_ini:c.g_bote,reserva:c.reserva+n,log:bLog(c,{t,k:'abierto',n,prev:{abierto:c.abierto,g_ini:c.g_ini}})}).then(boteForm)};
+$('lcadd').onclick=()=>{const c=boteCfg(),n=Math.round(bnum('lcn',1)||0),d=$('lcd').value||nowParts().d;if(n<1){$('lcst').textContent='Pon cuántos botes has comprado.';return}$('lcst').textContent='';saveBote({reserva:c.reserva+n,log:bLog(c,{t:d+'T12:00',k:'compra',n})}).then(()=>{$('lcn').value=1;boteForm()})};
+const BKIND={compra:'Compra',abierto:'Bote abierto',ajuste:'Corrección'};
+function renderBLog(){
+  const c=boteCfg(),l=(Array.isArray(c.log)?c.log:[]).slice().sort((a,b)=>String(b.t).localeCompare(String(a.t))),tb=$('lcb');if(!tb)return;tb.textContent='';
+  $('lcempty').hidden=l.length>0;
+  for(const e of l){
+    const tr=document.createElement('tr'),[y,m,d]=String(e.t).slice(0,10).split('-');
+    const cells=[d+'/'+m+(e.k==='compra'?'':' '+String(e.t).slice(11,16)),BKIND[e.k]||e.k,e.n>0?'+'+e.n:e.n<0?String(e.n):'–'];
+    cells.forEach((v,i)=>{const td=document.createElement('td');td.textContent=v;if(i===2)td.className='r';tr.appendChild(td)});
+    const td=document.createElement('td'),b=document.createElement('button');b.type='button';b.textContent='🗑';b.setAttribute('aria-label','Eliminar');b.onclick=()=>bDel(e.id);td.appendChild(b);tr.appendChild(td);tb.appendChild(tr);
+  }
+}
+function bDel(id){
+  const c=boteCfg(),l=Array.isArray(c.log)?c.log:[],e=l.find(x=>x.id===id);if(!e)return;
+  if(!confirm('¿Eliminar «'+(BKIND[e.k]||e.k)+'» del '+String(e.t).slice(8,10)+'/'+String(e.t).slice(5,7)+'? Se deshace su efecto en la reserva'+(e.k==='abierto'?' y en el bote actual':'')+'.'))return;
+  const patch={log:l.filter(x=>x.id!==id),reserva:Math.max(0,c.reserva-Number(e.n||0))};
+  if(e.k==='abierto'&&e.prev&&c.abierto===e.t){patch.abierto=e.prev.abierto||null;patch.g_ini=e.prev.g_ini!=null?e.prev.g_ini:null}
+  saveBote(patch).then(boteForm);
+}
 try{renderBote()}catch(e){}
 const VIEWS=['registro','estadisticas','medicacion','historial','informe','config'];
 function setView(){
