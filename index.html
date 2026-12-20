@@ -587,26 +587,6 @@ body[data-view="config"][data-sub="hitos"] .card[data-sub="hitos"]{display:block
   <a class="clink" href="#config-notificaciones"><span>Gestionar notificaciones</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>
 </div>
 
-<div class="card" data-view="config" data-sub="main" id="atcard">
-  <h2 class="ch">Atajo de Siri</h2>
-  <p class="sub">Apunta un biberón diciendo «Oye Siri, biberón», sin abrir la app.</p>
-  <div id="atok" hidden>
-    <div class="bkrow">
-      <button type="button" class="bk" id="aturl">Copiar dirección</button>
-      <button type="button" class="bk" id="atkey">Copiar clave</button>
-    </div>
-    <ol class="note" style="text-align:left;margin:12px 0 0;padding-left:20px;line-height:1.5">
-      <li>En la app Atajos, crea un atajo nuevo y llámalo <b>Biberón</b>.</li>
-      <li>Añade <b>Pedir entrada</b>: tipo Número, pregunta «¿Cuántos ml?».</li>
-      <li>Añade <b>Obtener contenido de URL</b>: pega la dirección, método <b>POST</b>, cuerpo <b>JSON</b> con dos campos: <b>clave</b> (texto, pega la clave) y <b>ml</b> (número, elige «Entrada proporcionada»).</li>
-      <li>Añade <b>Mostrar resultado</b> con «Contenido de URL»: Siri te leerá lo que se ha apuntado.</li>
-    </ol>
-    <p class="note" style="text-align:left;margin:8px 0 0">La toma se guarda con la hora actual y aparece aquí al momento. No compartas la clave: quien la tenga puede apuntar tomas.</p>
-  </div>
-  <div class="note" id="atno" style="text-align:left;margin:8px 0 0">Falta activarlo en Supabase: ejecuta <b>atajo-siri.sql</b> y despliega la función <b>apuntar-toma</b> (sin verificación JWT).</div>
-  <div class="note" id="atmsg" role="status" style="text-align:left;margin:8px 0 0"></div>
-</div>
-
 
 <div class="card" data-view="config" data-sub="hitos" id="hitcard">
   <h2 class="ch">Hitos</h2>
@@ -1685,7 +1665,7 @@ function localBackend(){
 }
 
 const SB_URL='https://sprugeomabcgzipewmun.supabase.co',SB_KEY='sb_publishable_h3ydo1wcBZm3TQs2mPDkrQ_Ela-Rv6e',LSM2='tomas-leche-meds-v1';
-const APP_V='v63';let sb=null,rt=null,rtT=null,lastSync=null;
+const APP_V='v64';let sb=null,rt=null,rtT=null,lastSync=null;
 let AJ={activo:false,minutos:10,avisar_pasada:false,resumen:true,resumen_hora:'09:30',meds_cfg:null,next_at:null,next_label:null,last_ml:null},AJok=false,NEXT=null,lastPushed='';
 function syncNote(){const t=lastSync?lastSync.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit',second:'2-digit'}):'—';setNote('Sincronizado a las '+t+' · '+items.length+' tomas, '+meds.length+' dosis · '+APP_V,true)}
 function saveCache(){try{localStorage.setItem(LS,JSON.stringify(items));localStorage.setItem(LSM2,JSON.stringify(meds))}catch(e){}}
@@ -1696,14 +1676,8 @@ async function loadRemote(){
   meds=b.map(r=>({id:r.id,type:'med',d:r.d,h:r.h,med:r.med}));
   try{const r=await sb.from('ajustes').select('*').eq('id',1).maybeSingle();if(!r.error){AJok=true;if(r.data){AJ=Object.assign(AJ,r.data);const mc=normMeds(AJ.meds_cfg);if(mc&&JSON.stringify(mc)!==JSON.stringify(MEDS.map(medPlain))){setMeds(mc);try{localStorage.setItem(LSMC,JSON.stringify(mc))}catch(e){}buildMedUI();renderConfig()}}}else AJok=false}catch(e){AJok=false}
   await notasPull();
-  saveCache();lastSync=new Date();render();renderAvisos();renderAtajo();if(backend&&backend.kind==='db'){syncNote();refreshPush()}
+  saveCache();lastSync=new Date();render();renderAvisos();if(backend&&backend.kind==='db'){syncNote();refreshPush()}
 }
-// Atajo de Siri: dirección de la función y clave guardada en ajustes
-const AT_URL=SB_URL+'/functions/v1/apuntar-toma';
-function renderAtajo(){const k=AJ&&AJ.atajo_clave;$('atok').hidden=!k;$('atno').hidden=!!k}
-async function atCopy(t,what){try{await navigator.clipboard.writeText(t);$('atmsg').textContent='✓ '+what+' copiada'}catch(e){$('atmsg').textContent=what+': '+t}}
-$('aturl').onclick=()=>atCopy(AT_URL,'Dirección');
-$('atkey').onclick=()=>{if(AJ.atajo_clave)atCopy(AJ.atajo_clave,'Clave')};
 async function sbWrite(t,row){const r=await sb.from(t).upsert(row);if(r.error)throw r.error}
 async function sbDel(t,id){const r=await sb.from(t).delete().eq('id',id);if(r.error)throw r.error}
 function sbBackend(){
