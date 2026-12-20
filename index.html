@@ -1731,7 +1731,7 @@ function localBackend(){
 }
 
 const SB_URL='https://sprugeomabcgzipewmun.supabase.co',SB_KEY='sb_publishable_h3ydo1wcBZm3TQs2mPDkrQ_Ela-Rv6e',LSM2='tomas-leche-meds-v1';
-const APP_V='v66';let sb=null,rt=null,rtT=null,lastSync=null;
+const APP_V='v67';let sb=null,rt=null,rtT=null,lastSync=null;
 let AJ={activo:false,minutos:10,avisar_pasada:false,resumen:true,resumen_hora:'09:30',meds_cfg:null,next_at:null,next_label:null,last_ml:null,bote:null},AJok=false,NEXT=null,lastPushed='';
 function syncNote(){const t=lastSync?lastSync.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit',second:'2-digit'}):'—';setNote('Sincronizado a las '+t+' · '+items.length+' tomas, '+meds.length+' dosis · '+APP_V,true)}
 function saveCache(){try{localStorage.setItem(LS,JSON.stringify(items));localStorage.setItem(LSM2,JSON.stringify(meds))}catch(e){}}
@@ -1845,9 +1845,11 @@ function boteCfg(){
   return Object.assign({},BOTE_DEF,c||{});
 }
 const fmtN=(n,d)=>Number(n).toLocaleString('es-ES',{maximumFractionDigits:d||0});
+// Solo hay bote actual si está apuntado en «Compras y botes» como «Bote abierto»
+function boteVivo(c){return !!c.abierto&&(Array.isArray(c.log)?c.log:[]).some(e=>e.k==='abierto'&&e.t===c.abierto)}
 function boteCalc(){
   const c=boteCfg();
-  if(!c.abierto||!(c.g_bote>0&&c.g_cacito>0&&c.ml_cacito>0))return{c,ok:false};
+  if(!boteVivo(c)||!(c.g_bote>0&&c.g_cacito>0&&c.ml_cacito>0))return{c,ok:false};
   const gpm=c.g_cacito/c.ml_cacito,ab=c.abierto.slice(0,16);
   let ml=0;for(const it of items){if((it.d+'T'+it.h)>=ab)ml+=Number(it.q)+Number(c.ml_extra||0)}
   const g0=c.g_ini!=null&&c.g_ini!==''?Number(c.g_ini):c.g_bote,rem=Math.max(0,g0-ml*gpm);
@@ -1862,7 +1864,7 @@ function boteCalc(){
   return{c,ok:true,rem,g0,pct:g0>0?Math.min(100,rem/c.g_bote*100):0,mlDay,gDay,days,end,resDays,nDays:use.length,low:days!=null&&days<=Number(c.aviso_dias||0)};
 }
 function boteHTML(r){
-  if(!r.ok)return '<p class="sub" style="margin:0">Configura tu leche y pulsa «Abrir bote nuevo» cuando empieces uno.</p>';
+  if(!r.ok)return '<p class="sub" style="margin:0">No hay ningún bote abierto. Configura tu leche y pulsa «Abrir bote nuevo» cuando empieces uno.</p>';
   const esc=t=>String(t).replace(/[&<>]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[m]));
   const dd=r.days==null?'–':r.days<1?'menos de 1 día':'≈ '+fmtN(Math.floor(r.days))+(Math.floor(r.days)===1?' día':' días');
   const endTxt=r.end?'hasta el '+r.end.toLocaleDateString('es-ES',{weekday:'short',day:'2-digit',month:'2-digit'}).replace(',',''):'faltan días con tomas para calcular el ritmo';
@@ -1884,7 +1886,7 @@ const pad16=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+'T'+
 function boteForm(){
   const c=boteCfg();
   $('bg').value=c.g_bote;$('bc').value=c.g_cacito;$('bm').value=c.ml_cacito;$('bx').value=c.ml_extra;$('ba').value=c.aviso_dias;$('brv').textContent=c.reserva;
-  $('bo').value=c.abierto?c.abierto.slice(0,16):'';$('bi').value=c.abierto?(c.g_ini!=null?c.g_ini:c.g_bote):'';
+  const vv=boteVivo(c);$('bo').value=vv?c.abierto.slice(0,16):'';$('bi').value=vv?(c.g_ini!=null?c.g_ini:c.g_bote):'';
   if(!$('lcd').value)$('lcd').value=nowParts().d;
   renderBote();renderBLog();
 }
@@ -1900,12 +1902,12 @@ async function saveBote(patch){
 }
 function bnum(id,min){const v=Number(String($(id).value).replace(',','.'));return isFinite(v)&&v>=min?v:null}
 [['bg','g_bote',1],['bc','g_cacito',0.1],['bm','ml_cacito',1],['bx','ml_extra',0],['ba','aviso_dias',0]].forEach(([id,k,mn])=>{$(id).onchange=()=>{const v=bnum(id,mn);if(v==null){boteForm();return}saveBote({[k]:v})}});
-$('bi').onchange=()=>{const v=bnum('bi',0);if(v==null){boteForm();return}saveBote({g_ini:v})};
-$('bo').onchange=()=>{const v=$('bo').value;if(!v){boteForm();return}const c=boteCfg();saveBote({abierto:v,g_ini:c.g_ini!=null?c.g_ini:c.g_bote}).then(boteForm)};
+$('bi').onchange=()=>{const v=bnum('bi',0);if(v==null||!boteVivo(boteCfg())){boteForm();return}saveBote({g_ini:v})};
+$('bo').onchange=()=>{const v=$('bo').value;if(!v){boteForm();return}const c=boteCfg(),vv=boteVivo(c),l=Array.isArray(c.log)?c.log.map(e=>Object.assign({},e)):[],cur=vv?l.find(e=>e.k==='abierto'&&e.t===c.abierto):null;if(cur){cur.t=v;saveBote({abierto:v,log:l}).then(boteForm)}else saveBote({abierto:v,g_ini:c.g_bote,log:bLog(c,{t:v,k:'abierto',n:0,prev:{abierto:null,g_ini:null}})}).then(boteForm)};
 function bLog(c,e){const l=Array.isArray(c.log)?c.log.slice():[];l.push(Object.assign({id:'b'+Date.now()+Math.random().toString(36).slice(2,6)},e));return l}
 $('brm').onclick=()=>{const c=boteCfg();if(c.reserva<1)return;saveBote({reserva:c.reserva-1,log:bLog(c,{t:pad16(new Date()),k:'ajuste',n:-1})}).then(boteForm)};
 $('brp').onclick=()=>{const c=boteCfg();saveBote({reserva:c.reserva+1,log:bLog(c,{t:pad16(new Date()),k:'ajuste',n:1})}).then(boteForm)};
-$('bnew').onclick=()=>{const c=boteCfg();if(c.abierto&&!confirm('¿Empezar un bote nuevo ahora?'+(c.reserva>0?' Se restará uno de la reserva.':'')))return;const n=c.abierto&&c.reserva>0?-1:0,t=pad16(new Date());saveBote({abierto:t,g_ini:c.g_bote,reserva:c.reserva+n,log:bLog(c,{t,k:'abierto',n,prev:{abierto:c.abierto,g_ini:c.g_ini}})}).then(boteForm)};
+$('bnew').onclick=()=>{const c=boteCfg();if(boteVivo(c)&&!confirm('¿Empezar un bote nuevo ahora?'+(c.reserva>0?' Se restará uno de la reserva.':'')))return;const vv=boteVivo(c),n=vv&&c.reserva>0?-1:0,t=pad16(new Date());saveBote({abierto:t,g_ini:c.g_bote,reserva:c.reserva+n,log:bLog(c,{t,k:'abierto',n,prev:vv?{abierto:c.abierto,g_ini:c.g_ini}:{abierto:null,g_ini:null}})}).then(boteForm)};
 $('lcadd').onclick=()=>{const c=boteCfg(),n=Math.round(bnum('lcn',1)||0),d=$('lcd').value||nowParts().d;if(n<1){$('lcst').textContent='Pon cuántos botes has comprado.';return}$('lcst').textContent='';saveBote({reserva:c.reserva+n,log:bLog(c,{t:d+'T12:00',k:'compra',n})}).then(()=>{$('lcn').value=1;boteForm()})};
 const BKIND={compra:'Compra',abierto:'Bote abierto',ajuste:'Corrección'};
 function renderBLog(){
