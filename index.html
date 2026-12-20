@@ -327,6 +327,21 @@ body[data-view="config"][data-sub="hitos"] .card[data-sub="hitos"]{display:block
 .hit .hd{flex:none;min-width:58px;font-size:.78rem;color:var(--mut)}
 .hit .ht{flex:1;min-width:0;overflow-wrap:anywhere}
 .hit button{flex:none;min-width:44px;min-height:44px;margin:-8px -8px -8px 0;border:0;background:none;color:var(--mut);font:inherit;font-size:1.1rem;cursor:pointer}
+
+/* Bote de leche (v65) */
+body[data-view="config"][data-sub="leche"] .card[data-sub="leche"]{display:block}
+.btop{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;margin-top:4px}
+.bbig{font-size:1.9rem;font-weight:800;line-height:1.1}
+.bpc{text-align:right}.bpc b{font-size:1.05rem}
+.bbar{height:12px;background:var(--offbg);border-radius:8px;overflow:hidden;margin:10px 0 8px}.bbar i{display:block;height:100%;width:0;background:var(--acc);border-radius:8px}
+#botesum.low .bbar i,#botecur.low .bbar i{background:var(--warn)}
+.bwarn{background:var(--warnbg);color:var(--warnfg);border-radius:10px;padding:9px 11px;font-size:.85rem;margin-top:10px}
+.bgrid{display:grid;grid-template-columns:minmax(0,1fr) 112px;gap:10px 12px;align-items:center;margin:4px 0 6px}
+.bgrid label{font-size:.9rem}.bgrid label small{display:block;color:var(--mut);font-size:.75rem}
+.bgrid input{width:100%;min-width:0;box-sizing:border-box;font:inherit;padding:9px 8px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);text-align:center}
+.bgrid input[type=datetime-local]{grid-column:1/-1;text-align:left}
+.bstep{display:flex;align-items:center;justify-content:space-between;gap:6px}.bstep button{width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:1.1rem}.bstep b{min-width:20px;text-align:center}
+.tabs a.bdot i{position:relative}.tabs a.bdot i::after{content:"";position:absolute;top:-2px;right:-4px;width:9px;height:9px;border-radius:50%;background:var(--warn);border:2px solid var(--card)}
 </style><script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 </head>
 <body data-view="registro"><div id="ptr" role="status" aria-live="polite"></div>
@@ -566,6 +581,12 @@ body[data-view="config"][data-sub="hitos"] .card[data-sub="hitos"]{display:block
   </div>
 </div>
 
+<div class="card" data-view="config" data-sub="main" id="botesum">
+  <h2 class="ch">🥫 Bote de leche</h2>
+  <div id="botebody"></div>
+  <a class="clink" href="#config-leche"><span>Leche y botes</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>
+</div>
+
 <div class="card" data-view="config" data-sub="main" id="cfgsum">
   <h2 class="ch">Medicación</h2>
   <p class="sub">Aparece en Registro, Medicación e Informe.</p>
@@ -587,6 +608,34 @@ body[data-view="config"][data-sub="hitos"] .card[data-sub="hitos"]{display:block
   <a class="clink" href="#config-notificaciones"><span>Gestionar notificaciones</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>
 </div>
 
+
+<div class="card" data-view="config" data-sub="leche" id="botecur">
+  <h2 class="ch">Bote abierto</h2>
+  <div id="botebody2"></div>
+  <button class="add" id="bnew" type="button" style="margin-top:12px">Abrir bote nuevo</button>
+  <p class="sub" style="margin:8px 0 0">Pulsa al empezar un bote: lo cuenta lleno desde ahora y resta uno de la reserva.</p>
+</div>
+
+<div class="card" data-view="config" data-sub="leche" id="botecfg">
+  <h2 class="ch">Tu leche</h2>
+  <p class="sub">Mira los datos en la etiqueta del bote. Se guarda en tu cuenta y se ve igual en todos los móviles.</p>
+  <div class="bgrid">
+    <label for="bg">Gramos por bote</label><input id="bg" type="number" inputmode="decimal" min="1" step="1">
+    <label for="bc">Gramos por cacito</label><input id="bc" type="number" inputmode="decimal" min="0.1" step="0.1">
+    <label for="bm">Agua por cacito (ml)</label><input id="bm" type="number" inputmode="decimal" min="1" step="1">
+    <label for="bx">ml extra por toma<small>Leche que preparas y se tira</small></label><input id="bx" type="number" inputmode="decimal" min="0" step="5">
+    <label for="ba">Avisar cuando queden (días)</label><input id="ba" type="number" inputmode="decimal" min="0" step="1">
+    <label>Botes cerrados en casa</label><div class="bstep"><button type="button" id="brm" aria-label="Uno menos">−</button><b id="brv">0</b><button type="button" id="brp" aria-label="Uno más">+</button></div>
+  </div>
+  <h2 class="ch" style="margin-top:16px">Bote actual</h2>
+  <p class="sub">Si el bote ya estaba empezado, pon cuándo lo empezaste y los gramos que tenía entonces.</p>
+  <div class="bgrid">
+    <label for="bo">Empezado el</label><span></span>
+    <input id="bo" type="datetime-local">
+    <label for="bi">Gramos al empezar</label><input id="bi" type="number" inputmode="decimal" min="0" step="1">
+  </div>
+  <div class="cst" id="bst"></div>
+</div>
 
 <div class="card" data-view="config" data-sub="hitos" id="hitcard">
   <h2 class="ch">Hitos</h2>
@@ -733,6 +782,7 @@ function render(){
   try{renderHome()}catch(e){}
   try{repSync()}catch(e){}
   try{renderMlGap()}catch(e){}
+  try{renderBote()}catch(e){}
   try{pushNext()}catch(e){}
   try{renderHitos()}catch(e){}
   renderData();
@@ -1665,8 +1715,8 @@ function localBackend(){
 }
 
 const SB_URL='https://sprugeomabcgzipewmun.supabase.co',SB_KEY='sb_publishable_h3ydo1wcBZm3TQs2mPDkrQ_Ela-Rv6e',LSM2='tomas-leche-meds-v1';
-const APP_V='v64';let sb=null,rt=null,rtT=null,lastSync=null;
-let AJ={activo:false,minutos:10,avisar_pasada:false,resumen:true,resumen_hora:'09:30',meds_cfg:null,next_at:null,next_label:null,last_ml:null},AJok=false,NEXT=null,lastPushed='';
+const APP_V='v65';let sb=null,rt=null,rtT=null,lastSync=null;
+let AJ={activo:false,minutos:10,avisar_pasada:false,resumen:true,resumen_hora:'09:30',meds_cfg:null,next_at:null,next_label:null,last_ml:null,bote:null},AJok=false,NEXT=null,lastPushed='';
 function syncNote(){const t=lastSync?lastSync.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit',second:'2-digit'}):'—';setNote('Sincronizado a las '+t+' · '+items.length+' tomas, '+meds.length+' dosis · '+APP_V,true)}
 function saveCache(){try{localStorage.setItem(LS,JSON.stringify(items));localStorage.setItem(LSM2,JSON.stringify(meds))}catch(e){}}
 async function fetchAll(t){let out=[],from=0;for(;;){const r=await sb.from(t).select('*').order('id').range(from,from+999);if(r.error)throw r.error;out=out.concat(r.data);if(r.data.length<1000)break;from+=1000}return out}
@@ -1769,15 +1819,86 @@ function cfgMain(){
     [['avon2','avon'],['avres2','avres']].forEach(([a,b])=>{const on=$(b).getAttribute('aria-checked')==='true';pill(a+'-s',on?'on':'off',on?'Activo':'Inactivo')});
   }catch(e){}
 }
+
+// ---- Bote de leche (v65): cuánto queda y cuándo se acaba ----
+const LSB='milky-bote-v1';
+const BOTE_DEF={g_bote:800,g_cacito:4.5,ml_cacito:30,ml_extra:0,aviso_dias:2,reserva:0,abierto:null,g_ini:null};
+function boteCfg(){
+  let c=AJ&&AJ.bote&&typeof AJ.bote==='object'?AJ.bote:null;
+  if(!c){try{c=JSON.parse(localStorage.getItem(LSB)||'null')}catch(e){c=null}}
+  return Object.assign({},BOTE_DEF,c||{});
+}
+const fmtN=(n,d)=>Number(n).toLocaleString('es-ES',{maximumFractionDigits:d||0});
+function boteCalc(){
+  const c=boteCfg();
+  if(!c.abierto||!(c.g_bote>0&&c.g_cacito>0&&c.ml_cacito>0))return{c,ok:false};
+  const gpm=c.g_cacito/c.ml_cacito,ab=c.abierto.slice(0,16);
+  let ml=0;for(const it of items){if((it.d+'T'+it.h)>=ab)ml+=Number(it.q)+Number(c.ml_extra||0)}
+  const g0=c.g_ini!=null&&c.g_ini!==''?Number(c.g_ini):c.g_bote,rem=Math.max(0,g0-ml*gpm);
+  // Ritmo: media de ml de los últimos 7 días completos (sin hoy ni el primer día apuntado)
+  const tot={},cnt={};for(const it of items){const k=eff(it);tot[k]=(tot[k]||0)+Number(it.q);cnt[k]=(cnt[k]||0)+1}
+  const today=eff(nowParts()),ks=Object.keys(tot).sort(),first=ks[0];
+  const use=ks.filter(k=>k!==today&&k!==first&&k<today).slice(-7);
+  const mlDay=use.length?use.reduce((s,k)=>s+tot[k],0)/use.length:null;
+  const nDay=use.length?use.reduce((s,k)=>s+cnt[k],0)/use.length:0,gDay=mlDay==null?null:(mlDay+Number(c.ml_extra||0)*nDay)*gpm;
+  const days=gDay>0?rem/gDay:null,end=days==null?null:new Date(Date.now()+days*864e5);
+  const resDays=gDay>0?c.reserva*c.g_bote/gDay:null;
+  return{c,ok:true,rem,g0,pct:g0>0?Math.min(100,rem/c.g_bote*100):0,mlDay,gDay,days,end,resDays,nDays:use.length,low:days!=null&&days<=Number(c.aviso_dias||0)};
+}
+function boteHTML(r){
+  if(!r.ok)return '<p class="sub" style="margin:0">Configura tu leche y pulsa «Abrir bote nuevo» cuando empieces uno.</p>';
+  const esc=t=>String(t).replace(/[&<>]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[m]));
+  const dd=r.days==null?'–':r.days<1?'menos de 1 día':'≈ '+fmtN(Math.floor(r.days))+(Math.floor(r.days)===1?' día':' días');
+  const endTxt=r.end?'hasta el '+r.end.toLocaleDateString('es-ES',{weekday:'short',day:'2-digit',month:'2-digit'}).replace(',',''):'faltan días con tomas para calcular el ritmo';
+  const ab=new Date(r.c.abierto);
+  let h='<div class="btop"><div><div class="bbig">'+esc(dd)+'</div><div class="mut" style="font-size:.85rem">'+esc(endTxt)+'</div></div><div class="bpc"><b>'+fmtN(r.pct)+' %</b><div class="mut" style="font-size:.8rem">≈ '+fmtN(r.rem)+' g</div></div></div>';
+  h+='<div class="bbar"><i style="width:'+r.pct.toFixed(1)+'%"></i></div>';
+  h+='<div class="mut" style="font-size:.8rem">'+(r.gDay?fmtN(r.gDay)+' g/día ('+fmtN(r.gDay/r.c.g_cacito)+' cacitos, media de '+r.nDays+(r.nDays===1?' día':' días')+')':'Sin ritmo todavía')+' · abierto el '+ab.toLocaleDateString('es-ES',{day:'2-digit',month:'2-digit'})+'</div>';
+  h+='<div class="mut" style="font-size:.8rem;margin-top:3px">En casa: '+r.c.reserva+(r.c.reserva===1?' bote cerrado':' botes cerrados')+(r.resDays?' (≈ '+fmtN(Math.floor(r.resDays))+' días más)':'')+'</div>';
+  if(r.low)h+='<div class="bwarn">🛒 '+(r.c.reserva>0?'Queda poco en este bote. Ten a mano el siguiente.':'Queda poco y no hay botes de reserva: toca comprar leche.')+'</div>';
+  return h;
+}
+function renderBote(){
+  const r=boteCalc(),h=boteHTML(r);
+  for(const id of ['botebody','botebody2']){const e=$(id);if(e)e.innerHTML=h}
+  for(const id of ['botesum','botecur']){const e=$(id);if(e)e.classList.toggle('low',!!r.low)}
+  const t=document.querySelector('#tabs a[data-t="config"]');if(t)t.classList.toggle('bdot',!!r.low);
+}
+const pad16=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+'T'+pad(d.getHours())+':'+pad(d.getMinutes());
+function boteForm(){
+  const c=boteCfg();
+  $('bg').value=c.g_bote;$('bc').value=c.g_cacito;$('bm').value=c.ml_cacito;$('bx').value=c.ml_extra;$('ba').value=c.aviso_dias;$('brv').textContent=c.reserva;
+  $('bo').value=c.abierto?c.abierto.slice(0,16):'';$('bi').value=c.abierto?(c.g_ini!=null?c.g_ini:c.g_bote):'';
+  renderBote();
+}
+async function saveBote(patch){
+  const c=Object.assign(boteCfg(),patch);
+  AJ.bote=c;try{localStorage.setItem(LSB,JSON.stringify(c))}catch(e){}
+  renderBote();
+  const st=$('bst');
+  if(!(sb&&backend&&backend.kind==='db'&&AJok)){st.textContent='Guardado en este móvil ✓';st.className='cst';return}
+  const r=await sb.from('ajustes').upsert({id:1,bote:c});
+  if(r.error){const m=String(r.error.message||'');st.textContent=/bote/.test(m)?'Guardado solo en este móvil: falta ejecutar en Supabase el SQL bote-leche.':'No se pudo guardar: '+m;st.className='cst err'}
+  else{st.textContent='Guardado en tu cuenta ✓';st.className='cst'}
+}
+function bnum(id,min){const v=Number(String($(id).value).replace(',','.'));return isFinite(v)&&v>=min?v:null}
+[['bg','g_bote',1],['bc','g_cacito',0.1],['bm','ml_cacito',1],['bx','ml_extra',0],['ba','aviso_dias',0]].forEach(([id,k,mn])=>{$(id).onchange=()=>{const v=bnum(id,mn);if(v==null){boteForm();return}saveBote({[k]:v})}});
+$('bi').onchange=()=>{const v=bnum('bi',0);if(v==null){boteForm();return}saveBote({g_ini:v})};
+$('bo').onchange=()=>{const v=$('bo').value;if(!v){boteForm();return}const c=boteCfg();saveBote({abierto:v,g_ini:c.g_ini!=null?c.g_ini:c.g_bote}).then(boteForm)};
+$('brm').onclick=()=>{const c=boteCfg();saveBote({reserva:Math.max(0,c.reserva-1)}).then(boteForm)};
+$('brp').onclick=()=>{const c=boteCfg();saveBote({reserva:c.reserva+1}).then(boteForm)};
+$('bnew').onclick=()=>{const c=boteCfg();if(c.abierto&&!confirm('¿Empezar un bote nuevo ahora?'+(c.reserva>0?' Se restará uno de la reserva.':'')))return;saveBote({abierto:pad16(new Date()),g_ini:c.g_bote,reserva:c.abierto?Math.max(0,c.reserva-1):c.reserva}).then(boteForm)};
+try{renderBote()}catch(e){}
 const VIEWS=['registro','estadisticas','medicacion','historial','informe','config'];
 function setView(){
-  const raw=(location.hash||'').replace('#','').replace(/^avisos$/,'config-notificaciones').replace(/^informe$/,'historial'),pp=raw.split('-'),h=pp[0],v=VIEWS.includes(h)?h:'registro',SUBS={medicacion:'Medicación',hitos:'Hitos',notificaciones:'Notificaciones'},sub=v==='config'&&SUBS[pp[1]]?pp[1]:'main';
+  const raw=(location.hash||'').replace('#','').replace(/^avisos$/,'config-notificaciones').replace(/^informe$/,'historial'),pp=raw.split('-'),h=pp[0],v=VIEWS.includes(h)?h:'registro',SUBS={medicacion:'Medicación',hitos:'Hitos',notificaciones:'Notificaciones',leche:'Leche y botes'},sub=v==='config'&&SUBS[pp[1]]?pp[1]:'main';
   document.body.dataset.view=v;document.body.dataset.sub=sub;
   $('sptitle').textContent=sub==='main'?'Ajustes y configuración':SUBS[sub];
   cfgMain();
   requestAnimationFrame(()=>requestAnimationFrame(snapScr));
   document.querySelectorAll('#tabs a').forEach(a=>{const on=a.dataset.t===v;a.classList.toggle('on',on);if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
   if(sub==='hitos'&&!$('hd').value)$('hd').value=nowParts().d;
+  if(sub==='leche')boteForm();
   window.scrollTo(0,0);$('sc').scrollTop=0;
   if(v==='registro'){const st=$('strip');if(st&&st._snap)requestAnimationFrame(st._snap)}
 }
