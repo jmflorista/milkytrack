@@ -343,7 +343,14 @@ body[data-view="config"][data-sub="leche"] .card[data-sub="leche"]{display:block
 .blog{width:100%;border-collapse:collapse;font-size:.88rem}.blog th{font-size:.7rem;letter-spacing:.04em;text-transform:uppercase;color:var(--mut);font-weight:600;text-align:left;padding:0 0 8px}
 .blog td{padding:8px 0;border-top:1px solid var(--line);vertical-align:middle}.blog .r{text-align:right}.blog td:last-child{width:40px;text-align:right}
 .blog button{width:34px;height:34px;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--err);font:inherit;font-size:1rem;cursor:pointer}
-.bchip{display:inline-flex;align-items:center;gap:4px;margin-left:auto;margin-right:8px;padding:4px 10px;border-radius:999px;background:var(--okbg);color:var(--okfg);font-size:.8rem;font-weight:700;text-decoration:none;white-space:nowrap}.bchip[hidden]{display:none}.bchip.low{background:var(--warnbg);color:var(--warnfg)}
+.top{flex-wrap:wrap}
+.bstrip{flex-basis:100%;display:flex;align-items:center;gap:12px;margin-top:10px;padding:9px 14px;background:var(--card);border:1px solid var(--line);border-radius:12px;text-decoration:none;color:var(--ink)}.bstrip[hidden]{display:none}
+.bstrip .bl{font-size:.68rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
+.bstrip .bt{flex:1;height:6px;border-radius:4px;background:var(--offbg);overflow:hidden}.bstrip .bt i{display:block;height:100%;width:0;background:var(--acc);border-radius:4px;transition:width .3s}
+.bstrip .bv{font-size:.8rem;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.bstrip.low{border-color:var(--warn)}.bstrip.low .bt i{background:var(--warn)}.bstrip.low .bv{color:var(--warnfg)}
+.bstrip.none .bt{display:none}.bstrip.none .bv{color:var(--mut);font-weight:500;margin-left:auto}
+.bchipx{display:inline-flex;align-items:center;gap:4px;margin-left:auto;margin-right:8px;padding:4px 10px;border-radius:999px;background:var(--okbg);color:var(--okfg);font-size:.8rem;font-weight:700;text-decoration:none;white-space:nowrap}.bchip[hidden]{display:none}.bchip.low{background:var(--warnbg);color:var(--warnfg)}
 .bstep{display:flex;align-items:center;justify-content:space-between;gap:6px}.bstep button{width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:1.1rem}.bstep b{min-width:20px;text-align:center}
 .tabs a.bdot i{position:relative}.tabs a.bdot i::after{content:"";position:absolute;top:-2px;right:-4px;width:9px;height:9px;border-radius:50%;background:var(--warn);border:2px solid var(--card)}
 </style><script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
@@ -354,7 +361,7 @@ body[data-view="config"][data-sub="leche"] .card[data-sub="leche"]{display:block
 <label for="lpw">Contraseña</label><input id="lpw" type="password" autocomplete="current-password" required>
 <div id="lmsg"></div><button class="add" type="submit" id="lgo">Entrar</button></form></div>
 <div id="sc"><main>
-<div class="top"><h1>🍼 Milky Track</h1><a class="bchip" id="bchip" href="#config-leche" hidden></a><span id="tdate"></span></div>
+<div class="top"><h1>🍼 Milky Track</h1><span id="tdate"></span><a class="bstrip" id="bchip" href="#config-leche" hidden><span class="bl">Bote</span><span class="bt"><i id="bchipi"></i></span><span class="bv" id="bchipv"></span></a></div>
 
 <div class="card" id="homecard" data-view="registro">
   <div id="next" hidden>
@@ -586,7 +593,7 @@ body[data-view="config"][data-sub="leche"] .card[data-sub="leche"]{display:block
 </div>
 
 <div class="card" data-view="config" data-sub="main" id="botesum">
-  <h2 class="ch">🥫 Bote de leche</h2>
+  <h2 class="ch">Bote de leche</h2>
   <div id="botebody"></div>
   <a class="clink" href="#config-leche"><span>Leche y botes</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>
 </div>
@@ -1723,7 +1730,7 @@ function localBackend(){
 }
 
 const SB_URL='https://sprugeomabcgzipewmun.supabase.co',SB_KEY='sb_publishable_h3ydo1wcBZm3TQs2mPDkrQ_Ela-Rv6e',LSM2='tomas-leche-meds-v1';
-const APP_V='v71';let sb=null,rt=null,rtT=null,lastSync=null;
+const APP_V='v72';let sb=null,rt=null,rtT=null,lastSync=null;
 let AJ={activo:false,minutos:10,avisar_pasada:false,resumen:true,resumen_hora:'09:30',meds_cfg:null,next_at:null,next_label:null,last_ml:null,bote:null},AJok=false,NEXT=null,lastPushed='';
 function syncNote(){const t=lastSync?lastSync.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit',second:'2-digit'}):'—';setNote('Sincronizado a las '+t+' · '+items.length+' tomas, '+meds.length+' dosis · '+APP_V,true)}
 function saveCache(){try{localStorage.setItem(LS,JSON.stringify(items));localStorage.setItem(LSM2,JSON.stringify(meds))}catch(e){}}
@@ -1870,7 +1877,7 @@ function boteHTML(r,det){
   h+='<div class="mut" style="font-size:.8rem">'+(r.mlDay?fmtN(Math.round(r.mlDay))+' ml/día ≈ '+fmtN(r.mlDay/r.mlg)+' g de polvo (media de '+r.nDays+(r.nDays===1?' día':' días')+')':'Sin ritmo todavía')+' · abierto el '+ab.toLocaleDateString('es-ES',{day:'2-digit',month:'2-digit'})+'</div>';
   h+='<div class="mut" style="font-size:.8rem;margin-top:3px">En casa: '+r.c.reserva+(r.c.reserva===1?' bote cerrado':' botes cerrados')+(r.resDays?' (≈ '+fmtN(Math.floor(r.resDays))+' días más)':'')+'</div>';
   if(det){const ab=new Date(r.c.abierto),g=x=>fmtN(x/r.mlg);h+='<div class="bwarn" style="background:var(--infobg);color:var(--infofg)"><b>Cómo sale el cálculo</b><br>Desde el '+ab.toLocaleDateString('es-ES',{day:'2-digit',month:'2-digit'})+' a las '+r.c.abierto.slice(11,16)+': '+r.nUsed+(r.nUsed===1?' toma':' tomas')+', '+fmtN(r.used)+' ml.<br>'+(r.learned?'Tus botes terminados dieron ≈ '+fmtN(Math.round(r.learned))+' ml cada uno ('+fmtN(r.mlg,1)+' ml por gramo).':'Con 4,5 g de polvo por cada 30 ml.')+'<br>Gastado ≈ '+g(r.used)+' g de '+fmtN(r.c.g_bote)+' g → quedan ≈ '+g(r.rem)+' g ('+fmtN(r.pct)+' %).</div>'}
-  if(r.low)h+='<div class="bwarn">🛒 '+(r.c.reserva>0?'Queda poco en este bote. Ten a mano el siguiente.':'Queda poco y no hay botes de reserva: toca comprar leche.')+'</div>';
+  if(r.low)h+='<div class="bwarn">'+(r.c.reserva>0?'Queda poco en este bote. Ten a mano el siguiente.':'Queda poco y no hay botes de reserva: toca comprar leche.')+'</div>';
   return h;
 }
 function renderBote(){
@@ -1878,7 +1885,7 @@ function renderBote(){
   {const e=$('botebody');if(e)e.innerHTML=h}{const e=$('botebody2');if(e)e.innerHTML=boteHTML(r,true)}
   for(const id of ['botesum','botecur']){const e=$(id);if(e)e.classList.toggle('low',!!r.low)}
   const t=document.querySelector('#tabs a[data-t="config"]');if(t)t.classList.toggle('bdot',!!r.low);
-  const ch=$('bchip');if(ch){ch.hidden=false;if(!r.ok){ch.textContent='🥫 Sin bote';ch.classList.remove('low');ch.setAttribute('aria-label','Bote de leche: no hay ninguno abierto')}else{const d=r.days==null?'':(r.days<1?'<1 d':Math.floor(r.days)+' d')+' · ';ch.textContent='🥫 '+d+fmtN(r.pct)+' %';ch.classList.toggle('low',!!r.low);ch.setAttribute('aria-label','Bote de leche: '+fmtN(r.pct)+' % que queda')}}
+  const ch=$('bchip');if(ch){ch.hidden=false;ch.classList.toggle('none',!r.ok);ch.classList.toggle('low',!!(r.ok&&r.low));if(!r.ok){$('bchipv').textContent='Sin bote abierto';ch.setAttribute('aria-label','Bote de leche: no hay ninguno abierto')}else{const d=r.days==null?'':' · '+(r.days<1?'menos de 1 día':'≈ '+Math.floor(r.days)+(Math.floor(r.days)===1?' día':' días'));$('bchipi').style.width=r.pct.toFixed(1)+'%';$('bchipv').textContent=fmtN(r.pct)+' %'+d;ch.setAttribute('aria-label','Bote de leche: queda el '+fmtN(r.pct)+' %'+d)}}
 }
 const pad16=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+'T'+pad(d.getHours())+':'+pad(d.getMinutes());
 function boteForm(){
