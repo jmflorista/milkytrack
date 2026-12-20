@@ -343,6 +343,7 @@ body[data-view="config"][data-sub="leche"] .card[data-sub="leche"]{display:block
 .blog{width:100%;border-collapse:collapse;font-size:.88rem}.blog th{font-size:.7rem;letter-spacing:.04em;text-transform:uppercase;color:var(--mut);font-weight:600;text-align:left;padding:0 0 8px}
 .blog td{padding:8px 0;border-top:1px solid var(--line);vertical-align:middle}.blog .r{text-align:right}.blog td:last-child{width:40px;text-align:right}
 .blog button{width:34px;height:34px;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--err);font:inherit;font-size:1rem;cursor:pointer}
+.bchip{display:inline-flex;align-items:center;gap:4px;margin-left:auto;margin-right:8px;padding:4px 10px;border-radius:999px;background:var(--okbg);color:var(--okfg);font-size:.8rem;font-weight:700;text-decoration:none;white-space:nowrap}.bchip[hidden]{display:none}.bchip.low{background:var(--warnbg);color:var(--warnfg)}
 .bstep{display:flex;align-items:center;justify-content:space-between;gap:6px}.bstep button{width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:1.1rem}.bstep b{min-width:20px;text-align:center}
 .tabs a.bdot i{position:relative}.tabs a.bdot i::after{content:"";position:absolute;top:-2px;right:-4px;width:9px;height:9px;border-radius:50%;background:var(--warn);border:2px solid var(--card)}
 </style><script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
@@ -353,7 +354,7 @@ body[data-view="config"][data-sub="leche"] .card[data-sub="leche"]{display:block
 <label for="lpw">Contraseña</label><input id="lpw" type="password" autocomplete="current-password" required>
 <div id="lmsg"></div><button class="add" type="submit" id="lgo">Entrar</button></form></div>
 <div id="sc"><main>
-<div class="top"><h1>🍼 Milky Track</h1><span id="tdate"></span></div>
+<div class="top"><h1>🍼 Milky Track</h1><a class="bchip" id="bchip" href="#config-leche" hidden></a><span id="tdate"></span></div>
 
 <div class="card" id="homecard" data-view="registro">
   <div id="next" hidden>
@@ -1722,7 +1723,7 @@ function localBackend(){
 }
 
 const SB_URL='https://sprugeomabcgzipewmun.supabase.co',SB_KEY='sb_publishable_h3ydo1wcBZm3TQs2mPDkrQ_Ela-Rv6e',LSM2='tomas-leche-meds-v1';
-const APP_V='v69';let sb=null,rt=null,rtT=null,lastSync=null;
+const APP_V='v70';let sb=null,rt=null,rtT=null,lastSync=null;
 let AJ={activo:false,minutos:10,avisar_pasada:false,resumen:true,resumen_hora:'09:30',meds_cfg:null,next_at:null,next_label:null,last_ml:null,bote:null},AJok=false,NEXT=null,lastPushed='';
 function syncNote(){const t=lastSync?lastSync.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit',second:'2-digit'}):'—';setNote('Sincronizado a las '+t+' · '+items.length+' tomas, '+meds.length+' dosis · '+APP_V,true)}
 function saveCache(){try{localStorage.setItem(LS,JSON.stringify(items));localStorage.setItem(LSM2,JSON.stringify(meds))}catch(e){}}
@@ -1875,6 +1876,7 @@ function renderBote(){
   for(const id of ['botebody','botebody2']){const e=$(id);if(e)e.innerHTML=h}
   for(const id of ['botesum','botecur']){const e=$(id);if(e)e.classList.toggle('low',!!r.low)}
   const t=document.querySelector('#tabs a[data-t="config"]');if(t)t.classList.toggle('bdot',!!r.low);
+  const ch=$('bchip');if(ch){ch.hidden=false;if(!r.ok){ch.textContent='🥫 Sin bote';ch.classList.remove('low');ch.setAttribute('aria-label','Bote de leche: no hay ninguno abierto')}else{const d=r.days==null?'':(r.days<1?'<1 d':Math.floor(r.days)+' d')+' · ';ch.textContent='🥫 '+d+fmtN(r.pct)+' %';ch.classList.toggle('low',!!r.low);ch.setAttribute('aria-label','Bote de leche: '+fmtN(r.pct)+' % que queda')}}
 }
 const pad16=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+'T'+pad(d.getHours())+':'+pad(d.getMinutes());
 function boteForm(){
