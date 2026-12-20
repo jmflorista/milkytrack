@@ -1,4 +1,26 @@
-// Service worker de Milky Track: solo recibe y muestra notificaciones push.
+// Service worker de Milky Track: notificaciones push y copia de la app para abrirla sin conexión.
+const CACHE = 'mt-app-v1';
+const CDN = ['https://cdn.jsdelivr.net/', 'https://cdnjs.cloudflare.com/'];
+
+// Primero la red (así siempre llega la última versión); si no hay red, la copia guardada
+self.addEventListener('fetch', (e) => {
+  const r = e.request;
+  if (r.method !== 'GET') return;
+  const u = new URL(r.url), same = u.origin === self.location.origin;
+  const key = same ? u.origin + u.pathname : r.url; // sin ?t=… para no acumular copias
+  if (!same && !CDN.some((p) => r.url.startsWith(p))) return;
+  e.respondWith((async () => {
+    try {
+      const res = await fetch(r);
+      if (res && res.ok) { const c = await caches.open(CACHE); c.put(key, res.clone()); }
+      return res;
+    } catch (x) {
+      const hit = await caches.match(key);
+      if (hit) return hit;
+      throw x;
+    }
+  })());
+});
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
 

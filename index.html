@@ -1665,15 +1665,38 @@ function localBackend(){
 }
 
 const SB_URL='https://sprugeomabcgzipewmun.supabase.co',SB_KEY='sb_publishable_h3ydo1wcBZm3TQs2mPDkrQ_Ela-Rv6e',LSM2='tomas-leche-meds-v1';
-const APP_V='v62';let sb=null,rt=null,rtT=null,lastSync=null;
+const APP_V='v63';let sb=null,rt=null,rtT=null,lastSync=null;
 let AJ={activo:false,minutos:10,avisar_pasada:false,resumen:true,resumen_hora:'09:30',meds_cfg:null,next_at:null,next_label:null,last_ml:null},AJok=false,NEXT=null,lastPushed='';
-function syncNote(){const t=lastSync?lastSync.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit',second:'2-digit'}):'—';setNote('Sincronizado a las '+t+' · '+items.length+' tomas, '+meds.length+' dosis · '+APP_V,true)}
+// Cola de cambios pendientes: si no hay conexión, la toma se guarda en el móvil y se sube al volver la red
+const LSQ='mt_outbox';let OUT=[];try{OUT=JSON.parse(localStorage.getItem(LSQ)||'[]')}catch(e){OUT=[]}
+let flushing=null;
+function saveOut(){try{localStorage.setItem(LSQ,JSON.stringify(OUT))}catch(e){}}
+async function runOp(op){if(op.k==='del')await sbDel(op.t,op.id);else await sbWrite(op.t,op.row)}
+async function sbTry(op){
+  if(!OUT.length){try{await runOp(op);return}catch(e){}}
+  OUT.push(op);saveOut();if(backend&&backend.kind==='db')syncNote();
+}
+function flushOut(){
+  if(flushing)return flushing;
+  flushing=(async()=>{while(OUT.length){try{await runOp(OUT[0])}catch(e){break}OUT.shift();saveOut()}})().finally(()=>{flushing=null;if(backend&&backend.kind==='db')syncNote()});
+  return flushing;
+}
+function applyOut(){
+  for(const op of OUT){
+    const L=op.t==='tomas'?'items':'meds';
+    if(op.k==='del'){if(L==='items')items=items.filter(i=>i.id!==op.id);else meds=meds.filter(i=>i.id!==op.id)}
+    else{const r=op.row;if(L==='items'){if(!items.some(i=>i.id===r.id))items.push({id:r.id,d:r.d,h:r.h,q:r.q})}else if(!meds.some(i=>i.id===r.id))meds.push({id:r.id,type:'med',d:r.d,h:r.h,med:r.med})}
+  }
+}
+function syncNote(){if(OUT.length){setNote(APP_V+' · Sin conexión · '+OUT.length+(OUT.length===1?' cambio pendiente':' cambios pendientes')+' de subir (se suben solos al volver la red)',true);return}const t=lastSync?lastSync.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit',second:'2-digit'}):'—';setNote('Sincronizado a las '+t+' · '+items.length+' tomas, '+meds.length+' dosis · '+APP_V,true)}
 function saveCache(){try{localStorage.setItem(LS,JSON.stringify(items));localStorage.setItem(LSM2,JSON.stringify(meds))}catch(e){}}
 async function fetchAll(t){let out=[],from=0;for(;;){const r=await sb.from(t).select('*').order('id').range(from,from+999);if(r.error)throw r.error;out=out.concat(r.data);if(r.data.length<1000)break;from+=1000}return out}
 async function loadRemote(){
+  await flushOut();
   const [a,b]=await Promise.all([fetchAll('tomas'),fetchAll('meds')]);
   items=a.map(r=>({id:r.id,d:r.d,h:r.h,q:r.q}));
   meds=b.map(r=>({id:r.id,type:'med',d:r.d,h:r.h,med:r.med}));
+  applyOut();
   try{const r=await sb.from('ajustes').select('*').eq('id',1).maybeSingle();if(!r.error){AJok=true;if(r.data){AJ=Object.assign(AJ,r.data);const mc=normMeds(AJ.meds_cfg);if(mc&&JSON.stringify(mc)!==JSON.stringify(MEDS.map(medPlain))){setMeds(mc);try{localStorage.setItem(LSMC,JSON.stringify(mc))}catch(e){}buildMedUI();renderConfig()}}}else AJok=false}catch(e){AJok=false}
   await notasPull();
   saveCache();lastSync=new Date();render();renderAvisos();if(backend&&backend.kind==='db'){syncNote();refreshPush()}
@@ -1683,10 +1706,10 @@ async function sbDel(t,id){const r=await sb.from(t).delete().eq('id',id);if(r.er
 function sbBackend(){
   return{
     kind:'db',
-    async add(o){const id='t'+Date.now();await sbWrite('tomas',{id,...o});items.push({id,...o});saveCache();render();return id},
-    async del(id){await sbDel('tomas',id);items=items.filter(i=>i.id!==id);saveCache();render()},
-    async addMed(o){const id='m'+Date.now()+o.med;await sbWrite('meds',{id,...o});meds.push({id,type:'med',...o});saveCache();render();return id},
-    async delMed(id){await sbDel('meds',id);meds=meds.filter(i=>i.id!==id);saveCache();render()},
+    async add(o){const id='t'+Date.now();await sbTry({k:'up',t:'tomas',row:{id,...o}});items.push({id,...o});saveCache();render();return id},
+    async del(id){await sbTry({k:'del',t:'tomas',id});items=items.filter(i=>i.id!==id);saveCache();render()},
+    async addMed(o){const id='m'+Date.now()+o.med;await sbTry({k:'up',t:'meds',row:{id,...o}});meds.push({id,type:'med',...o});saveCache();render();return id},
+    async delMed(id){await sbTry({k:'del',t:'meds',id});meds=meds.filter(i=>i.id!==id);saveCache();render()},
     async put(id,o){await sbWrite('tomas',{id,...o});if(!items.some(i=>i.id===id))items.push({id,...o});saveCache()},
     async putMed(id,o){await sbWrite('meds',{id,...o});if(!meds.some(i=>i.id===id))meds.push({id,type:'med',...o});saveCache()}
   };
@@ -1707,10 +1730,15 @@ async function start(){
     syncNote();renderAvisos();pushNext();refreshPush();
     if(!rt){rt=sb.channel('cambios').on('postgres_changes',{event:'*',schema:'public'},()=>{clearTimeout(rtT);rtT=setTimeout(()=>{loadRemote().catch(()=>{})},400)}).subscribe()}
   }catch(e){
-    console.error('Supabase',e);setNote(APP_V+' · Sin conexión: se muestra la última copia guardada. ('+((e&&(e.message||e.code))||e)+')',true);
+    console.error('Supabase',e);
+    // Sin conexión al abrir: se sigue pudiendo apuntar; los cambios quedan en cola hasta que vuelva la red
+    applyOut();saveCache();backend=sbBackend();render();
+    setNote(APP_V+' · Sin conexión: se muestra la última copia guardada'+(OUT.length?' · '+OUT.length+' pendientes de subir':'')+'. Lo que apuntes se subirá solo al volver la red.',true);
   }
 }
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&sb&&backend&&backend.kind==='db')loadRemote().catch(()=>{})});
+function reconnect(){if(!(sb&&backend&&backend.kind==='db'))return;if(!lastSync)start();else loadRemote().catch(()=>{})}
+window.addEventListener('online',reconnect);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)reconnect()});
 async function init(){
   backend=localBackend();render();renderAvisos();
   $('note').textContent='Datos guardados solo en este navegador.';
@@ -1728,7 +1756,8 @@ async function init(){
   };
   sb.auth.onAuthStateChange((ev)=>{if(ev==='SIGNED_OUT'){backend=localBackend();if(rt){sb.removeChannel(rt);rt=null}items=[];meds=[];render();renderAvisos();showLogin()}});
   let ses=null;try{ses=(await sb.auth.getSession()).data.session}catch(e){}
-  if(ses)start();else showLogin();
+  // Sin red al abrir: si había sesión guardada, entra igualmente con la copia local
+  if(ses||(!navigator.onLine&&localStorage.getItem('sb-sprugeomabcgzipewmun-auth-token')))start();else showLogin();
 }
 
 let okT=null;
