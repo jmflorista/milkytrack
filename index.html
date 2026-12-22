@@ -291,11 +291,21 @@ html{overscroll-behavior-y:contain}
 .tabs a:not(.fab).on i{background:rgba(111,154,123,.24)}
 .tabs .tg{flex:1;min-width:0;display:flex;align-items:center;justify-content:space-around}
 .tabs a.fab{flex:0 0 64px}
-/* Medicación en horizontal: gráfico a la izquierda, resumen a la derecha */
+/* Medicación: hoy (como el Resumen de Estadísticas) + hora de cada dosis */
+.mdk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.mdk.n2,.mdk.n4{grid-template-columns:repeat(2,minmax(0,1fr))}
+.mdk .kpi span{overflow-wrap:anywhere}
+.mdadd{display:flex;gap:8px;margin-top:14px}
+.mdadd .add{flex:1;min-width:0;padding:12px 6px;margin:0}
+.mdadd .add:not(:only-child){font-size:.95rem}
+.mdadd .add:disabled{opacity:.5}
+.mdwarn{margin-top:10px;padding:10px 12px;border-radius:14px;background:var(--warnbg);color:var(--warnfg);font-size:.85rem}
+.mdlab{position:absolute;left:0;z-index:1;padding-right:6px;background:var(--card);font-size:.8rem;font-weight:600;line-height:1.2;pointer-events:none;white-space:nowrap}
+.mdlab small{margin-left:6px;font-size:.72rem;font-weight:400;color:var(--mut)}
+/* Medicación en horizontal: hoy a la izquierda, gráfico a la derecha */
 @media (orientation:landscape) and (min-width:600px){
 body[data-view="medicacion"] main{max-width:980px}
-body[data-view="medicacion"] .page[data-view="medicacion"]{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:0 16px;align-items:start}
-body[data-view="medicacion"] #medcards{min-width:0}
+body[data-view="medicacion"] .page[data-view="medicacion"]{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:0 16px;align-items:start}
 }
 /* Registro v55: próxima toma compacta + bolas debajo */
 #next:not([hidden]){display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:10px 14px;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:14px}
@@ -556,13 +566,12 @@ details.bcalc{margin-top:6px}details.bcalc summary{color:var(--acct);font-weight
 
 <div class="page" id="medcard" data-view="medicacion">
 
+  <div class="card" id="medtoday"></div>
   <div class="card" id="medgridcard" hidden>
-    <h2 class="ch">Cumplimiento diario</h2>
-    <p class="sub">Cada columna es un día (de 02:00 a 01:59) y cada círculo una dosis, con su hora.</p>
-    <svg id="medgridsvg" viewBox="0 0 360 200" role="img" aria-label="Cumplimiento diario de la medicación"></svg>
-    <div class="note" style="text-align:left;margin:8px 0 0">Círculo de color = dosis dada con su hora · ✕ rojo = falta · +1 amarillo = dosis de más · línea discontinua = pendiente de hoy.</div>
+    <h2 class="ch">Hora de cada dosis</h2>
+    <p class="sub">La línea discontinua es la hora habitual</p>
+    <svg id="medgridsvg" viewBox="0 0 360 288" role="img" aria-label="Hora de cada dosis de medicación, día a día"></svg>
   </div>
-  <div id="medcards"></div>
   
 
 
@@ -1635,7 +1644,6 @@ function renderStats(){
 // ---------- Medicación ----------
 const MEDS_DEF=[{k:'deltius',n:'Deltius',t:1},{k:'aeronet',n:'AERO Net',t:2}],LSMC='mt_meds_cfg';
 let MEDS=[];
-const tomasTxt=t=>t===1?'1 toma diaria':t+' tomas diarias';
 function normMeds(a){
   if(!Array.isArray(a))return null;
   const out=[],seen=new Set();
@@ -1648,7 +1656,7 @@ function normMeds(a){
   return out;
 }
 const medPlain=m=>m.reg===false?{k:m.k,n:m.n,t:m.t,reg:false}:{k:m.k,n:m.n,t:m.t};
-function setMeds(a){MEDS=(a||MEDS_DEF).map(m=>({k:m.k,n:m.n,t:m.t,reg:m.reg!==false,cb:'m_'+m.k,box:'mbox_'+m.k,svg:'msvg_'+m.k}))}
+function setMeds(a){MEDS=(a||MEDS_DEF).map(m=>({k:m.k,n:m.n,t:m.t,reg:m.reg!==false,cb:'m_'+m.k}))}
 function loadMedsLocal(){let c=null;try{c=normMeds(JSON.parse(localStorage.getItem(LSMC)))}catch(e){}setMeds(c)}
 loadMedsLocal();
 function buildMedUI(){
@@ -1661,109 +1669,113 @@ function buildMedUI(){
     l.className='chk';i.type='checkbox';i.id=m.cb;i.checked=was.has(m.k);sm.id='ms_'+m.k;
     sp.appendChild(document.createTextNode(m.n+' '));sp.appendChild(sm);l.append(i,sp);mc.appendChild(l);
   }
-  const cs=$('medcards');cs.textContent='';
-  if(!MEDS.length){const e=document.createElement('div');e.className='card';const h=document.createElement('p');h.className='sub';h.style.margin='0';h.textContent='No hay medicación configurada. Puedes añadirla en Conf.';e.appendChild(h);cs.appendChild(e)}
-  for(const m of MEDS){
-    const c=document.createElement('div'),h=document.createElement('h2'),p=document.createElement('p'),b=document.createElement('div'),g=document.createElement('div');
-    c.className='card';h.className='ch';h.textContent=m.n;p.className='sub';p.textContent=tomasTxt(m.t);
-    b.className='next';b.id=m.box;g.className='gridwrap';g.id=m.svg;g.hidden=true;c.append(h,p,b,g);cs.appendChild(c);
-  }
 }
 function applyMeds(list){
   setMeds(list);
   try{localStorage.setItem(LSMC,JSON.stringify(MEDS.map(medPlain)))}catch(e){}
   buildMedUI();renderBtn();render();renderConfig();
 }
-const durTxt=m=>{m=Math.round(Math.abs(m));return m>=60?Math.floor(m/60)+' h '+pad(m%60)+' min':m+' min'};
 const hhmmTxt=m=>{m=Math.round(m);return pad(Math.floor(m/60))+':'+pad(m%60)};
-function renderMedGrid(today){
-  const card=$('medgridcard'),sv=$('medgridsvg');if(!card||!sv)return;
-  sv.textContent='';
+// Dosis de cada medicina por día de medicación, ordenadas por hora (minutos desde las 02:00)
+function medDays(k){
+  const by={};
+  for(const r of meds)if(r.med===k){const d=medK(r);(by[d]=by[d]||[]).push(medOff(r.h))}
+  for(const d in by)by[d].sort((a,b)=>a-b);
+  return by;
+}
+// Una fila por dosis diaria prevista, con sus días y su hora habitual (media)
+function medRows(list){
   const rows=[];
-  MEDS.forEach((M,mi)=>{
-    const by={};let first=null;
-    for(const r of meds){if(r.med!==M.k)continue;const k=medK(r);(by[k]=by[k]||[]).push(medOff(r.h));if(first==null||k<first)first=k}
-    for(const k in by)by[k].sort((a,b)=>a-b);
-    for(let q=0;q<M.t;q++)rows.push({M:M,mi:mi,q:q,by:by,first:first,sub:M.t>1?(q+1)+'.ª dosis':'1 al día'});
-  });
-  if(!rows.length||!meds.some(r=>MEDS.some(M=>M.k===r.med))){card.hidden=true;return}
-  card.hidden=false;
-  let f0=today;for(const r of rows)if(r.first!=null&&r.first<f0)f0=r.first;
-  const start=Math.max(Math.min(f0,today-9),today-120),nd=today-start+1;
-  const L=66,R=12,T=10,B=28,RH=54,CW=42,H=T+rows.length*RH+B,Wc=Math.max(360,L+R+nd*CW);
-  const col=['var(--acct)','var(--night)','var(--mut)'];
-  rows.forEach((r,ri)=>{
-    const cy=T+ri*RH+RH/2;
-    if(ri)sv.appendChild(el('line',{x1:L,x2:Wc-R,y1:T+ri*RH,y2:T+ri*RH,style:'stroke:var(--line);stroke-width:1'}));
-    sv.appendChild(el('text',{x:L-6,y:cy-1,'text-anchor':'end',style:'fill:var(--ink);font-weight:600;font-size:11px'},r.M.n));
-    sv.appendChild(el('text',{x:L-6,y:cy+11,'text-anchor':'end',style:'fill:var(--mut);font-size:10px'},r.sub));
-  });
-  for(let i=0;i<nd;i++){
-    const k=start+i,cx=L+i*CW+CW/2,dd=new Date(k*864e5);
-    rows.forEach((r,ri)=>{
-      const cy=T+ri*RH+RH/2,arr=r.by[k]||[],v=arr[r.q],c=col[r.mi%col.length];
-      if(r.first!=null&&k<r.first||r.first==null&&k<today){sv.appendChild(el('circle',{cx:cx,cy:cy,r:2.5,style:'fill:var(--line)'}));return}
-      if(v!=null){
-        sv.appendChild(el('circle',{cx:cx,cy:cy,r:18,style:'fill:'+c}));
-        sv.appendChild(el('text',{x:cx,y:cy+3.8,'text-anchor':'middle',style:'fill:var(--card);font-weight:600;font-size:10.5px'},hhmmTxt((v+MED_CUT)%1440)));
-        if(r.q===r.M.t-1&&arr.length>r.M.t){
-          sv.appendChild(el('circle',{cx:cx+14,cy:cy-14,r:8.5,style:'fill:var(--warn)'}));
-          sv.appendChild(el('text',{x:cx+14,y:cy-10.9,'text-anchor':'middle',style:'fill:#3a2a00;font-weight:700;font-size:10px'},'+'+(arr.length-r.M.t)));
-        }
-      }else if(k<today){
-        sv.appendChild(el('circle',{cx:cx,cy:cy,r:18,style:'fill:var(--err)'}));
-        sv.appendChild(el('text',{x:cx,y:cy+5.5,'text-anchor':'middle',style:'fill:var(--card);font-weight:700;font-size:16px'},'✕'));
-      }else sv.appendChild(el('circle',{cx:cx,cy:cy,r:18,style:'fill:none;stroke:var(--mut);stroke-width:1.4;stroke-dasharray:3 3'}));
-    });
-    sv.appendChild(el('text',{x:cx,y:H-9,'text-anchor':'middle',style:k===today?'fill:var(--ink);font-weight:600':''},k===today?'hoy':pad(dd.getUTCDate())+'/'+pad(dd.getUTCMonth()+1)));
+  for(const M of list){
+    const by=medDays(M.k),ks=Object.keys(by).map(Number),first=ks.length?Math.min(...ks):null,last=ks.length?Math.max(...ks):null;
+    for(let q=0;q<M.t;q++){
+      const v=ks.map(k=>by[k][q]).filter(z=>z!=null);
+      rows.push({M,q,by,first,last,avg:v.length?v.reduce((a,b)=>a+b,0)/v.length:null});
+    }
   }
-  const ky=[];for(let k=start;k<=today;k++)ky.push(k);
-  scrollFinish(sv,Wc,H,L,ky);
-  {const sr=sv.parentElement;sr._pd=CW;sr._vis=Math.round((360-L)/CW);updRange(sr)}
+  return rows;
+}
+const offTxt=v=>hhmmTxt((Math.round(v)+MED_CUT)%1440);
+const ordTxt=r=>r.M.t>1?(r.q+1)+'.ª dosis':'1 al día';
+let medBusy=false;
+async function medAdd(M){
+  if(medBusy)return;
+  medBusy=true;renderMedToday(medNowK());
+  try{
+    const {d,h}=nowParts(),id=await backend.addMed({med:M.k,d,h});
+    toast('✓ '+M.n+' · '+h,()=>backend.delMed(id));
+  }catch(e){showMsg('No se pudo guardar. Inténtalo de nuevo.',false)}
+  medBusy=false;renderMedToday(medNowK());
+}
+function renderMedToday(today){
+  const c=$('medtoday');if(!c)return;
+  const mk=(t,cl,tx)=>{const e=document.createElement(t);if(cl)e.className=cl;if(tx!=null)e.textContent=tx;return e};
+  // Las que no se ofrecen al registrar no cuentan como pendientes
+  const list=MEDS.filter(m=>m.reg);
+  c.textContent='';c.append(mk('h2','ch','Hoy'));
+  if(!list.length){const p=mk('p','sub',MEDS.length?'Ninguna medicación está activa en Registro. Puedes activarla en Ajustes.':'No hay medicación configurada. Puedes añadirla en Ajustes.');p.style.margin='0';c.append(p);return}
+  c.append(mk('p','sub','Dosis dadas desde las 02:00'));
+  const rows=medRows(list),pend=rows.filter(r=>(r.by[today]||[])[r.q]==null).sort((a,b)=>(a.avg==null?1e4:a.avg)-(b.avg==null?1e4:b.avg));
+  const nom=r=>r.M.t>1?'la '+(r.q+1)+'.ª dosis de '+r.M.n:r.M.n,hero=mk('div','hero');
+  let tx='Todas las dosis de hoy están dadas';
+  if(pend.length===1)tx='Falta '+nom(pend[0])+(pend[0].avg!=null?', normalmente a las '+offTxt(pend[0].avg):'');
+  else if(pend.length)tx='La siguiente es '+nom(pend[0])+(pend[0].avg!=null?', normalmente a las '+offTxt(pend[0].avg):'');
+  hero.append(mk('b','',(rows.length-pend.length)+' de '+rows.length),mk('span','',tx));c.append(hero);
+  const g=mk('div','mdk n'+rows.length);
+  for(const r of rows){const k=mk('div','kpi'),v=(r.by[today]||[])[r.q];k.append(mk('b','',v!=null?offTxt(v):'–'),mk('span','',r.M.n+(r.M.t>1?', '+(r.q+1)+'.ª':'')));g.append(k)}
+  c.append(g);
+  const ext=list.map(M=>[M,(medDays(M.k)[today]||[]).length-M.t]).filter(x=>x[1]>0);
+  if(ext.length)c.append(mk('div','mdwarn','Hoy hay dosis de más: '+ext.map(x=>x[0].n+' (+'+x[1]+')').join(', ')+'. Puedes revisarlo en Historial.'));
+  const pm=[...new Set(pend.map(r=>r.M))];
+  if(pm.length){
+    const w=mk('div','mdadd');if(pm.length>2)w.style.flexDirection='column';
+    for(const M of pm){const b=mk('button','add','Apuntar '+M.n);b.type='button';b.disabled=medBusy;b.onclick=()=>medAdd(M);w.append(b)}
+    c.append(w);
+  }
+}
+function renderMedChart(today){
+  const card=$('medgridcard'),sv=$('medgridsvg');if(!card||!sv)return;
+  const rows=medRows(MEDS).filter(r=>r.first!=null);
+  card.hidden=!rows.length;if(!rows.length)return;
+  sv.textContent='';
+  const start=Math.max(Math.min(...rows.map(r=>r.first),today-6),today-119),nd=today-start+1;
+  const CW=360/7,RH=92,H=rows.length*RH+12,Wc=nd*CW,X=k=>(k-start+.5)*CW;
+  const txt=(x,y,t,st)=>el('text',{x,y,'text-anchor':'middle',style:'font-size:11.5px;'+st},t);
+  rows.forEach((r,ri)=>{
+    const y0=ri*RH+62,Y=v=>y0-Math.max(-14,Math.min(18,(v-r.avg)/60*8)),to=r.M.reg?today:r.last;
+    if(r.avg!=null)sv.appendChild(el('line',{x1:0,x2:Wc,y1:y0,y2:y0,style:'stroke:var(--mut);stroke-width:1;stroke-dasharray:4 4;opacity:.6'}));
+    const at=k=>(r.by[k]||[])[r.q],dots=[];let path='';
+    for(let k=Math.max(start,r.first);k<=to;k++){
+      const v=at(k),x=X(k);
+      if(v!=null){
+        path+=(at(k-1)!=null&&k>start?'L':'M')+x+' '+Y(v);
+        dots.push(el('circle',{cx:x,cy:Y(v),r:4,style:'fill:var(--acc)'}),txt(x,Y(v)-10,offTxt(v),'font-weight:600;fill:var(--ink)'));
+        const ex=r.by[k].length-r.M.t;
+        if(r.q===r.M.t-1&&ex>0)dots.push(txt(x,Y(v)+16,'+'+ex+' de más','font-size:10px;font-weight:700;fill:var(--warnfg)'));
+      }else{
+        const hoy=k===today;
+        dots.push(el('circle',{cx:x,cy:y0,r:5,style:'fill:var(--card);stroke-width:2;stroke:'+(hoy?'var(--acc)':'var(--err)')}));
+        if(!hoy)dots.push(txt(x,y0-10,'Falta','font-weight:700;fill:var(--err)'));
+      }
+    }
+    if(path)sv.appendChild(el('path',{d:path,style:'fill:none;stroke:var(--acc);stroke-width:2'}));
+    dots.forEach(d=>sv.appendChild(d));
+  });
+  const ky=[];
+  for(let k=start;k<=today;k++){const dd=new Date(k*864e5);ky.push(k);sv.appendChild(txt(X(k),H-6,k===today?'hoy':pad(dd.getUTCDate())+'/'+pad(dd.getUTCMonth()+1),'font-size:11px;'+(k===today?'fill:var(--ink);font-weight:600':'')))}
+  scrollFinish(sv,Wc,H,0,ky);
+  const sr=sv.parentElement,w=sr.parentElement;sr._pd=CW;sr._vis=7;updRange(sr);
+  // Los nombres quedan fijos al deslizar
+  w.querySelectorAll('.mdlab').forEach(e=>e.remove());
+  rows.forEach((r,ri)=>{
+    const l=document.createElement('div'),s=document.createElement('small');l.className='mdlab';l.style.top=((ri*RH+4)/H*100)+'%';
+    s.textContent=ordTxt(r)+(r.avg!=null?' · habitual '+offTxt(r.avg):'');l.append(r.M.n,s);w.appendChild(l);
+  });
 }
 function renderMeds(){
-  const nw=new Date(),cal=dnum(nowParts().d),today=medNowK(),nowAbs=cal*1440+nw.getHours()*60+nw.getMinutes();
-  try{renderMedGrid(today)}catch(e){}
-  for(const M of MEDS){
-    const rec=meds.filter(r=>r.med===M.k),box=$(M.box),sv=$(M.svg);
-    box.textContent='';sv.textContent='';
-    const by={};for(const r of rec){const k=medK(r);(by[k]=by[k]||[]).push(medOff(r.h))}
-    for(const k in by)by[k].sort((a,b)=>a-b);
-    const nToday=(by[today]||[]).length,b1=document.createElement('b'),s1=document.createElement('span'),m1=document.createElement('small');
-    b1.textContent='Hoy: '+nToday+'/'+M.t+(nToday>=M.t?' ✓ completa':' · faltan '+(M.t-nToday));
-    if(rec.length){
-      const lr=rec.reduce((a,b)=>(a.d+a.h)>(b.d+b.h)?a:b),lt=dnum(lr.d)*1440+mins(lr.h);
-      s1.textContent='Última dosis: '+(dnum(lr.d)===cal?'hoy':lr.d.split('-').reverse().slice(0,2).join('/'))+' a las '+lr.h+' (hace '+durTxt(nowAbs-lt)+')';
-    }else s1.textContent='Sin dosis registradas todavía';
-    const first=rec.length?Math.min(...rec.map(medK)):today,from=Math.max(first,today-7),nd0=today-from,parts=[];
-    let got=0;for(let k=from;k<today;k++)got+=Math.min((by[k]||[]).length,M.t);
-    if(nd0>0)parts.push('Cumplimiento de los últimos '+nd0+' días: '+got+'/'+(M.t*nd0)+' dosis ('+Math.round(100*got/(M.t*nd0))+' %)');
-    const avgs=[];
-    for(let s=0;s<M.t;s++){const v=Object.values(by).map(a=>a[s]).filter(z=>z!=null);if(v.length)avgs.push((M.t>1?(s+1)+'.ª ':'')+hhmmTxt((v.reduce((a,b)=>a+b,0)/v.length+MED_CUT)%1440))}
-    if(avgs.length)parts.push('hora habitual: '+avgs.join(' · '));
-    m1.textContent=parts.join(' · ');
-    box.append(b1,s1,m1);
-    continue;
-    const W=360,H=230,L=36,R=12,T=14,B=44,start=Math.max(first,today-13),nd=today-start+1,bw=(W-L-R)/nd,Y=h=>H-B-(H-B-T)*h/24;
-    for(let h=0;h<=24;h+=3){
-      sv.appendChild(el('line',{x1:L,x2:W-R,y1:Y(h),y2:Y(h),style:'stroke:var(--line);stroke-width:1'}));
-      sv.appendChild(el('text',{x:L-6,y:Y(h)+3,'text-anchor':'end'},pad(h)));
-    }
-    for(let s=0;s<M.t;s++){
-      const v=Object.values(by).map(a=>a[s]).filter(z=>z!=null);
-      if(v.length>1){const a=v.reduce((p,q)=>p+q,0)/v.length/60;sv.appendChild(el('line',{x1:L,x2:W-R,y1:Y(a),y2:Y(a),style:'stroke:'+(s?'var(--ink)':'var(--acc)')+';stroke-width:1;stroke-dasharray:4 4;opacity:.5'}))}
-    }
-    for(let i=0;i<nd;i++){
-      const k=start+i,cx=L+i*bw+bw/2,arr=by[k]||[];
-      arr.forEach((mn,s)=>{
-        sv.appendChild(el('circle',{cx:cx,cy:Y(mn/60),r:4.5,style:'fill:'+(s<M.t?(s?'var(--ink)':'var(--acc)'):'var(--err)')}));
-        if(nd<=7)sv.appendChild(el('text',{x:cx,y:Y(mn/60)-8,'text-anchor':'middle',style:'fill:var(--ink)'},hhmmTxt(mn)));
-      });
-      const dd=new Date(k*864e5),late=k<today&&arr.length<M.t,extra=arr.length>M.t;
-      sv.appendChild(el('text',{x:cx,y:H-24,'text-anchor':'middle'},(k===today?'hoy':pad(dd.getUTCDate())+'/'+pad(dd.getUTCMonth()+1))));
-      sv.appendChild(el('text',{x:cx,y:H-10,'text-anchor':'middle',style:'font-weight:600;fill:'+(late?'var(--err)':extra?'var(--warn)':'var(--ink)')},arr.length+'/'+M.t));
-    }
-  }
+  const today=medNowK();
+  renderMedToday(today);
+  try{renderMedChart(today)}catch(e){}
 }
 
 // Almacenamiento local (respaldo si no hay base de datos)
@@ -1785,7 +1797,7 @@ function localBackend(){
 }
 
 const SB_URL='https://sprugeomabcgzipewmun.supabase.co',SB_KEY='sb_publishable_h3ydo1wcBZm3TQs2mPDkrQ_Ela-Rv6e',LSM2='tomas-leche-meds-v1';
-const APP_V='v76';let sb=null,rt=null,rtT=null,lastSync=null;
+const APP_V='v77';let sb=null,rt=null,rtT=null,lastSync=null;
 let AJ={activo:false,minutos:10,avisar_pasada:false,resumen:true,resumen_hora:'09:30',meds_cfg:null,next_at:null,next_label:null,last_ml:null,bote:null},AJok=false,NEXT=null,lastPushed='';
 function syncNote(){const t=lastSync?lastSync.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit',second:'2-digit'}):'—';setNote('Sincronizado a las '+t+' · '+items.length+' tomas, '+meds.length+' dosis · '+APP_V,true)}
 function saveCache(){try{localStorage.setItem(LS,JSON.stringify(items));localStorage.setItem(LSM2,JSON.stringify(meds))}catch(e){}}
