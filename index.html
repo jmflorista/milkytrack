@@ -546,7 +546,7 @@ body[data-view="config"][data-sub="leche"] .card[data-sub="leche"]{display:block
 
   <div class="card" id="medgridcard" hidden>
     <h2 class="ch">Cumplimiento diario</h2>
-    <p class="sub">Cada columna es un día (de 01:00 a 00:59) y cada círculo una dosis, con su hora.</p>
+    <p class="sub">Cada columna es un día (de 02:00 a 01:59) y cada círculo una dosis, con su hora.</p>
     <svg id="medgridsvg" viewBox="0 0 360 200" role="img" aria-label="Cumplimiento diario de la medicación"></svg>
     <div class="note" style="text-align:left;margin:8px 0 0">Círculo de color = dosis dada con su hora · ✕ rojo = falta · +1 amarillo = dosis de más · línea discontinua = pendiente de hoy.</div>
   </div>
@@ -875,8 +875,8 @@ function eff(it){
   const t=new Date(dnum(it.d)*864e5+864e5);
   return t.getUTCFullYear()+'-'+pad(t.getUTCMonth()+1)+'-'+pad(t.getUTCDate());
 }
-// Día de medicación: de 01:00 a 00:59 del día siguiente (una dosis antes de la 01:00 cuenta para el día anterior)
-const MED_CUT=60,medK=r=>dnum(r.d)-(mins(r.h)<MED_CUT?1:0),medNowK=()=>medK(nowParts()),medOff=h=>(mins(h)-MED_CUT+1440)%1440;
+// Día de medicación: de 02:00 a 01:59 del día siguiente (una dosis antes de las 02:00 cuenta para el día anterior)
+const MED_CUT=120,medK=r=>dnum(r.d)-(mins(r.h)<MED_CUT?1:0),medNowK=()=>medK(nowParts()),medOff=h=>(mins(h)-MED_CUT+1440)%1440;
 // Franja de 3 h de una toma
 function fr(it){return Math.floor(((mins(it.h)-1380+1440)%1440)/180)}
 // Convierte las tomas en biberones: una toma pequeña (40 ml o menos) pegada a otra (en las 2 h siguientes) es un complemento y se suma al biberón anterior
@@ -1743,7 +1743,7 @@ function localBackend(){
 }
 
 const SB_URL='https://sprugeomabcgzipewmun.supabase.co',SB_KEY='sb_publishable_h3ydo1wcBZm3TQs2mPDkrQ_Ela-Rv6e',LSM2='tomas-leche-meds-v1';
-const APP_V='v73';let sb=null,rt=null,rtT=null,lastSync=null;
+const APP_V='v74';let sb=null,rt=null,rtT=null,lastSync=null;
 let AJ={activo:false,minutos:10,avisar_pasada:false,resumen:true,resumen_hora:'09:30',meds_cfg:null,next_at:null,next_label:null,last_ml:null,bote:null},AJok=false,NEXT=null,lastPushed='';
 function syncNote(){const t=lastSync?lastSync.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit',second:'2-digit'}):'—';setNote('Sincronizado a las '+t+' · '+items.length+' tomas, '+meds.length+' dosis · '+APP_V,true)}
 function saveCache(){try{localStorage.setItem(LS,JSON.stringify(items));localStorage.setItem(LSM2,JSON.stringify(meds))}catch(e){}}
@@ -2107,7 +2107,7 @@ function repCalc(a,b){
   const frMl=Array(8).fill(0);for(const d of fd)for(const it of d.arr)frMl[fr(it)]+=it.q;
   const nU=use.length,totAll=days.reduce((s,d)=>s+d.ml,0),nbAll=days.reduce((s,d)=>s+d.n,0);
   const allGaps=days.reduce((s,d)=>s.concat(d.gp),[]);
-  // Medicación por día de medicación (de 01:00 a 00:59)
+  // Medicación por día de medicación (de 02:00 a 01:59)
   const mr=meds.filter(m=>medK(m)>=a&&medK(m)<=b).sort((x,y)=>(x.d+x.h).localeCompare(y.d+y.h));
   const mfirst=meds.length?Math.min(...meds.map(medK)):null,today=medNowK(),mdays=[];
   for(let k=a;k<=b;k++){
@@ -2210,7 +2210,7 @@ function repBuild(r){
       font(9,'bold');need(52);T(m.n+' · dosis por día',M,y+4);y+=5;
       bars(r.mdays.map(d=>(d.by[m.k]||[]).length),r.mdays.map(d=>dm2(d.k)),30,r.mdays.map(d=>{const q=(d.by[m.k]||[]).length;return !d.count||q>=m.t?C.acct:[214,140,80]}),ev,r.mdays.length>24?ev:0,m.t);
     }
-    note('Naranja: faltan dosis ese día. La línea discontinua marca las dosis diarias previstas. Cada día de medicación va de las 01:00 a las 00:59. El cumplimiento cuenta los días desde el primer registro de medicación hasta ayer.',7.5);
+    note('Naranja: faltan dosis ese día. La línea discontinua marca las dosis diarias previstas. Cada día de medicación va de las 02:00 a las 01:59. El cumplimiento cuenta los días desde el primer registro de medicación hasta ayer.',7.5);
   }else note('Sin medicación configurada.',8.5);
   note('Informe generado a partir de los datos registrados en Milky Track. No sustituye la valoración del pediatra.',7.5);
   // Pie de página

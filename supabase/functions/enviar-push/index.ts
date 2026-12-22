@@ -82,8 +82,8 @@ const fecha = (n: number) => new Date(n * 864e5).toISOString().slice(0, 10);
 const hm = (m: number) => Math.floor(Math.round(m) / 60) + ":" + pad(Math.round(m) % 60);
 // Regla del día: desde las 23:00 una toma cuenta para el día siguiente
 const eff = (it: { d: string; h: string }) => mins(it.h) < 1380 ? it.d : fecha(dnum(it.d) + 1);
-// Día de medicación: de 01:00 a 00:59 (una dosis antes de la 01:00 cuenta para el día anterior)
-const medDia = (x: { d: string; h: string }) => mins(x.h) < 60 ? fecha(dnum(x.d) - 1) : x.d;
+// Día de medicación: de 02:00 a 01:59 (una dosis antes de las 02:00 cuenta para el día anterior)
+const medDia = (x: { d: string; h: string }) => mins(x.h) < 120 ? fecha(dnum(x.d) - 1) : x.d;
 type Toma = { d: string; h: string; q: number; id?: string };
 type Biberon = { q: number; t: number; comp?: boolean; d: string; h: string };
 
