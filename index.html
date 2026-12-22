@@ -631,7 +631,7 @@ body[data-view="config"][data-sub="leche"] .card[data-sub="leche"]{display:block
 <div class="card" data-view="config" data-sub="leche" id="botecfg">
   <h2 class="ch">Tu leche</h2>
   <div class="bgrid">
-    <label for="bml">Polvo en el bote (g)<small id="bmlh">Lo pone en la etiqueta, por ejemplo 800 g.</small></label><input id="bml" type="number" inputmode="numeric" min="50" step="50">
+    <label for="bml">Polvo en el bote actual (g)<small id="bmlh">Lo pone en la etiqueta, por ejemplo 800 g.</small></label><input id="bml" type="number" inputmode="numeric" min="50" step="50">
     <label for="ba">Avisar cuando queden (días)</label><input id="ba" type="number" inputmode="numeric" min="0" step="1">
     <label>Botes cerrados en casa</label><div class="bstep"><button type="button" id="brm" aria-label="Uno menos">−</button><b id="brv">0</b><button type="button" id="brp" aria-label="Uno más">+</button></div>
     <label for="bo">Bote actual empezado el</label><span></span>
@@ -1743,7 +1743,7 @@ function localBackend(){
 }
 
 const SB_URL='https://sprugeomabcgzipewmun.supabase.co',SB_KEY='sb_publishable_h3ydo1wcBZm3TQs2mPDkrQ_Ela-Rv6e',LSM2='tomas-leche-meds-v1';
-const APP_V='v74';let sb=null,rt=null,rtT=null,lastSync=null;
+const APP_V='v75';let sb=null,rt=null,rtT=null,lastSync=null;
 let AJ={activo:false,minutos:10,avisar_pasada:false,resumen:true,resumen_hora:'09:30',meds_cfg:null,next_at:null,next_label:null,last_ml:null,bote:null},AJok=false,NEXT=null,lastPushed='';
 function syncNote(){const t=lastSync?lastSync.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit',second:'2-digit'}):'—';setNote('Sincronizado a las '+t+' · '+items.length+' tomas, '+meds.length+' dosis · '+APP_V,true)}
 function saveCache(){try{localStorage.setItem(LS,JSON.stringify(items));localStorage.setItem(LSM2,JSON.stringify(meds))}catch(e){}}
@@ -1859,15 +1859,19 @@ function boteCfg(){
 const fmtN=(n,d)=>Number(n).toLocaleString('es-ES',{maximumFractionDigits:d||0});
 // Solo hay bote actual si está apuntado en «Compras y botes» como «Bote abierto»
 function boteVivo(c){return !!c.abierto&&(Array.isArray(c.log)?c.log:[]).some(e=>e.k==='abierto'&&e.t===c.abierto)}
+// Gramos de un bote apuntado: los que tenía al abrirlo (los «Bote abierto» de antes de la v75 no los guardaban: eran de 800 g)
+const G_ANTES=800;
 function boteCalc(){
-  const c=boteCfg(),L=(Array.isArray(c.log)?c.log:[]).filter(e=>e.k==='abierto').map(e=>e.t).sort();
+  const c=boteCfg(),E=(Array.isArray(c.log)?c.log:[]).filter(e=>e.k==='abierto').slice().sort((x,y)=>String(x.t).localeCompare(String(y.t)));
   const mlFrom=(a,b)=>{let m=0;for(const it of items){const t=it.d+'T'+it.h;if(t>=a&&(!b||t<b))m+=Number(it.q)}return m};
-  // Lo que han dado de verdad los botes terminados (entre dos «Bote abierto» seguidos), últimos 3
-  // Solo cuenta un bote como terminado si dio al menos el 60 % de lo esperado (evita aperturas por error)
-  const gb0=Number(c.g_bote)||0,done=[];for(let i=1;i<L.length;i++){const m=mlFrom(L[i-1],L[i]);if(m>=gb0*(30/4.5)*0.6)done.push(m)}
-  const learned=done.length?done.slice(-3).reduce((x,y)=>x+y,0)/Math.min(3,done.length):null;
-  // ml de biberón por gramo de polvo: 30 ml por cacito de 4,5 g mientras no haya botes terminados; después, lo que dieron de verdad
-  const gb=Number(c.g_bote)||0,mlg=learned&&gb>0?learned/gb:30/4.5,cap=gb*mlg;
+  const gOf=e=>Number(e&&e.g)>0?Number(e.g):G_ANTES;
+  // Botes terminados (entre dos «Bote abierto» seguidos): ml que dio cada uno frente a sus propios gramos.
+  // Solo cuenta si dio al menos el 60 % de lo esperado para su tamaño (evita aperturas por error). Últimos 3.
+  const done=[];for(let i=1;i<E.length;i++){const m=mlFrom(E[i-1].t,E[i].t),g=gOf(E[i-1]);if(m>=g*(30/4.5)*0.6)done.push({m,g})}
+  const last=done.slice(-3),sg=last.reduce((x,d)=>x+d.g,0);
+  const learned=last.length&&sg>0?last.reduce((x,d)=>x+d.m,0)/sg:null;
+  // ml de biberón por gramo: 30 ml por cacito de 4,5 g hasta que haya botes terminados; después, lo que dieron de verdad (sirve para cualquier tamaño)
+  const cur=E.find(e=>e.t===c.abierto),gb=cur&&Number(cur.g)>0?Number(cur.g):(Number(c.g_bote)||0),mlg=learned||30/4.5,cap=gb*mlg;
   if(!boteVivo(c)||!(cap>0))return{c,ok:false,learned};
   const ab16=c.abierto.slice(0,16),used=mlFrom(ab16),nUsed=items.filter(it=>(it.d+'T'+it.h)>=ab16).length,rem=Math.max(0,cap-used);
   // Ritmo: media de ml de los últimos 7 días completos (sin hoy ni el primer día apuntado)
@@ -1877,7 +1881,7 @@ function boteCalc(){
   const mlDay=use.length?use.reduce((s,k)=>s+tot[k],0)/use.length:null;
   const days=mlDay>0?rem/mlDay:null,end=days==null?null:new Date(Date.now()+days*864e5);
   const resDays=mlDay>0?c.reserva*cap/mlDay:null;
-  return{c,ok:true,cap,mlg,used,nUsed,learned,nDone:done.length,rem,pct:Math.min(100,rem/cap*100),mlDay,days,end,resDays,nDays:use.length,low:days!=null&&days<=Number(c.aviso_dias||0)};
+  return{c,ok:true,gb,cap,mlg,nDone:done.length,used,nUsed,learned,nDone:done.length,rem,pct:Math.min(100,rem/cap*100),mlDay,days,end,resDays,nDays:use.length,low:days!=null&&days<=Number(c.aviso_dias||0)};
 }
 function boteHTML(r,det){
   if(!r.ok)return '<p class="sub" style="margin:0">No hay ningún bote abierto. Pulsa «Abrir bote nuevo» en Leche y botes cuando empieces uno.</p>';
@@ -1889,7 +1893,7 @@ function boteHTML(r,det){
   h+='<div class="bbar"><i style="width:'+r.pct.toFixed(1)+'%"></i></div>';
   h+='<div class="mut" style="font-size:.8rem">'+(r.mlDay?fmtN(Math.round(r.mlDay))+' ml/día ≈ '+fmtN(r.mlDay/r.mlg)+' g de polvo (media de '+r.nDays+(r.nDays===1?' día':' días')+')':'Sin ritmo todavía')+' · abierto el '+ab.toLocaleDateString('es-ES',{day:'2-digit',month:'2-digit'})+'</div>';
   h+='<div class="mut" style="font-size:.8rem;margin-top:3px">En casa: '+r.c.reserva+(r.c.reserva===1?' bote cerrado':' botes cerrados')+(r.resDays?' (≈ '+fmtN(Math.floor(r.resDays))+' días más)':'')+'</div>';
-  if(det){const ab=new Date(r.c.abierto),g=x=>fmtN(x/r.mlg);h+='<div class="bwarn" style="background:var(--infobg);color:var(--infofg)"><b>Cómo sale el cálculo</b><br>Desde el '+ab.toLocaleDateString('es-ES',{day:'2-digit',month:'2-digit'})+' a las '+r.c.abierto.slice(11,16)+': '+r.nUsed+(r.nUsed===1?' toma':' tomas')+', '+fmtN(r.used)+' ml.<br>'+(r.learned?'Tus botes terminados dieron ≈ '+fmtN(Math.round(r.learned))+' ml cada uno ('+fmtN(r.mlg,1)+' ml por gramo).':'Con 4,5 g de polvo por cada 30 ml.')+'<br>Gastado ≈ '+g(r.used)+' g de '+fmtN(r.c.g_bote)+' g → quedan ≈ '+g(r.rem)+' g ('+fmtN(r.pct)+' %).</div>'}
+  if(det){const ab=new Date(r.c.abierto),g=x=>fmtN(x/r.mlg);h+='<div class="bwarn" style="background:var(--infobg);color:var(--infofg)"><b>Cómo sale el cálculo</b><br>Desde el '+ab.toLocaleDateString('es-ES',{day:'2-digit',month:'2-digit'})+' a las '+r.c.abierto.slice(11,16)+': '+r.nUsed+(r.nUsed===1?' toma':' tomas')+', '+fmtN(r.used)+' ml.<br>'+(r.learned?'Según '+(r.nDone===1?'tu bote terminado':'tus botes terminados')+': '+fmtN(r.mlg,1)+' ml de biberón por gramo de polvo.':'Con 4,5 g de polvo por cada 30 ml.')+'<br>Gastado ≈ '+g(r.used)+' g de '+fmtN(r.gb)+' g → quedan ≈ '+g(r.rem)+' g ('+fmtN(r.pct)+' %).</div>'}
   if(r.low)h+='<div class="bwarn">'+(r.c.reserva>0?'Queda poco en este bote. Ten a mano el siguiente.':'Queda poco y no hay botes de reserva: toca comprar leche.')+'</div>';
   return h;
 }
@@ -1898,13 +1902,15 @@ function renderBote(){
   {const e=$('botebody');if(e)e.innerHTML=h}{const e=$('botebody2');if(e)e.innerHTML=boteHTML(r,true)}
   for(const id of ['botesum','botecur']){const e=$(id);if(e)e.classList.toggle('low',!!r.low)}
   const t=document.querySelector('#tabs a[data-t="config"]');if(t)t.classList.toggle('bdot',!!r.low);
+  // Un «Bote abierto» de antes de la v75 sin gramos: se le ponen los del ajuste actual, una vez
+  try{const c=boteCfg();if(boteVivo(c)){const l=c.log.map(e=>Object.assign({},e)),cur=l.find(e=>e.k==='abierto'&&e.t===c.abierto);if(cur&&!(Number(cur.g)>0)&&Number(c.g_bote)>0){cur.g=Number(c.g_bote);saveBote({log:l});return}}}catch(e){}
   try{botePushSync()}catch(e){}
   const ch=$('bchip');if(ch){ch.hidden=false;ch.classList.toggle('none',!r.ok);ch.classList.toggle('low',!!(r.ok&&r.low));if(!r.ok){$('bchipv').textContent='Sin bote abierto';ch.setAttribute('aria-label','Bote de leche: no hay ninguno abierto')}else{const d=r.days==null?'':' · '+(r.days<1?'menos de 1 día':'≈ '+Math.floor(r.days)+(Math.floor(r.days)===1?' día':' días'));$('bchipi').style.width=r.pct.toFixed(1)+'%';$('bchipv').textContent=fmtN(r.pct)+' %'+d;ch.setAttribute('aria-label','Bote de leche: queda el '+fmtN(r.pct)+' %'+d)}}
 }
 const pad16=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+'T'+pad(d.getHours())+':'+pad(d.getMinutes());
 function boteForm(){
   const c=boteCfg();
-  const rr=boteCalc();$('bml').value=c.g_bote;$('bmlh').textContent=rr.learned?'Con tus botes terminados: cada bote da ≈ '+fmtN(Math.round(rr.learned/100)*100)+' ml de biberón.':'Lo pone en la etiqueta, por ejemplo 800 g.';$('ba').value=c.aviso_dias;$('brv').textContent=c.reserva;
+  const rr=boteCalc();$('bml').value=rr.ok?rr.gb:c.g_bote;$('bmlh').textContent=(rr.learned?'Tus botes dan ≈ '+fmtN(rr.mlg,1)+' ml por gramo. ':'')+'Si cambias de tamaño, ponlo antes de pulsar «Abrir bote nuevo».';$('ba').value=c.aviso_dias;$('brv').textContent=c.reserva;
   const vv=boteVivo(c);$('bo').value=vv?c.abierto.slice(0,16):'';
   if(!$('lcd').value)$('lcd').value=nowParts().d;
   renderBote();renderBLog();
@@ -1920,12 +1926,13 @@ async function saveBote(patch){
   else{st.textContent='Guardado en tu cuenta ✓';st.className='cst'}
 }
 function bnum(id,min){const v=Number(String($(id).value).replace(',','.'));return isFinite(v)&&v>=min?v:null}
-[['bml','g_bote',50],['ba','aviso_dias',0]].forEach(([id,k,mn])=>{$(id).onchange=()=>{const v=bnum(id,mn);if(v==null){boteForm();return}saveBote({[k]:v})}});
-$('bo').onchange=()=>{const v=$('bo').value;if(!v){boteForm();return}const c=boteCfg(),vv=boteVivo(c),l=Array.isArray(c.log)?c.log.map(e=>Object.assign({},e)):[],cur=vv?l.find(e=>e.k==='abierto'&&e.t===c.abierto):null;if(cur){cur.t=v;saveBote({abierto:v,log:l}).then(boteForm)}else saveBote({abierto:v,log:bLog(c,{t:v,k:'abierto',n:0,prev:{abierto:null,g_ini:null}})}).then(boteForm)};
+[['ba','aviso_dias',0]].forEach(([id,k,mn])=>{$(id).onchange=()=>{const v=bnum(id,mn);if(v==null){boteForm();return}saveBote({[k]:v})}});
+$('bml').onchange=()=>{const v=bnum('bml',50);if(v==null){boteForm();return}const c=boteCfg(),l=Array.isArray(c.log)?c.log.map(e=>Object.assign({},e)):[],cur=boteVivo(c)?l.find(e=>e.k==='abierto'&&e.t===c.abierto):null;if(cur)cur.g=v;saveBote({g_bote:v,log:l}).then(boteForm)};
+$('bo').onchange=()=>{const v=$('bo').value;if(!v){boteForm();return}const c=boteCfg(),vv=boteVivo(c),l=Array.isArray(c.log)?c.log.map(e=>Object.assign({},e)):[],cur=vv?l.find(e=>e.k==='abierto'&&e.t===c.abierto):null;if(cur){cur.t=v;saveBote({abierto:v,log:l}).then(boteForm)}else saveBote({abierto:v,log:bLog(c,{t:v,k:'abierto',n:0,g:c.g_bote,prev:{abierto:null,g_ini:null}})}).then(boteForm)};
 function bLog(c,e){const l=Array.isArray(c.log)?c.log.slice():[];l.push(Object.assign({id:'b'+Date.now()+Math.random().toString(36).slice(2,6)},e));return l}
 $('brm').onclick=()=>{const c=boteCfg();if(c.reserva<1)return;saveBote({reserva:c.reserva-1,log:bLog(c,{t:pad16(new Date()),k:'ajuste',n:-1})}).then(boteForm)};
 $('brp').onclick=()=>{const c=boteCfg();saveBote({reserva:c.reserva+1,log:bLog(c,{t:pad16(new Date()),k:'ajuste',n:1})}).then(boteForm)};
-$('bnew').onclick=()=>{const c=boteCfg();if(boteVivo(c)&&!confirm('¿Empezar un bote nuevo ahora?'+(c.reserva>0?' Se restará uno de la reserva.':'')))return;const vv=boteVivo(c),n=vv&&c.reserva>0?-1:0,t=pad16(new Date());saveBote({abierto:t,reserva:c.reserva+n,log:bLog(c,{t,k:'abierto',n,prev:vv?{abierto:c.abierto,g_ini:c.g_ini}:{abierto:null,g_ini:null}})}).then(boteForm)};
+$('bnew').onclick=()=>{const c=boteCfg();if(boteVivo(c)&&!confirm('¿Empezar un bote nuevo ahora?'+(c.reserva>0?' Se restará uno de la reserva.':'')))return;const vv=boteVivo(c),n=vv&&c.reserva>0?-1:0,t=pad16(new Date());saveBote({abierto:t,reserva:c.reserva+n,log:bLog(c,{t,k:'abierto',n,g:c.g_bote,prev:vv?{abierto:c.abierto,g_ini:c.g_ini}:{abierto:null,g_ini:null}})}).then(boteForm)};
 $('lcadd').onclick=()=>{const c=boteCfg(),n=Math.round(bnum('lcn',1)||0),d=$('lcd').value||nowParts().d;if(n<1){$('lcst').textContent='Pon cuántos botes has comprado.';return}$('lcst').textContent='';saveBote({reserva:c.reserva+n,log:bLog(c,{t:d+'T12:00',k:'compra',n})}).then(()=>{$('lcn').value=1;boteForm()})};
 const BKIND={compra:'Compra',abierto:'Bote abierto',ajuste:'Corrección'};
 function renderBLog(){
@@ -1933,7 +1940,7 @@ function renderBLog(){
   $('lcempty').hidden=l.length>0;
   for(const e of l){
     const tr=document.createElement('tr'),[y,m,d]=String(e.t).slice(0,10).split('-');
-    const cells=[d+'/'+m+(e.k==='compra'?'':' '+String(e.t).slice(11,16)),BKIND[e.k]||e.k,e.n>0?'+'+e.n:e.n<0?String(e.n):'–'];
+    const cells=[d+'/'+m+(e.k==='compra'?'':' '+String(e.t).slice(11,16)),(BKIND[e.k]||e.k)+(e.k==='abierto'&&Number(e.g)>0?' · '+e.g+' g':''),e.n>0?'+'+e.n:e.n<0?String(e.n):'–'];
     cells.forEach((v,i)=>{const td=document.createElement('td');td.textContent=v;if(i===2)td.className='r';tr.appendChild(td)});
     const td=document.createElement('td'),b=document.createElement('button');b.type='button';b.textContent='🗑';b.setAttribute('aria-label','Eliminar');b.onclick=()=>bDel(e.id);td.appendChild(b);tr.appendChild(td);tb.appendChild(tr);
   }
