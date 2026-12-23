@@ -1770,7 +1770,7 @@ function localBackend(){
 }
 
 const SB_URL='https://sprugeomabcgzipewmun.supabase.co',SB_KEY='sb_publishable_h3ydo1wcBZm3TQs2mPDkrQ_Ela-Rv6e',LSM2='tomas-leche-meds-v1';
-const APP_V='v80';let sb=null,rt=null,rtT=null,lastSync=null;
+const APP_V='v81';let sb=null,rt=null,rtT=null,lastSync=null;
 let AJ={activo:false,minutos:10,avisar_pasada:false,resumen:true,resumen_hora:'09:30',meds_cfg:null,next_at:null,next_label:null,last_ml:null,bote:null},AJok=false,NEXT=null,lastPushed='';
 function syncNote(){const t=lastSync?lastSync.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit',second:'2-digit'}):'—';setNote('Sincronizado a las '+t+' · '+items.length+' tomas, '+meds.length+' dosis · '+APP_V,true)}
 function saveCache(){try{localStorage.setItem(LS,JSON.stringify(items));localStorage.setItem(LSM2,JSON.stringify(meds))}catch(e){}}
@@ -1911,7 +1911,8 @@ function boteCalc(at){
   const today=eff(nowParts()),ks=Object.keys(tot).sort(),first=ks[0];
   const use=ks.filter(k=>k!==today&&k!==first&&k<today).slice(-7);
   const mlDay=use.length?use.reduce((s,k)=>s+tot[k],0)/use.length:null;
-  const bl=bottles().list.filter(x=>!x.comp&&use.includes(eff(x))),bib=bl.length?bl.reduce((s,x)=>s+x.q,0)/bl.length:null;
+  // Tamaño de biberón: los ml de la última toma registrada (si es un complemento, la del último biberón de verdad)
+  const cs=bottles().comp,lt=[...items].filter(it=>!cs.has(it.id)).sort((a,b)=>(a.d+a.h).localeCompare(b.d+b.h)).pop(),bib=lt?Number(lt.q)||null:null;
   const lr=bRate(M),mlg=lr?lr.r:ML_G0;
   const o={c,M,mlDay,bib,mlg,learn:lr,aviso:Number(c.aviso_dias||0)};
   if(!base)return Object.assign(o,{ok:false});
@@ -1936,7 +1937,7 @@ function boteHTML(r,det){
       +'<span>'+(r.M.filter(e=>e.k==='ajuste').length>1?'Último ajuste':'Punto de partida')+' ('+dm(r.base.t)+')</span><b>'+fmtN(r.base.tot)+' g</b>'
       +'<span>+ Compras desde entonces</span><b>'+fmtN(r.gBuy)+' g</b>'
       +'<span>− Tomas desde entonces ('+fmtN(r.used)+' ml)</span><b>'+fmtN(r.gUsed)+' g</b>'
-      +'<span>Biberón medio · ritmo</span><b>'+(r.bib?fmtN(Math.round(r.bib))+' ml':'–')+' · '+(r.mlDay?fmtN(Math.round(r.mlDay))+' ml/día':'–')+'</b>'
+      +'<span>Última toma · ritmo</span><b>'+(r.bib?fmtN(Math.round(r.bib))+' ml':'–')+' · '+(r.mlDay?fmtN(Math.round(r.mlDay))+' ml/día':'–')+'</b>'
       +'<span>Rendimiento</span><b>'+fmtN(r.mlg,1)+' ml por gramo</b></div>'
       +'<p class="bnote">'+(r.learn?'Según tus ajustes del '+dm(r.learn.desde)+' al '+dm(r.learn.hasta)+': '+fmtN(r.learn.gast)+' g de polvo dieron '+fmtN(r.learn.ml)+' ml.':'Con la medida típica: 4,5 g de polvo por cada 30 ml. Se afina cuando entre dos ajustes se haya gastado casi un bote.')+'</p></details>';
   }else h+='<div class="mut" style="font-size:.8rem">'+(r.mlDay?fmtN(Math.round(r.mlDay))+' ml/día':'Sin ritmo todavía')+'</div>';
