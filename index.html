@@ -1958,8 +1958,18 @@ function renderBote(){
 }
 // v76 vació los datos de botes una vez (lo pidió Flo). No se repite: los datos guardados llevan v>=76.
 function boteMigrar(r){
-  const c=r.c;if(Number(c.v)>=76)return false;
-  saveBote({v:79,log:[],abierto:null,reserva:0,aviso_at:null,g_bote:800});
+  const c=r.c;
+  if(!(Number(c.v)>=76)){saveBote({v:79,log:[],abierto:null,reserva:0,aviso_at:null,g_bote:800});return true}
+  return boteSemilla(c);
+}
+// v80, una sola vez (lo pidió Flo): punto de partida el 22/12 a las 22:00 con el bote de 400 g de Nan recién empezado,
+// y la compra del 23/12 de otro bote igual. No pisa un ajuste hecho a mano ni duplica una compra ya apuntada ese día.
+function boteSemilla(c){
+  if(c.s80||new Date()>new Date('2027-01-15'))return false;
+  const L=Array.isArray(c.log)?c.log.slice():[],LECHE='Nan Pro Expert sin lactosa',id=k=>'b80'+k;
+  if(!L.some(e=>e.k==='ajuste'&&e.tot!=null))L.push({id:id('a'),t:'2026-12-22T22:00',k:'ajuste',tot:400,cerr:{},suelto:400});
+  if(!L.some(e=>e.k==='compra'&&String(e.t).slice(0,10)==='2026-12-23'))L.push({id:id('c'),t:'2026-12-23T12:00',k:'compra',n:1,g:400,leche:LECHE});
+  saveBote({s80:1,log:L});
   return true;
 }
 function boteSync(c){
