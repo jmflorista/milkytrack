@@ -1770,7 +1770,7 @@ function localBackend(){
 }
 
 const SB_URL='https://sprugeomabcgzipewmun.supabase.co',SB_KEY='sb_publishable_h3ydo1wcBZm3TQs2mPDkrQ_Ela-Rv6e',LSM2='tomas-leche-meds-v1';
-const APP_V='v79';let sb=null,rt=null,rtT=null,lastSync=null;
+const APP_V='v80';let sb=null,rt=null,rtT=null,lastSync=null;
 let AJ={activo:false,minutos:10,avisar_pasada:false,resumen:true,resumen_hora:'09:30',meds_cfg:null,next_at:null,next_label:null,last_ml:null,bote:null},AJok=false,NEXT=null,lastPushed='';
 function syncNote(){const t=lastSync?lastSync.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit',second:'2-digit'}):'—';setNote('Sincronizado a las '+t+' · '+items.length+' tomas, '+meds.length+' dosis · '+APP_V,true)}
 function saveCache(){try{localStorage.setItem(LS,JSON.stringify(items));localStorage.setItem(LSM2,JSON.stringify(meds))}catch(e){}}
@@ -1927,7 +1927,7 @@ const bFecha=(d,o)=>d.toLocaleDateString('es-ES',o||{weekday:'short',day:'2-digi
 const dm=t=>t.slice(8,10)+'/'+t.slice(5,7);
 const bBib=r=>r.nBib!=null?'≈ '+fmtN(Math.floor(r.nBib))+(Math.floor(r.nBib)===1?' biberón':' biberones'):'≈ '+fmtN(r.g)+' g';
 function boteHTML(r,det){
-  if(!r.ok)return '<p class="sub" style="margin:0">Para empezar, pulsa «Ajustar lo que queda» en Leche y botes y di cuántos botes cerrados hay y, a ojo, cuánto polvo suelto.</p>';
+  if(!r.ok){const nb=r.M.filter(e=>e.k==='compra').length;return '<div class="bbig" style="font-size:1.35rem">Falta el punto de partida</div><p class="sub" style="margin:6px 0 0">'+(nb?'Las compras ya están apuntadas, pero la app aún no sabe cuánto hay en la máquina y en el bote abierto. ':'')+'Pulsa «Poner punto de partida»'+(det?' aquí abajo':' en Leche y botes')+' y di cuántos botes cerrados hay y, a ojo, cuánto polvo suelto. Desde ahí salen los biberones que quedan.</p>'}
   const sub=(r.days==null?'faltan días con tomas para calcular el ritmo':bDias(r.days)+(r.end?' · hasta el '+bFecha(r.end):''));
   let h='<div class="btop"><div><div class="bbig">'+escB(bBib(r))+'</div><div class="mut" style="font-size:.85rem">'+escB(sub)+'</div></div><div class="bpc"><b>'+fmtN(r.g)+' g</b><div class="mut" style="font-size:.8rem">de polvo</div></div></div>';
   h+='<div class="bbar"><i style="width:'+r.pct.toFixed(1)+'%"></i></div>';
@@ -1948,17 +1948,28 @@ function renderBote(){
   {const e=$('botebody');if(e)e.innerHTML=boteHTML(r)}
   {const e=$('botebody2');if(e){const op=e.querySelector('details.bcalc');const was=op&&op.open;e.innerHTML=boteHTML(r,true);if(was){const d=e.querySelector('details.bcalc');if(d)d.open=true}}}
   for(const id of ['botesum','botecur']){const e=$(id);if(e)e.classList.toggle('low',!!r.low)}
+  {const b=$('badj');if(b){b.className=r.ok?'bbtn2':'add';b.textContent=r.ok?'Ajustar lo que queda':'Poner punto de partida'}}
   const t=document.querySelector('#tabs a[data-t="config"]');if(t)t.classList.toggle('bdot',!!r.low);
   if(boteMigrar(r))return;
   try{botePushSync()}catch(e){}
   const ch=$('bchip');if(ch){ch.hidden=false;ch.classList.toggle('none',!r.ok);ch.classList.toggle('low',!!(r.ok&&r.low));
-    if(!r.ok){$('bchipi').style.width='0';$('bchipv').textContent='Sin datos de leche';ch.setAttribute('aria-label','Leche en casa: sin datos')}
+    if(!r.ok){$('bchipi').style.width='0';$('bchipv').textContent='Falta el punto de partida';ch.setAttribute('aria-label','Leche en casa: falta el punto de partida')}
     else{const d=r.days==null?'':' · '+bDias(r.days).replace('≈ ','');$('bchipi').style.width=r.pct.toFixed(1)+'%';$('bchipv').textContent=bBib(r)+d;ch.setAttribute('aria-label','Leche en casa: '+bBib(r)+d)}}
 }
 // v76 vació los datos de botes una vez (lo pidió Flo). No se repite: los datos guardados llevan v>=76.
 function boteMigrar(r){
-  const c=r.c;if(Number(c.v)>=76)return false;
-  saveBote({v:79,log:[],abierto:null,reserva:0,aviso_at:null,g_bote:800});
+  const c=r.c;
+  if(!(Number(c.v)>=76)){saveBote({v:79,log:[],abierto:null,reserva:0,aviso_at:null,g_bote:800});return true}
+  return boteSemilla(c);
+}
+// v80, una sola vez (lo pidió Flo): punto de partida el 22/12 a las 22:00 con el bote de 400 g de Nan recién empezado,
+// y la compra del 23/12 de otro bote igual. No pisa un ajuste hecho a mano ni duplica una compra ya apuntada ese día.
+function boteSemilla(c){
+  if(c.s80||new Date()>new Date('2027-01-15'))return false;
+  const L=Array.isArray(c.log)?c.log.slice():[],LECHE='Nan Pro Expert sin lactosa',id=k=>'b80'+k;
+  if(!L.some(e=>e.k==='ajuste'&&e.tot!=null))L.push({id:id('a'),t:'2026-12-22T22:00',k:'ajuste',tot:400,cerr:{},suelto:400});
+  if(!L.some(e=>e.k==='compra'&&String(e.t).slice(0,10)==='2026-12-23'))L.push({id:id('c'),t:'2026-12-23T12:00',k:'compra',n:1,g:400,leche:LECHE});
+  saveBote({s80:1,log:L});
   return true;
 }
 function boteSync(c){
