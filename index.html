@@ -295,10 +295,6 @@ html{overscroll-behavior-y:contain}
 .mdk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
 .mdk.n2,.mdk.n4{grid-template-columns:repeat(2,minmax(0,1fr))}
 .mdk .kpi span{overflow-wrap:anywhere}
-.mdadd{display:flex;gap:8px;margin-top:14px}
-.mdadd .add{flex:1;min-width:0;padding:12px 6px;margin:0}
-.mdadd .add:not(:only-child){font-size:.95rem}
-.mdadd .add:disabled{opacity:.5}
 .mdwarn{margin-top:10px;padding:10px 12px;border-radius:14px;background:var(--warnbg);color:var(--warnfg);font-size:.85rem}
 .mdlab{position:absolute;left:0;z-index:1;padding-right:6px;background:var(--card);font-size:.8rem;font-weight:600;line-height:1.2;pointer-events:none;white-space:nowrap}
 .mdlab small{margin-left:6px;font-size:.72rem;font-weight:400;color:var(--mut)}
@@ -1697,16 +1693,6 @@ function medRows(list){
 }
 const offTxt=v=>hhmmTxt((Math.round(v)+MED_CUT)%1440);
 const ordTxt=r=>r.M.t>1?(r.q+1)+'.ª dosis':'1 al día';
-let medBusy=false;
-async function medAdd(M){
-  if(medBusy)return;
-  medBusy=true;renderMedToday(medNowK());
-  try{
-    const {d,h}=nowParts(),id=await backend.addMed({med:M.k,d,h});
-    toast('✓ '+M.n+' · '+h,()=>backend.delMed(id));
-  }catch(e){showMsg('No se pudo guardar. Inténtalo de nuevo.',false)}
-  medBusy=false;renderMedToday(medNowK());
-}
 function renderMedToday(today){
   const c=$('medtoday');if(!c)return;
   const mk=(t,cl,tx)=>{const e=document.createElement(t);if(cl)e.className=cl;if(tx!=null)e.textContent=tx;return e};
@@ -1726,12 +1712,6 @@ function renderMedToday(today){
   c.append(g);
   const ext=list.map(M=>[M,(medDays(M.k)[today]||[]).length-M.t]).filter(x=>x[1]>0);
   if(ext.length)c.append(mk('div','mdwarn','Hoy hay dosis de más: '+ext.map(x=>x[0].n+' (+'+x[1]+')').join(', ')+'. Puedes revisarlo en Historial.'));
-  const pm=[...new Set(pend.map(r=>r.M))];
-  if(pm.length){
-    const w=mk('div','mdadd');if(pm.length>2)w.style.flexDirection='column';
-    for(const M of pm){const b=mk('button','add','Apuntar '+M.n);b.type='button';b.disabled=medBusy;b.onclick=()=>medAdd(M);w.append(b)}
-    c.append(w);
-  }
 }
 function renderMedChart(today){
   const card=$('medgridcard'),sv=$('medgridsvg');if(!card||!sv)return;
@@ -1797,7 +1777,7 @@ function localBackend(){
 }
 
 const SB_URL='https://sprugeomabcgzipewmun.supabase.co',SB_KEY='sb_publishable_h3ydo1wcBZm3TQs2mPDkrQ_Ela-Rv6e',LSM2='tomas-leche-meds-v1';
-const APP_V='v77';let sb=null,rt=null,rtT=null,lastSync=null;
+const APP_V='v78';let sb=null,rt=null,rtT=null,lastSync=null;
 let AJ={activo:false,minutos:10,avisar_pasada:false,resumen:true,resumen_hora:'09:30',meds_cfg:null,next_at:null,next_label:null,last_ml:null,bote:null},AJok=false,NEXT=null,lastPushed='';
 function syncNote(){const t=lastSync?lastSync.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit',second:'2-digit'}):'—';setNote('Sincronizado a las '+t+' · '+items.length+' tomas, '+meds.length+' dosis · '+APP_V,true)}
 function saveCache(){try{localStorage.setItem(LS,JSON.stringify(items));localStorage.setItem(LSM2,JSON.stringify(meds))}catch(e){}}
