@@ -352,8 +352,8 @@ body[data-view="config"][data-sub="leche"] .card[data-sub="leche"]{display:block
 .top{flex-wrap:wrap}
 .bstrip{flex-basis:100%;display:flex;align-items:center;gap:12px;margin-top:10px;padding:9px 14px;background:var(--card);border:1px solid var(--line);border-radius:12px;text-decoration:none;color:var(--ink)}.bstrip[hidden]{display:none}
 .bstrip .bl{font-size:.68rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
-.bstrip .bt{flex:1;height:6px;border-radius:4px;background:var(--offbg);overflow:hidden}.bstrip .bt i{display:block;height:100%;width:0;background:var(--acc);border-radius:4px;transition:width .3s}
-.bstrip .bv{font-size:.8rem;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.bstrip .bt{display:none;flex:1;height:6px;border-radius:4px;background:var(--offbg);overflow:hidden}.bstrip .bt i{display:block;height:100%;width:0;background:var(--acc);border-radius:4px;transition:width .3s}
+.bstrip .bv{margin-left:auto;color:var(--ink);font-size:.88rem;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
 .bstrip.low{border-color:var(--warn)}.bstrip.low .bt i{background:var(--warn)}.bstrip.low .bv{color:var(--warnfg)}
 .bstrip.none .bt{display:none}.bstrip.none .bv{color:var(--mut);font-weight:500;margin-left:auto}
 .bchipx{display:inline-flex;align-items:center;gap:4px;margin-left:auto;margin-right:8px;padding:4px 10px;border-radius:999px;background:var(--okbg);color:var(--okfg);font-size:.8rem;font-weight:700;text-decoration:none;white-space:nowrap}.bchip[hidden]{display:none}.bchip.low{background:var(--warnbg);color:var(--warnfg)}
@@ -1770,7 +1770,7 @@ function localBackend(){
 }
 
 const SB_URL='https://sprugeomabcgzipewmun.supabase.co',SB_KEY='sb_publishable_h3ydo1wcBZm3TQs2mPDkrQ_Ela-Rv6e',LSM2='tomas-leche-meds-v1';
-const APP_V='v81';let sb=null,rt=null,rtT=null,lastSync=null;
+const APP_V='v82';let sb=null,rt=null,rtT=null,lastSync=null;
 let AJ={activo:false,minutos:10,avisar_pasada:false,resumen:true,resumen_hora:'09:30',meds_cfg:null,next_at:null,next_label:null,last_ml:null,bote:null},AJok=false,NEXT=null,lastPushed='';
 function syncNote(){const t=lastSync?lastSync.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit',second:'2-digit'}):'—';setNote('Sincronizado a las '+t+' · '+items.length+' tomas, '+meds.length+' dosis · '+APP_V,true)}
 function saveCache(){try{localStorage.setItem(LS,JSON.stringify(items));localStorage.setItem(LSM2,JSON.stringify(meds))}catch(e){}}
@@ -1955,7 +1955,7 @@ function renderBote(){
   try{botePushSync()}catch(e){}
   const ch=$('bchip');if(ch){ch.hidden=false;ch.classList.toggle('none',!r.ok);ch.classList.toggle('low',!!(r.ok&&r.low));
     if(!r.ok){$('bchipi').style.width='0';$('bchipv').textContent='Falta el punto de partida';ch.setAttribute('aria-label','Leche en casa: falta el punto de partida')}
-    else{const d=r.days==null?'':' · '+bDias(r.days).replace('≈ ','');$('bchipi').style.width=r.pct.toFixed(1)+'%';$('bchipv').textContent=bBib(r)+d;ch.setAttribute('aria-label','Leche en casa: '+bBib(r)+d)}}
+    else{const d=r.days==null?'':' · '+bDias(r.days).replace('≈ ','');$('bchipi').style.width=r.pct.toFixed(1)+'%';$('bchipv').textContent=bBib(r).replace('≈ ','')+d;ch.setAttribute('aria-label','Leche en casa: '+bBib(r)+d)}}
 }
 // v76 vació los datos de botes una vez (lo pidió Flo). No se repite: los datos guardados llevan v>=76.
 function boteMigrar(r){
